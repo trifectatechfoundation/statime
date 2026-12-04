@@ -17,6 +17,12 @@ impl ClockId {
     }
 }
 
+impl core::fmt::Display for ClockId {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
 /// Unique identifier for a link
 ///
 /// This consists of the two clocks that are linked, and a unique identifier for the link itself.
@@ -26,6 +32,12 @@ impl ClockId {
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct LinkId(ClockId, ClockId, usize);
+
+impl core::fmt::Display for LinkId {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "({}, {}, {})", self.0, self.1, self.2)
+    }
+}
 
 impl LinkId {
     /// Get a new identifier for a clock.

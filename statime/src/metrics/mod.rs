@@ -1,8 +1,8 @@
 pub mod exporter;
 
-use statime_base::{Duration, LeapStatus, PollIntervalLimits};
+use statime_base::Duration;
 
-use crate::daemon::ObservableState;
+use crate::daemon::{ObservableState, observer::ObservableServerState};
 
 struct Measurement<T> {
     labels: Vec<(&'static str, String)>,
@@ -94,48 +94,116 @@ fn format_metric<T: std::fmt::Display>(
     Ok(())
 }
 
-macro_rules! collect_sources {
+macro_rules! collect_clocks {
     ($from: expr, |$ident: ident| $value: expr $(,)?) => {{
-        let mut data = vec![];
-        for $ident in &$from.sources {
-            let labels = vec![
-                ("name", $ident.name.clone()),
-                ("address", $ident.address.clone()),
-                ("id", format!("{}", $ident.id)),
-            ];
-            let value = $value;
-            data.push(Measurement { labels, value });
-        }
-        data
+        $from
+            .clocks
+            .iter()
+            .map(|(name, $ident)| {
+                let labels = vec![("clock", name.clone())];
+                let value = $value;
+                Measurement { labels, value }
+            })
+            .collect()
     }};
 }
 
-macro_rules! collect_some_sources {
+macro_rules! collect_spawners {
     ($from: expr, |$ident: ident| $value: expr $(,)?) => {{
-        let mut data = vec![];
-        for $ident in &$from.sources {
-            if let Some(value) = $value {
+        $from
+            .spawners
+            .iter()
+            .map(|$ident| {
                 let labels = vec![
-                    ("name", $ident.name.clone()),
-                    ("address", $ident.address.clone()),
-                    ("id", format!("{}", $ident.id)),
+                    ("type", $ident.kind.clone().into_owned()),
+                    ("name", $ident.name.clone().into_owned()),
+                    ("id", $ident.id.to_string()),
                 ];
-                data.push(Measurement { labels, value });
-            }
-        }
-        data
+                let value = $value;
+                Measurement { labels, value }
+            })
+            .collect()
     }};
 }
 
-macro_rules! collect_servers {
+macro_rules! collect_links {
     ($from: expr, |$ident: ident| $value: expr $(,)?) => {{
-        let mut data = vec![];
-        for $ident in &$from.old_servers {
-            let labels = vec![("listen_address", format!("{}", $ident.address))];
-            let value = $value;
-            data.push(Measurement { labels, value })
-        }
-        data
+        $from
+            .spawners
+            .iter()
+            .flat_map(|spawner| spawner.driven_links.iter().map(move |el| (spawner, el)))
+            .map(|(spawner, $ident)| {
+                let mut labels = vec![
+                    ("name", $ident.name.clone().into_owned()),
+                    ("id", $ident.link_id.to_string()),
+                    ("spawner_id", spawner.id.to_string()),
+                ];
+                if let Some(network_address) = $ident.network_address.clone() {
+                    labels.push(("network_address", network_address.into_owned()));
+                }
+                let value = $value;
+                Measurement { labels, value }
+            })
+            .collect()
+    }};
+}
+
+macro_rules! collect_some_links {
+    ($from: expr, |$ident: ident| $value: expr $(,)?) => {{
+        $from
+            .spawners
+            .iter()
+            .flat_map(|spawner| spawner.driven_links.iter())
+            .filter_map(|$ident| {
+                let value = $value;
+                value.map(|value| {
+                    let labels = vec![];
+                    Measurement { labels, value }
+                })
+            })
+            .collect()
+    }};
+}
+
+macro_rules! collect_ntp_servers {
+    ($from: expr, $ident: ident $(,)?) => {{
+        $from
+            .servers
+            .iter()
+            .filter_map(|server| {
+                if let ObservableServerState::Ntp {
+                    address, $ident, ..
+                } = server
+                {
+                    let value = $ident;
+                    let labels = vec![("address", address.to_string())];
+                    Some(Measurement { labels, value })
+                } else {
+                    None
+                }
+            })
+            .collect()
+    }};
+}
+
+macro_rules! collect_ntske_servers {
+    ($from: expr, $ident: ident $(,)?) => {{
+        $from
+            .servers
+            .iter()
+            .filter_map(|server| {
+                if let ObservableServerState::Ntske {
+                    address, $ident, ..
+                } = server
+                {
+                    let value = $ident;
+                    let labels = vec![("address", address.to_string())];
+                    Some(Measurement { labels, value })
+                } else {
+                    None
+                }
+            })
+            .collect()
     }};
 }
 
@@ -145,8 +213,8 @@ macro_rules! collect_servers {
 pub fn format_state(w: &mut impl std::fmt::Write, state: &ObservableState) -> std::fmt::Result {
     format_metric(
         w,
-        "ntp_uptime",
-        "Time that the ntp daemon is running",
+        "statime_uptime",
+        "Time that the daemon is running",
         &MetricType::Gauge,
         Some(Unit::Seconds),
         vec![Measurement {
@@ -161,217 +229,260 @@ pub fn format_state(w: &mut impl std::fmt::Write, state: &ObservableState) -> st
 
     format_metric(
         w,
-        "ntp_system_poll_interval",
-        "[DEPRECATED] Time between polls of the system",
+        "statime_accumulated_steps",
+        "Accumulated amount of seconds that this clock has jumped",
         &MetricType::Gauge,
         Some(Unit::Seconds),
-        Measurement::simple(
-            state
-                .sources
-                .iter()
-                .map(|s| s.poll_interval)
-                .min()
-                .unwrap_or(PollIntervalLimits::default().min)
-                .as_duration()
-                .as_seconds(),
-        ),
+        collect_clocks!(state, |clock| clock.accumulated_steps.as_seconds()),
     )?;
 
     format_metric(
         w,
-        "ntp_system_accumulated_steps",
-        "Accumulated amount of seconds that the system needed to jump the time",
+        "statime_accumulated_steps_threshold",
+        "Threshold for the accumulated amount of seconds this clock has to jump before the daemon aborts",
         &MetricType::Gauge,
         Some(Unit::Seconds),
-        Measurement::simple(state.system.time_snapshot.accumulated_steps.as_seconds()),
+        collect_clocks!(state, |clock| clock
+            .accumulated_steps_threshold
+            .map_or(-1.0, Duration::as_seconds)),
     )?;
 
     format_metric(
         w,
-        "ntp_system_accumulated_steps_threshold",
-        "Threshold for the accumulated step amount at which the NTP daemon will exit (or -1 if no threshold was set)",
+        "statime_precision",
+        "Estimated precision of the current clock",
         &MetricType::Gauge,
         Some(Unit::Seconds),
-        Measurement::simple(
-            state
-                .system
-                .time_snapshot
-                .accumulated_steps_threshold
-                .map_or(-1.0, Duration::as_seconds),
-        ),
+        collect_clocks!(state, |clock| clock.precision.as_seconds()),
     )?;
 
     format_metric(
         w,
-        "ntp_system_leap_indicator",
-        "Indicates that a leap second will take place",
+        "statime_accuracy",
+        "Estimated accuracy of the current clock",
+        &MetricType::Gauge,
+        Some(Unit::Seconds),
+        collect_clocks!(state, |clock| clock
+            .root_dispersion(state.program.now)
+            .as_seconds()),
+    )?;
+
+    format_metric(
+        w,
+        "statime_root_delay",
+        "Estimated root delay (maximum error due to path asymmetry) for the clock",
+        &MetricType::Gauge,
+        Some(Unit::Seconds),
+        collect_clocks!(state, |clock| clock.root_delay.as_seconds()),
+    )?;
+
+    format_metric(
+        w,
+        "statime_ntp_stratum",
+        "NTP Stratum of the daemon at this time",
         &MetricType::Gauge,
         None,
-        Measurement::simple(match state.system.time_snapshot.leap_indicator {
-            Some(LeapStatus::None) => 0,
-            Some(LeapStatus::Leap61) => 1,
-            Some(LeapStatus::Leap59) => 2,
-            None => 3,
-        }),
+        Measurement::simple(state.global_ntp.stratum),
     )?;
 
     format_metric(
         w,
-        "ntp_system_root_delay",
-        "Distance to the closest root time source",
-        &MetricType::Gauge,
-        Some(Unit::Seconds),
-        Measurement::simple(state.system.time_snapshot.root_delay.as_seconds()),
-    )?;
-
-    format_metric(
-        w,
-        "ntp_system_root_dispersion",
-        "Estimate of how precise our time is",
-        &MetricType::Gauge,
-        Some(Unit::Seconds),
-        Measurement::simple(
-            state
-                .system
-                .time_snapshot
-                .root_dispersion(state.program.now)
-                .as_seconds(),
-        ),
-    )?;
-
-    format_metric(
-        w,
-        "ntp_system_stratum",
-        "Stratum of our clock",
+        "statime_spawner_links",
+        "How many links the spawner currently has",
         &MetricType::Gauge,
         None,
-        Measurement::simple(state.system.ntp_snapshot.stratum),
+        collect_spawners!(state, |spawner| spawner.driven_links.len()),
     )?;
 
     format_metric(
         w,
-        "ntp_source_poll_interval",
-        "Time between polls of the source",
+        "statime_spawner_desired_links",
+        "How many links the spawner wants to have",
+        &MetricType::Gauge,
+        None,
+        collect_spawners!(state, |spawner| spawner.desired_links),
+    )?;
+
+    format_metric(
+        w,
+        "statime_link_offset",
+        "Offset measured on this link",
         &MetricType::Gauge,
         Some(Unit::Seconds),
-        collect_sources!(state, |p| p.poll_interval.as_duration().as_seconds()),
+        collect_links!(state, |link| link.offset),
     )?;
 
     format_metric(
         w,
-        "ntp_source_unanswered_polls",
-        "Number of polls since the last successful poll with a maximum of eight",
+        "statime_link_delay",
+        "Delay measured on this link",
+        &MetricType::Gauge,
+        Some(Unit::Seconds),
+        collect_some_links!(state, |link| link.delay),
+    )?;
+
+    format_metric(
+        w,
+        "statime_link_active",
+        "Is the link actively contributing to synchronizing our clocks.",
         &MetricType::Gauge,
         None,
-        collect_sources!(state, |p| p.unanswered_polls),
+        collect_links!(state, |link| u8::from(link.active)),
     )?;
 
     format_metric(
         w,
-        "ntp_source_nts_cookies_available",
-        "Number of unused cookies available for nts-enabled ntp exchanges",
+        "statime_link_request_interval",
+        "Interval between making requests on this link.",
         &MetricType::Gauge,
-        None,
-        collect_some_sources!(state, |p| p.nts_cookies),
+        Some(Unit::Seconds),
+        collect_some_links!(state, |link| link
+            .request_interval
+            .map(|interval| interval.as_secs_f64())),
     )?;
 
     format_metric(
         w,
-        "ntp_server_received_packets_total",
+        "statime_ntp_server_received_packets_total",
         "Number of incoming packets",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.received_packets.get()),
+        collect_ntp_servers!(state, received_packets),
     )?;
 
     format_metric(
         w,
-        "ntp_server_accepted_packets_total",
+        "statime_ntp_server_accepted_packets_total",
         "Number of packets accepted",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.accepted_packets.get()),
+        collect_ntp_servers!(state, accepted_packets),
     )?;
 
     format_metric(
         w,
-        "ntp_server_denied_packets_total",
+        "statime_ntp_server_denied_packets_total",
         "Number of denied packets",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.denied_packets.get()),
+        collect_ntp_servers!(state, denied_packets),
     )?;
 
     format_metric(
         w,
-        "ntp_server_ignored_packets_total",
+        "statime_ntp_server_ignored_packets_total",
         "Number of packets ignored",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.ignored_packets.get()),
+        collect_ntp_servers!(state, ignored_packets),
     )?;
 
     format_metric(
         w,
-        "ntp_server_rate_limited_packets_total",
+        "statime_ntp_server_rate_limited_packets_total",
         "Number of rate limited packets",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.rate_limited_packets.get()),
+        collect_ntp_servers!(state, rate_limited_packets),
     )?;
 
     format_metric(
         w,
-        "ntp_server_response_send_errors_total",
+        "statime_ntp_server_response_send_errors_total",
         "Number of packets where there was an error responding",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.response_send_errors.get()),
+        collect_ntp_servers!(state, response_send_errors),
     )?;
 
     format_metric(
         w,
-        "ntp_server_nts_received_packets_total",
+        "statime_ntp_server_nts_received_packets_total",
         "Number of incoming NTS packets",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.nts_received_packets.get()),
+        collect_ntp_servers!(state, nts_received_packets),
     )?;
 
     format_metric(
         w,
-        "ntp_server_nts_accepted_packets_total",
+        "statime_ntp_server_nts_accepted_packets_total",
         "Number of NTS packets accepted",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.nts_accepted_packets.get()),
+        collect_ntp_servers!(state, nts_accepted_packets),
     )?;
 
     format_metric(
         w,
-        "ntp_server_nts_denied_packets_total",
+        "statime_ntp_server_nts_denied_packets_total",
         "Number of denied NTS packets",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.nts_denied_packets.get()),
+        collect_ntp_servers!(state, nts_denied_packets),
     )?;
 
     format_metric(
         w,
-        "ntp_server_nts_rate_limited_packets_total",
+        "statime_ntp_server_nts_rate_limited_packets_total",
         "Number of rate limited NTS packets",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.nts_rate_limited_packets.get()),
+        collect_ntp_servers!(state, nts_rate_limited_packets),
     )?;
 
     format_metric(
         w,
-        "ntp_server_nts_nak_packets_total",
+        "statime_ntp_server_nts_nak_packets_total",
         "Number of NTS nak responses to packets",
         &MetricType::Counter,
         None,
-        collect_servers!(state, |s| s.stats.nts_nak_packets.get()),
+        collect_ntp_servers!(state, nts_nak_packets),
+    )?;
+
+    format_metric(
+        w,
+        "statime_ntske_server_requests",
+        "Number of NTS ke requests received by the NTSKE server.",
+        &MetricType::Counter,
+        None,
+        collect_ntske_servers!(state, requests),
+    )?;
+
+    format_metric(
+        w,
+        "statime_ntske_server_success",
+        "Number of NTS ke requests successfully handled by the NTSKE server.",
+        &MetricType::Counter,
+        None,
+        collect_ntske_servers!(state, success),
+    )?;
+
+    format_metric(
+        w,
+        "statime_ntske_server_incompatible",
+        "Number of NTS ke requests that turned out to be incompatible with the NTSKE server.",
+        &MetricType::Counter,
+        None,
+        collect_ntske_servers!(state, incompatible),
+    )?;
+
+    format_metric(
+        w,
+        "statime_ntske_server_errors",
+        "Number of NTS ke requests that ended with some sort of error trying to handle it.",
+        &MetricType::Counter,
+        None,
+        collect_ntske_servers!(state, error),
+    )?;
+
+    format_metric(
+        w,
+        "statime_ntske_server_timeouts",
+        "Number of NTS ke requests that timed out trying to handle them.",
+        &MetricType::Counter,
+        None,
+        collect_ntske_servers!(state, timeout),
     )?;
 
     w.write_str("# EOF\n")?;
