@@ -59,9 +59,9 @@ impl Default for SpawnerId {
     }
 }
 
-impl Display for SpawnerId {
+impl fmt::Display for SpawnerId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.0)
+        self.0.fmt(f)
     }
 }
 
@@ -370,7 +370,7 @@ impl NormalizedAddress {
     }
 }
 
-impl std::fmt::Display for NormalizedAddress {
+impl fmt::Display for NormalizedAddress {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.server_name.contains(':') {
             write!(f, "[{}]:{}", self.server_name, self.port)
