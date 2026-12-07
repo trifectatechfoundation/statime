@@ -319,7 +319,7 @@ fn run(options: &NtpDaemonOptions) -> Result<(), Box<dyn Error>> {
             }
         }
 
-        observer::spawn(config.observability, system, clock);
+        observer::spawn(config, system, clock);
 
         let _ = notify_ready().await;
 
