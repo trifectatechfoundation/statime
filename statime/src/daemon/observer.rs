@@ -12,10 +12,12 @@ use std::collections::HashMap;
 use std::convert::Into;
 use std::net::Ipv4Addr;
 use std::os::unix::fs::PermissionsExt;
+use std::result;
 use std::sync::Arc;
 use std::time::Duration;
 use std::{net::SocketAddr, time::Instant};
-use tokio::task::JoinHandle;
+use tokio::io::AsyncWriteExt;
+use tokio::{io::AsyncReadExt, task::JoinHandle};
 use tracing::{Instrument, Span, debug, error, instrument, trace, warn};
 
 use serde::{Deserialize, Serialize};
@@ -62,6 +64,8 @@ impl Default for ProgramData {
     }
 }
 
+const REQUEST_LIMIT: u64 = 4096;
+
 ///FIXME: Remove when the new system is in place and observability is being build up
 #[derive(Debug, Clone, Copy)]
 pub struct ServerData {}
@@ -107,6 +111,12 @@ pub struct ObservableDrivenLink {
     pub request_interval: Option<core::time::Duration>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ControlRequest {
+    DeleteLink(LinkId),
+    DeleteSpawner(SpawnerId),
+}
+
 #[instrument(level = tracing::Level::ERROR, skip_all, name = "Observer", fields(path = debug(config.observation_path.clone())))]
 pub fn spawn<
     C: 'static + Clock<TAI> + Send,
@@ -115,13 +125,14 @@ pub fn spawn<
     config: ObservabilityConfig,
     system: Arc<System<TimeController>>,
     clock: C,
-) -> JoinHandle<std::io::Result<()>>
-where
+) where
     Arc<System<TimeController>>: Send,
 {
+    let config_clone = config.clone();
+    let system_clone = system.clone();
     tokio::spawn(
         (async move {
-            let result = observer(config, system, clock).await;
+            let result = observer(config_clone, system_clone, clock).await;
             if let Err(ref e) = result {
                 warn!("Abnormal termination of the state observer: {e}");
                 warn!("The state observer will not be available");
@@ -129,7 +140,95 @@ where
             result
         })
         .instrument(Span::current()),
-    )
+    );
+    tokio::spawn(
+        (async move {
+            let result = controller(config, system).await;
+            if let Err(ref e) = result {
+                warn!("Abnormal termination of control socket: {e}");
+                warn!("Control socket will not be availabe");
+            }
+            result
+        })
+        .instrument(Span::current()),
+    );
+}
+
+async fn controller<TimeController: StdController + Send + Sync + 'static>(
+    config: ObservabilityConfig,
+    system: Arc<System<TimeController>>,
+) -> std::io::Result<()>
+where
+    Arc<System<TimeController>>: Send,
+{
+    let timeout = std::time::Duration::from_millis(500);
+
+    let Some(path) = config.control_path else {
+        return Ok(());
+    };
+
+    let permissions: std::fs::Permissions = PermissionsExt::from_mode(config.control_permissions);
+
+    let control_listener = create_unix_socket_with_permissions(&path, permissions)?;
+
+    loop {
+        let (mut stream, _addr) = match control_listener.accept().await {
+            Ok(a) => a,
+            Err(e) if matches!(e.raw_os_error(), Some(ECONNABORTED)) => {
+                debug!("Unexpectedly closed unix socket: {e}");
+                continue;
+            }
+            Err(e) if matches!(e.raw_os_error(), Some(ENFILE | EMFILE | ENOMEM | ENOBUFS)) => {
+                error!(
+                    "Not enough resources available to accept incoming observability socket: {e}"
+                );
+                tokio::time::sleep(timeout).await;
+                continue;
+            }
+            Err(e) => {
+                error!("Could not accept connection due to unexpected problem: {e}");
+                return Err(e);
+            }
+        };
+
+        let system = system.clone();
+        let fut = async move { handle_request(&mut stream, system).await };
+
+        tokio::spawn(async move {
+            match tokio::time::timeout(timeout, fut).await {
+                Err(_) => debug!("Handling control requests timed out"),
+                Ok(Err(err)) => warn!("error handling connection: {err}"),
+                Ok(_) => trace!("Handled control request"),
+            }
+        });
+    }
+
+    Ok(())
+}
+
+async fn handle_request<TimeController: StdController + Send + Sync>(
+    stream: &mut (impl tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin),
+    system: Arc<System<TimeController>>,
+) -> std::io::Result<()> {
+    let mut request = vec![];
+    stream.take(REQUEST_LIMIT).read_to_end(&mut request).await?;
+
+    let request: ControlRequest = serde_json::from_slice(&request)?;
+
+    match request {
+        ControlRequest::DeleteLink(id) => {
+            system.remove_link(id);
+            trace!("Handled request to delete link {:?}", id);
+        }
+        ControlRequest::DeleteSpawner(id) => {
+            system.remove_spawner(id);
+            trace!("Handled request to delete spawner {:?}", id);
+        }
+    }
+
+    stream.write_all(b"OK");
+
+    Ok(())
 }
 
 async fn observer<
