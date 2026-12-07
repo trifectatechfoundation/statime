@@ -1,11 +1,18 @@
-use crate::daemon::config::ObservabilityConfig;
+use crate::daemon::Config;
+use crate::daemon::config::{
+    NetworkAddress, NtpNtsSourceConfig, NtpSourceConfig, ObservabilityConfig,
+};
+use crate::daemon::spawn::ntp::{NtpSpawner, NtpSpawnerConfig};
+use crate::daemon::spawn::ntp_nts::NtpNtsSpawner;
 use crate::daemon::spawn::{Spawner, SpawnerId};
 use crate::daemon::system::System;
 
 use super::server::ServerStats;
 use super::sockets::create_unix_socket_with_permissions;
 use libc::{ECONNABORTED, EMFILE, ENFILE, ENOBUFS, ENOMEM};
+use statime_algo::{LinkConfig, TrackedLinkConfig};
 use statime_base::{Clock, LinkId, StdController, TAI, TimeSnapshot, Timestamp};
+use statime_config::{ConfigPath, Configurable, PartialValue, Setting};
 use statime_ntp::{ClockId, NtpSnapshot, ObservableSourceState, SystemSnapshot};
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -115,20 +122,25 @@ pub struct ObservableDrivenLink {
 pub enum ControlRequest {
     DeleteLink(LinkId),
     DeleteSpawner(SpawnerId),
+    CreateNtpSpawner { address: NetworkAddress },
+    CreateNtpNtsSpawner { address: NetworkAddress },
 }
 
-#[instrument(level = tracing::Level::ERROR, skip_all, name = "Observer", fields(path = debug(config.observation_path.clone())))]
+#[instrument(level = tracing::Level::ERROR, skip_all, name = "Observer", fields(path = debug(config.observability.observation_path.clone())))]
 pub fn spawn<
     C: 'static + Clock<TAI> + Send,
     TimeController: StdController + Send + Sync + 'static,
 >(
-    config: ObservabilityConfig,
+    config: Config,
     system: Arc<System<TimeController>>,
     clock: C,
 ) where
     Arc<System<TimeController>>: Send,
+    TimeController::LinkConfig: From<LinkConfig>,
+    TimeController::TrackedLinkConfig: From<TrackedLinkConfig>,
+    TimeController::Link<Arc<TimeController>>: Send + Sync + 'static,
 {
-    let config_clone = config.clone();
+    let config_clone = config.observability.clone();
     let system_clone = system.clone();
     tokio::spawn(
         (async move {
@@ -155,19 +167,24 @@ pub fn spawn<
 }
 
 async fn controller<TimeController: StdController + Send + Sync + 'static>(
-    config: ObservabilityConfig,
+    config: Config,
     system: Arc<System<TimeController>>,
 ) -> std::io::Result<()>
 where
     Arc<System<TimeController>>: Send,
+    TimeController::LinkConfig: From<LinkConfig>,
+    TimeController::TrackedLinkConfig: From<TrackedLinkConfig>,
+    TimeController::Link<Arc<TimeController>>: Send + Sync + 'static,
 {
     let timeout = std::time::Duration::from_millis(500);
+    let config = Arc::new(config);
 
-    let Some(path) = config.control_path else {
+    let Some(path) = config.observability.control_path.clone() else {
         return Ok(());
     };
 
-    let permissions: std::fs::Permissions = PermissionsExt::from_mode(config.control_permissions);
+    let permissions: std::fs::Permissions =
+        PermissionsExt::from_mode(config.observability.control_permissions);
 
     let control_listener = create_unix_socket_with_permissions(&path, permissions)?;
 
@@ -191,8 +208,9 @@ where
             }
         };
 
+        let config = config.clone();
         let system = system.clone();
-        let fut = async move { handle_request(&mut stream, system).await };
+        let fut = async move { handle_request(&mut stream, system, config).await };
 
         tokio::spawn(async move {
             match tokio::time::timeout(timeout, fut).await {
@@ -209,7 +227,13 @@ where
 async fn handle_request<TimeController: StdController + Send + Sync>(
     stream: &mut (impl tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin),
     system: Arc<System<TimeController>>,
-) -> std::io::Result<()> {
+    config: Arc<Config>,
+) -> std::io::Result<()>
+where
+    TimeController::LinkConfig: From<LinkConfig>,
+    TimeController::TrackedLinkConfig: From<TrackedLinkConfig>,
+    TimeController::Link<Arc<TimeController>>: Send + Sync + 'static,
+{
     let mut request = vec![];
     stream.take(REQUEST_LIMIT).read_to_end(&mut request).await?;
 
@@ -223,6 +247,73 @@ async fn handle_request<TimeController: StdController + Send + Sync>(
         ControlRequest::DeleteSpawner(id) => {
             system.remove_spawner(id);
             trace!("Handled request to delete spawner {:?}", id);
+        }
+        #[expect(
+            clippy::field_reassign_with_default,
+            reason = "Field-by-field initialization is not yet possible because we can't name the type in that context. See also https://github.com/rust-lang/rust/issues/86935"
+        )]
+        ControlRequest::CreateNtpSpawner { address } => {
+            let mut source_config = <NtpSourceConfig as Configurable>::Partial::default();
+            source_config.address = Setting::value(address);
+            source_config.apply_defaults();
+            let source_config = match source_config.resolve(&mut ConfigPath::root()) {
+                Ok(v) => v,
+                Err(error) => {
+                    // This should never happen, and we do want to surface this happening.
+                    error!(
+                        "Internal error: failed to create spawner configuration for dynamic source: {error}"
+                    );
+                    return Ok(());
+                }
+            };
+
+            system.add_spawner(Box::new(NtpSpawner::new(
+                source_config.generate_spawner_config(&config),
+            )));
+        }
+        #[expect(
+            clippy::field_reassign_with_default,
+            reason = "Field-by-field initialization is not yet possible because we can't name the type in that context. See also https://github.com/rust-lang/rust/issues/86935"
+        )]
+        ControlRequest::CreateNtpNtsSpawner { address } => {
+            let mut source_config = <NtpNtsSourceConfig as Configurable>::Partial::default();
+            source_config.address = Setting::value(address);
+            source_config.apply_defaults();
+            let source_config = match source_config.resolve(&mut ConfigPath::root()) {
+                Ok(v) => v,
+                Err(error) => {
+                    // This should never happen, and we do want to surface this happening.
+                    error!(
+                        "Internal error: failed to create spawner configuration for dynamic source: {error}"
+                    );
+                    // Return ok to avoid the double error message.
+                    return Ok(());
+                }
+            };
+
+            let spawner_config = match source_config.generate_spawner_config(&config) {
+                Ok(v) => v,
+                Err(error) => {
+                    // This should never happen as we don't mess with any of the certificates, so we want to surface this happening.
+                    error!(
+                        "Internal error: failed to create spawner configuration for dynamic source: {error}"
+                    );
+                    // Return ok to avoid the double error message.
+                    return Ok(());
+                }
+            };
+
+            let spawner = match NtpNtsSpawner::new(spawner_config) {
+                Ok(v) => Box::new(v),
+                Err(error) => {
+                    // This should never happen as we don't mess with any of the certificates, so we want to surface this happening.
+                    error!("Internal error: failed to create spawner for dynamic source: {error}");
+                    // Return ok to avoid the double error message.
+                    return Ok(());
+                }
+            };
+
+            system.add_spawner(spawner);
         }
     }
 
