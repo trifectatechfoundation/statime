@@ -6,57 +6,7 @@ use serde::{
 };
 use statime_base::{PollInterval, PollIntervalLimits};
 
-use crate::time_types::NtpDuration;
-
-#[derive(Debug, Default, Copy, Clone)]
-pub struct ReferenceIdConfig {
-    id: u32,
-}
-
-impl ReferenceIdConfig {
-    pub(crate) fn to_reference_id(self) -> crate::ReferenceId {
-        crate::ReferenceId::from_int(self.id)
-    }
-}
-
-// Deserialize from the string type in config
-impl<'de> Deserialize<'de> for ReferenceIdConfig {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        struct ReferenceIdConfigVisitor;
-
-        impl Visitor<'_> for ReferenceIdConfigVisitor {
-            type Value = ReferenceIdConfig;
-
-            fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
-                formatter.write_str("up to 4-character string")
-            }
-
-            fn visit_str<E>(self, v: &str) -> Result<Self::Value, E>
-            where
-                E: de::Error,
-            {
-                let mut chars: Vec<char> = v.chars().collect();
-                if chars.len() > 4 {
-                    return Err(E::invalid_length(chars.len(), &self));
-                }
-
-                // Pad with spaces
-                while chars.len() < 4 {
-                    chars.push(' ');
-                }
-
-                let encoded = chars.iter().fold(0u32, |acc, &c| (acc << 8) | (c as u32));
-
-                Ok(ReferenceIdConfig { id: encoded })
-            }
-        }
-
-        deserializer.deserialize_str(ReferenceIdConfigVisitor)
-    }
-}
+use crate::{ReferenceId, time_types::NtpDuration};
 
 #[derive(Debug, Default, Copy, Clone)]
 pub struct StepThreshold {
@@ -256,13 +206,11 @@ fn default_initial_poll_interval() -> PollInterval {
     PollIntervalLimits::default().min
 }
 
-#[derive(Deserialize, Debug, Clone, Copy)]
-#[serde(rename_all = "kebab-case", deny_unknown_fields)]
+#[derive(Debug, Clone, Copy)]
 pub struct NtpConfig {
     /// Stratum of the local clock, when not synchronized through ntp. This
     /// can be used in servers to indicate that there are external mechanisms
     /// synchronizing the clock
-    #[serde(default = "default_local_stratum")]
     pub local_stratum: u8,
 
     /// Reference ID for clock synchronization. When stratum is 1 this value
@@ -302,27 +250,14 @@ pub struct NtpConfig {
     ///
     /// When the local-stratum not 1 the reference-id is ignored.
     ///
-    #[serde(default = "default_reference_id")]
-    pub reference_id: ReferenceIdConfig,
+    pub reference_id: ReferenceId,
 }
 
 impl Default for NtpConfig {
     fn default() -> Self {
         Self {
-            local_stratum: default_local_stratum(),
-            reference_id: default_reference_id(),
+            local_stratum: 16,
+            reference_id: ReferenceId::NONE,
         }
     }
-}
-
-fn default_reference_id() -> ReferenceIdConfig {
-    ReferenceIdConfig {
-        id: ['X', 'N', 'O', 'N']
-            .iter()
-            .fold(0u32, |acc, &c| (acc << 8) | (c as u32)),
-    }
-}
-
-fn default_local_stratum() -> u8 {
-    16
 }

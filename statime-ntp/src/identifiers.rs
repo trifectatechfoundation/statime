@@ -62,7 +62,7 @@ impl ReferenceId {
         self.0.to_be_bytes()
     }
 
-    pub(crate) fn from_bytes(bits: [u8; 4]) -> ReferenceId {
+    pub fn from_bytes(bits: [u8; 4]) -> ReferenceId {
         ReferenceId(u32::from_be_bytes(bits))
     }
 }

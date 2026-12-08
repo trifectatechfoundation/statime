@@ -125,8 +125,7 @@ impl NtpManager {
             // of the leap status.
             server_info.time_snapshot.leap_indicator = Some(LeapStatus::None);
             // Set the reference id for the system
-            server_info.ntp_snapshot.reference_id =
-                synchronization_config.reference_id.to_reference_id();
+            server_info.ntp_snapshot.reference_id = synchronization_config.reference_id;
         }
         Self {
             synchronization_config,
