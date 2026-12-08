@@ -5,7 +5,7 @@ use crate::daemon::system::System;
 use super::sockets::create_unix_socket_with_permissions;
 use libc::{ECONNABORTED, EMFILE, ENFILE, ENOBUFS, ENOMEM};
 use statime_base::{Clock, LinkId, StdController, TAI, TimeSnapshot, Timestamp};
-use statime_ntp::{ClockId, NtpSnapshot, ObservableSourceState, SystemSnapshot};
+use statime_ntp::{ClockId, NtpSnapshot, SystemSnapshot};
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::convert::Into;
@@ -23,9 +23,6 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ObservableState {
     pub program: ProgramData,
-    pub system: SystemSnapshot,
-    pub sources: Vec<ObservableSourceState>,
-    pub old_servers: Vec<OldObservableServerState>,
     pub servers: Vec<ObservableServerState>,
     pub spawners: Vec<ObservableSpawnerState>,
     pub clocks: HashMap<String, TimeSnapshot>,
@@ -113,21 +110,6 @@ impl<'de> Deserialize<'de> for Counter {
     {
         let value = Arc::new(Deserialize::deserialize(deserializer)?);
         Ok(Counter { value })
-    }
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-pub struct OldObservableServerState {
-    pub address: SocketAddr,
-    pub stats: ServerStats,
-}
-
-impl From<&ServerData> for OldObservableServerState {
-    fn from(data: &ServerData) -> Self {
-        OldObservableServerState {
-            address: SocketAddr::new(Ipv4Addr::LOCALHOST.into(), 123),
-            stats: ServerStats::default(),
-        }
     }
 }
 
@@ -299,9 +281,6 @@ async fn handle_connection<
             start_time.elapsed().as_secs_f64(),
             clock.now().expect("Unable to get current time"),
         ),
-        sources: Vec::new(),
-        system: SystemSnapshot::default(),
-        old_servers: Vec::new(),
         servers: system.servers(),
         spawners: system.spawners(),
         clocks: system.clocks(),

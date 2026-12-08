@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use pps_time::PpsDevice;
 use statime_base::{Direction, Duration, Link, Measurement, Timestamp};
-use statime_ntp::{ClockId, ObservableSourceState};
+use statime_ntp::ClockId;
 use tokio::sync::mpsc;
 use tracing::{Instrument, Span, debug, error, instrument, warn};
 
