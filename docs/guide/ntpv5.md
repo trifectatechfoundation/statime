@@ -48,7 +48,7 @@ shown below enabling the auto upgrade mechanism:
 
 ```toml
 [[source]]
-mode = "server"
+type = "ntp"
 address = "ntp.example.com"
 ntp-version = "auto"
 ```
@@ -64,21 +64,23 @@ disable NTPv3 support for example. An example configuration is shown below:
 
 ```toml
 [[server]]
+type = "ntp"
 listen = "0.0.0.0:123"
 accept-ntp-versions = [3, 4, 5]
 ```
 
 If your server also supports Network Time Security (NTS), you will also have to
 update your key exchange server configuration. By default the key exchange
-server only accepts NTPv4. To change this to support NTPv5, update your
-`[[nts-ke-server]]` server configuration and add `accept-ntp-versions = [4, 5]`.
-Note that NTPv3 is not supported with NTS, so you are not able to configure it
-as an accepted version in your key exchange server. An example config is:
+server only accepts NTPv4. To change this to support NTPv5, update your ntske
+`[[server]]` configuration and add `accept-ntp-versions = [4, 5]`. Note that
+NTPv3 is not supported with NTS, so you are not able to configure it as an
+accepted version in your key exchange server. An example config is:
 
 ```toml
-[[nts-ke-server]]
+[[server]]
+type = "ntske"
 listen = "[::]:4460"
-certificate-chain-path = "/path/to/certificate/chain.pem"
-private-key-path = "/path/to/private.key"
+certificate-chain = "/path/to/certificate/chain.pem"
+private-key = "/path/to/private.key"
 accept-ntp-versions = [4, 5]
 ```
