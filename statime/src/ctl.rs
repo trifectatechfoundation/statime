@@ -463,7 +463,7 @@ mod tests {
     use std::path::Path;
     use std::{collections::HashMap, os::unix::prelude::PermissionsExt};
 
-    use statime_ntp::{NtpSnapshot, SystemSnapshot};
+    use statime_ntp::NtpSnapshot;
 
     use crate::{
         daemon::{
@@ -508,9 +508,6 @@ mod tests {
     async fn test_control_socket_source() -> std::io::Result<()> {
         let value = ObservableState {
             program: ProgramData::default(),
-            system: SystemSnapshot::default(),
-            sources: vec![],
-            old_servers: vec![],
             servers: vec![],
             spawners: vec![],
             clocks: HashMap::new(),
@@ -530,9 +527,6 @@ mod tests {
     async fn test_control_socket_prometheus() -> std::io::Result<()> {
         let value = ObservableState {
             program: ProgramData::default(),
-            system: SystemSnapshot::default(),
-            sources: vec![],
-            old_servers: vec![],
             servers: vec![],
             spawners: vec![],
             clocks: HashMap::new(),
