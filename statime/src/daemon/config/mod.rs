@@ -233,6 +233,24 @@ impl Default for NtsCookieKeys {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Configurable)]
+pub struct NtpConfig {
+    /// ReferenceID to use when not synchronizing to any other clock.
+    #[config(rename = "reference-id", default = ReferenceId::NONE)]
+    pub reference_id: ReferenceId,
+    /// Local stratum when not synchronized to any other clock
+    #[config(rename = "local-stratum", default = 16)]
+    pub local_stratum: u8,
+}
+
+impl Default for NtpConfig {
+    fn default() -> Self {
+        let mut partial = <Self as Configurable>::Node::default();
+        partial.apply_defaults();
+        partial.resolve(&mut ConfigPath::root()).unwrap()
+    }
+}
+
 #[cfg(target_os = "linux")]
 #[derive(Debug, Clone, PartialEq, Configurable)]
 pub struct CsptpConfig {
@@ -358,6 +376,7 @@ pub struct Config {
     #[cfg(target_os = "linux")]
     #[config(rename = "csptp")]
     pub csptp: CsptpConfig,
+    pub ntp: NtpConfig,
     pub filter: FilterConfig,
     pub observability: ObservabilityConfig,
 }
@@ -570,6 +589,13 @@ impl Config {
             stale_key_count: self.nts_cookie_keys.old_key_count.into_inner(),
             key_rotation_interval: self.nts_cookie_keys.key_rotation_interval.into(),
             key_storage_path: self.nts_cookie_keys.storage_path.clone(),
+        }
+    }
+
+    pub(crate) fn generate_ntp_config(&self) -> statime_ntp::NtpConfig {
+        statime_ntp::NtpConfig {
+            local_stratum: self.ntp.local_stratum,
+            reference_id: self.ntp.reference_id.into(),
         }
     }
 

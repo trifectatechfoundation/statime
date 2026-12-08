@@ -598,6 +598,21 @@ A source has the following configuration options:
     `"udpv6"`, for udp transport of ipv6. Note that `csptp` support is
     experimental and cna still change in backwards incompatible ways.
 
+## `[ntp]`
+
+NTP servers provide some information to their clients about where the time they
+provide comes from. The settings in this section provide the values used for
+this when the daemon is not synchronized to any other NTP time source.
+
+`local-stratum` = *stratum* (**16**)
+:   The stratum of the local clock. Values higher than 15 cause the clock to be
+    marked as unsynchronized and are not transmitted over the wire.
+
+`reference-id` = *reference id* (**"XNON"**)
+:   The reference ID advertised when not synchronized to another clock. Should
+    be an ascii string of at most 4 characters. Valid values are registered in
+    the NTP Reference Identifier Codes registry at IANA.
+
 ## `[nts-cookie-keys]`
 
 In NTS secured NTP traffic, the client communicates to the server which keys to
