@@ -488,7 +488,7 @@ A source has the following configuration options:
     with the local machine using `0.0.0.0:123` for IPv4, or `[::]:123` for
     IPv6.
 
-`accept-ntp-version` = *list of NTP versions* (see text)
+`accept-ntp-versions` = *list of NTP versions* (see text)
 :   A list of NTP versions this server should support. Cannot be specified for
     `csptp` servers. By default, `ntp` servers will support NTP versions 3 and
     4 (corresponding to the configuration value`[3, 4]`), whilst `ntske`
