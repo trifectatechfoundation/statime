@@ -59,6 +59,12 @@ impl Default for SpawnerId {
     }
 }
 
+impl fmt::Display for SpawnerId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LinkTerminationReason {
     MustDemobilize,
@@ -364,7 +370,7 @@ impl NormalizedAddress {
     }
 }
 
-impl std::fmt::Display for NormalizedAddress {
+impl fmt::Display for NormalizedAddress {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.server_name.contains(':') {
             write!(f, "[{}]:{}", self.server_name, self.port)
