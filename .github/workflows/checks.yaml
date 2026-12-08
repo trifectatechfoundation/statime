@@ -155,6 +155,7 @@ jobs:
         run: |
           cargo check -p statime-base --lib --no-default-features --locked
           cargo check -p statime-algo --lib --no-default-features --locked
+          cargo check -p statime-csptp --lib --no-default-features --locked
 
       - name: setup coverage environment
         run: cargo --locked llvm-cov show-env --export-prefix >> $GITHUB_ENV
