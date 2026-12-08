@@ -90,13 +90,13 @@ impl<Mutex: StateMutex, Controller: Link> CsptpSource<'_, Mutex, Controller> {
         &mut self,
         shutdown: impl Future<Output = ()>,
         mut create_socket: impl FnMut() -> Result<Socket, Error>,
-        mut sleep: impl FnMut(std::time::Duration) -> F,
+        mut sleep: impl FnMut(core::time::Duration) -> F,
         mut rng: impl FnMut() -> R,
     ) -> Result<(), Error> {
         let mut shutdown = core::pin::pin!(shutdown);
 
         let mut poller = core::pin::pin!(async {
-            let mut poll_interval = core::pin::pin!(sleep(std::time::Duration::ZERO));
+            let mut poll_interval = core::pin::pin!(sleep(core::time::Duration::ZERO));
             let mut sequence_id = 0u16;
 
             loop {
@@ -378,9 +378,9 @@ impl<Mutex: StateMutex, Controller: Link> CsptpSource<'_, Mutex, Controller> {
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 pub struct CsptpSourceConfig {
     /// Average interval between requests to the server.
-    pub poll_interval: std::time::Duration,
+    pub poll_interval: core::time::Duration,
     /// Time to wait before declaring that a response from the server won't arrive.
-    pub response_interval: std::time::Duration,
+    pub response_interval: core::time::Duration,
     /// CSPTP domain to use
     pub domain: u8,
 }
@@ -388,8 +388,8 @@ pub struct CsptpSourceConfig {
 impl Default for CsptpSourceConfig {
     fn default() -> Self {
         Self {
-            poll_interval: std::time::Duration::from_millis(1000),
-            response_interval: std::time::Duration::from_millis(500),
+            poll_interval: core::time::Duration::from_millis(1000),
+            response_interval: core::time::Duration::from_millis(500),
             domain: 128,
         }
     }
