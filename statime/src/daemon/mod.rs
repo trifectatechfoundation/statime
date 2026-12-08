@@ -203,8 +203,7 @@ fn run(options: &NtpDaemonOptions) -> Result<(), Box<dyn Error>> {
                 minimum_retry_timeout: std::time::Duration::from_secs(1),
                 maximum_retry_timeout: std::time::Duration::from_mins(10),
             },
-            // FIXME: Add ntp configuration back in.
-            NtpConfig::default(),
+            config.generate_ntp_config(),
             config.generate_keyset_config(),
             #[cfg(target_os = "linux")]
             config.generate_csptp_config(),

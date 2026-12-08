@@ -1,5 +1,6 @@
 use std::{
-    fmt::Display,
+    array,
+    fmt::{self, Display},
     marker::PhantomData,
     net::{AddrParseError, IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
 };
@@ -324,5 +325,79 @@ impl From<NtsNtpVersion> for statime_ntp::NtpVersion {
             NtsNtpVersion::V4 => Self::V4,
             NtsNtpVersion::V5 => Self::V5,
         }
+    }
+}
+
+#[derive(Debug, Default, PartialEq, Eq, Copy, Clone, ConfigurableAtomic)]
+pub struct ReferenceId {
+    bytes: [u8; 4],
+}
+
+impl ReferenceId {
+    pub(crate) const NONE: Self = ReferenceId { bytes: *b"XNON" };
+}
+
+impl From<ReferenceId> for statime_ntp::ReferenceId {
+    fn from(value: ReferenceId) -> Self {
+        Self::from_bytes(value.bytes)
+    }
+}
+
+impl<'de> Deserialize<'de> for ReferenceId {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        struct ReferenceIdConfigVisitor;
+
+        impl Visitor<'_> for ReferenceIdConfigVisitor {
+            type Value = ReferenceId;
+
+            fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+                formatter.write_str("up to 4-character ascii-string")
+            }
+
+            fn visit_str<E>(self, v: &str) -> Result<Self::Value, E>
+            where
+                E: de::Error,
+            {
+                let mut chars: Vec<char> = v.chars().collect();
+                if chars.len() > 4 {
+                    return Err(E::invalid_length(chars.len(), &self));
+                }
+
+                if chars.iter().any(|c| !c.is_ascii()) {
+                    return Err(E::invalid_value(de::Unexpected::Str(v), &"ascii-string"));
+                }
+
+                Ok(ReferenceId {
+                    bytes: array::from_fn(|i| {
+                        chars
+                            .get(i)
+                            .and_then(|v| u8::try_from(*v).ok())
+                            .unwrap_or(0)
+                    }),
+                })
+            }
+        }
+
+        deserializer.deserialize_str(ReferenceIdConfigVisitor)
+    }
+}
+
+impl Serialize for ReferenceId {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let mut output = String::new();
+        for c in self.bytes {
+            if c == 0 {
+                break;
+            }
+            output.push(c.into());
+        }
+
+        serializer.serialize_str(&output)
     }
 }

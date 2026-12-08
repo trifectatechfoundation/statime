@@ -728,6 +728,23 @@ Can be either \f[V]\[dq]udpv4\[dq]\f[R], for udp transport over ipv4, or
 \f[V]\[dq]udpv6\[dq]\f[R], for udp transport of ipv6.
 Note that \f[V]csptp\f[R] support is experimental and cna still change
 in backwards incompatible ways.
+.SS \f[V][ntp]\f[R]
+.PP
+NTP servers provide some information to their clients about where the
+time they provide comes from.
+The settings in this section provide the values used for this when the
+daemon is not synchronized to any other NTP time source.
+.TP
+\f[V]local-stratum\f[R] = \f[I]stratum\f[R] (\f[B]16\f[R])
+The stratum of the local clock.
+Values higher than 15 cause the clock to be marked as unsynchronized and
+are not transmitted over the wire.
+.TP
+\f[V]reference-id\f[R] = \f[I]reference id\f[R] (\f[B]\[lq]XNON\[rq]\f[R])
+The reference ID advertised when not synchronized to another clock.
+Should be an ascii string of at most 4 characters.
+Valid values are registered in the NTP Reference Identifier Codes
+registry at IANA.
 .SS \f[V][nts-cookie-keys]\f[R]
 .PP
 In NTS secured NTP traffic, the client communicates to the server which
