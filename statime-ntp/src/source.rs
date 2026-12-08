@@ -1,5 +1,5 @@
 use crate::{
-    ClockId, NtpVersion,
+    NtpVersion,
     config::SourceConfig,
     cookiestash::CookieStash,
     identifiers::ReferenceId,
@@ -338,16 +338,6 @@ macro_rules! actions {
     }
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct ObservableSourceState {
-    pub unanswered_polls: u32,
-    pub poll_interval: PollInterval,
-    pub nts_cookies: Option<usize>,
-    pub name: String,
-    pub address: String,
-    pub id: ClockId,
-}
-
 impl<Controller: Link> NtpSource<Controller> {
     #[expect(
         clippy::too_many_arguments,
@@ -398,17 +388,6 @@ impl<Controller: Link> NtpSource<Controller> {
             },
             actions!(NtpSourceAction::SetTimer(Duration::from_secs(0))),
         )
-    }
-
-    pub fn observe(&self, name: String, id: ClockId) -> ObservableSourceState {
-        ObservableSourceState {
-            unanswered_polls: self.reach.unanswered_polls(),
-            poll_interval: self.last_poll_interval,
-            nts_cookies: self.nts.as_ref().map(|nts| nts.cookies.len()),
-            name,
-            address: self.source_addr.to_string(),
-            id,
-        }
     }
 
     pub fn current_poll_interval(&self) -> PollInterval {

@@ -8,7 +8,7 @@ use std::{
 };
 
 use statime_base::{Clock, Link, LinkId, TAI, Timestamp};
-use statime_ntp::{ClockId, NtpSource, NtpSourceActionIterator, ObservableSourceState};
+use statime_ntp::{ClockId, NtpSource, NtpSourceActionIterator};
 #[cfg(target_os = "linux")]
 use timestamped_socket::socket::open_interface_udp;
 use timestamped_socket::{
