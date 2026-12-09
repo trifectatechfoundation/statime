@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use statime_base::{LeapStatus, Link, LinkId, SourceType, TimeSnapshot};
+use statime_base::{LeapStatus, Link, LinkId, PollIntervalLimits, SourceType, TimeSnapshot};
 use std::collections::HashMap;
 use std::fmt::Debug;
 use std::net::{IpAddr, SocketAddr};
@@ -9,7 +9,7 @@ use crate::packet::v5::server_reference_id::{BloomFilter, ServerId};
 use crate::source::SourceSnapshot;
 use crate::{KeySet, NtpSourceSnapshot, Server, ServerConfig};
 use crate::{
-    config::{NtpConfig, SourceConfig},
+    config::NtpConfig,
     identifiers::ReferenceId,
     source::{NtpSource, NtpSourceActionIterator, ProtocolVersion, SourceNtsData},
 };
@@ -145,7 +145,7 @@ impl NtpManager {
     pub fn new_source<Controller: Link>(
         &self,
         source_addr: SocketAddr,
-        source_config: SourceConfig,
+        poll_interval_limits: PollIntervalLimits,
         protocol_version: ProtocolVersion,
         controller: Controller,
         nts: Option<Box<SourceNtsData>>,
@@ -153,7 +153,7 @@ impl NtpManager {
         let link_id = controller.id();
         NtpSource::new(
             source_addr,
-            source_config,
+            poll_interval_limits,
             protocol_version,
             controller,
             nts,

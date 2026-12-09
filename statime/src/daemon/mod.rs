@@ -31,7 +31,7 @@ pub use config::Config;
 pub use observer::ObservableState;
 use statime_algo::{ClockConfig, ControllerConfig, StdKalmanStorage};
 use statime_base::Duration;
-use statime_ntp::{NtpConfig, SourceConfig};
+use statime_ntp::NtpConfig;
 use tokio::runtime::Builder;
 use tracing_subscriber::util::SubscriberInitExt;
 

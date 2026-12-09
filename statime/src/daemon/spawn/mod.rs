@@ -11,7 +11,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use statime_base::{LinkId, SourceType, StdController};
-use statime_ntp::{ClockId, ProtocolVersion, SourceConfig, SourceNtsData};
+use statime_ntp::{ClockId, ProtocolVersion, SourceNtsData};
 use tokio::{
     sync::mpsc,
     task::JoinHandle,
@@ -382,7 +382,6 @@ mod tests {
     use std::future::pending;
 
     use statime_base::{ClockId, Controller, Link, LinkId, StdController};
-    use statime_ntp::SourceConfig;
 
     use crate::daemon::{clock::NtpClockWrapper, system::SystemManagers};
 

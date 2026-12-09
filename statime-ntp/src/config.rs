@@ -4,7 +4,6 @@ use serde::{
     Deserialize, Deserializer,
     de::{self, MapAccess, Unexpected, Visitor},
 };
-use statime_base::{PollInterval, PollIntervalLimits};
 
 use crate::time_types::NtpDuration;
 
@@ -229,31 +228,6 @@ impl<'de> Deserialize<'de> for StepThreshold {
 
         deserializer.deserialize_any(StepThresholdVisitor)
     }
-}
-
-#[derive(Deserialize, Debug, Clone, Copy)]
-#[serde(rename_all = "kebab-case", deny_unknown_fields)]
-pub struct SourceConfig {
-    /// Minima and maxima for the poll interval of clients
-    #[serde(default)]
-    pub poll_interval_limits: PollIntervalLimits,
-
-    /// Initial poll interval of the system
-    #[serde(default = "default_initial_poll_interval")]
-    pub initial_poll_interval: PollInterval,
-}
-
-impl Default for SourceConfig {
-    fn default() -> Self {
-        Self {
-            poll_interval_limits: PollIntervalLimits::default(),
-            initial_poll_interval: default_initial_poll_interval(),
-        }
-    }
-}
-
-fn default_initial_poll_interval() -> PollInterval {
-    PollIntervalLimits::default().min
 }
 
 #[derive(Deserialize, Debug, Clone, Copy)]
