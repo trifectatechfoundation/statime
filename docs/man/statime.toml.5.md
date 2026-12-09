@@ -212,6 +212,12 @@ A source has the following configuration options:
     `minimum-poll-interval` is larger than the `maximum-poll-interval`,
     `maximum-poll-interval` is taken equal to `minimum-poll-interval` instead.
 
+`iburst` = *bool* (**false**)
+:   Can only be set on `ntp` and `ntp-pool` sources. Enables sending of an
+    initial burst of 8 requests to the source with intervals of 1 second
+    between them. Enabling this allows for quicker startup, but at the cost of
+    more server load when starting up. Not all public servers may allow this.
+
 `desired-error` = *duration* (see text)
 :   The accuracy of synchronization desired from this source. The actual poll
     interval is adapted between the limits specified in `minimum-poll-interval`

@@ -265,6 +265,14 @@ If the rounded value of \f[V]minimum-poll-interval\f[R] is larger than
 the \f[V]maximum-poll-interval\f[R], \f[V]maximum-poll-interval\f[R] is
 taken equal to \f[V]minimum-poll-interval\f[R] instead.
 .TP
+\f[V]iburst\f[R] = \f[I]bool\f[R] (\f[B]false\f[R])
+Can only be set on \f[V]ntp\f[R] and \f[V]ntp-pool\f[R] sources.
+Enables sending of an initial burst of 8 requests to the source with
+intervals of 1 second between them.
+Enabling this allows for quicker startup, but at the cost of more server
+load when starting up.
+Not all public servers may allow this.
+.TP
 \f[V]desired-error\f[R] = \f[I]duration\f[R] (see text)
 The accuracy of synchronization desired from this source.
 The actual poll interval is adapted between the limits specified in

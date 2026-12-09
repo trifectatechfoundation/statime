@@ -30,6 +30,7 @@ pub struct NtpNtsPoolSpawnerConfig {
     pub enable_srv_resolution: bool,
     pub ntp_version: ProtocolVersion,
     pub poll_interval_limits: PollIntervalLimits,
+    pub iburst: bool,
     pub desired_error_bound: statime_base::Duration,
     pub delay_decay_rate: f64,
     pub count: usize,
@@ -208,6 +209,7 @@ where
                                         managers.ntp_manager().new_source(
                                             address,
                                             config.poll_interval_limits,
+                                            config.iburst,
                                             config.ntp_version,
                                             controller,
                                             None,

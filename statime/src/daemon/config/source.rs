@@ -55,6 +55,8 @@ pub(crate) struct NtpSourceConfig {
     pub(crate) minimum_poll_interval: Option<Positive<ConfigurableDuration>>,
     #[config(rename = "maximum-poll-interval", default)]
     pub(crate) maximum_poll_interval: Option<Positive<ConfigurableDuration>>,
+    #[config(default)]
+    pub(crate) iburst: bool,
     #[config(rename = "desired-error", default)]
     pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
     // Experimental
@@ -82,6 +84,7 @@ impl NtpSourceConfig {
                 min: poll_low,
                 max: poll_high,
             },
+            iburst: self.iburst,
             desired_error_bound: self
                 .desired_error
                 .unwrap_or(config.ntp_source_defaults.desired_error)
@@ -108,6 +111,8 @@ pub(crate) struct NtpPoolSourceConfig {
     pub(crate) minimum_poll_interval: Option<Positive<ConfigurableDuration>>,
     #[config(rename = "maximum-poll-interval", default)]
     pub(crate) maximum_poll_interval: Option<Positive<ConfigurableDuration>>,
+    #[config(default)]
+    pub(crate) iburst: bool,
     #[config(rename = "desired-error", default)]
     pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
     // Experimental
@@ -137,6 +142,7 @@ impl NtpPoolSourceConfig {
                 min: poll_low,
                 max: poll_high,
             },
+            iburst: self.iburst,
             desired_error_bound: self
                 .desired_error
                 .unwrap_or(config.ntp_source_defaults.desired_error)
@@ -163,6 +169,8 @@ pub(crate) struct NtpNtsSourceConfig {
     pub(crate) minimum_poll_interval: Option<Positive<ConfigurableDuration>>,
     #[config(rename = "maximum-poll-interval", default)]
     pub(crate) maximum_poll_interval: Option<Positive<ConfigurableDuration>>,
+    #[config(default)]
+    pub(crate) iburst: bool,
     #[config(rename = "desired-error", default)]
     pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
     // Experimental
@@ -212,6 +220,7 @@ impl NtpNtsSourceConfig {
                 min: poll_low,
                 max: poll_high,
             },
+            iburst: self.iburst,
             desired_error_bound: self
                 .desired_error
                 .unwrap_or(config.ntp_source_defaults.desired_error)
@@ -240,6 +249,8 @@ pub(crate) struct NtpNtsPoolSourceConfig {
     pub(crate) minimum_poll_interval: Option<Positive<ConfigurableDuration>>,
     #[config(rename = "maximum-poll-interval", default)]
     pub(crate) maximum_poll_interval: Option<Positive<ConfigurableDuration>>,
+    #[config(default)]
+    pub(crate) iburst: bool,
     #[config(rename = "desired-error", default)]
     pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
     // Experimental
@@ -289,6 +300,7 @@ impl NtpNtsPoolSourceConfig {
                 min: poll_low,
                 max: poll_high,
             },
+            iburst: self.iburst,
             desired_error_bound: self
                 .desired_error
                 .unwrap_or(config.ntp_source_defaults.desired_error)

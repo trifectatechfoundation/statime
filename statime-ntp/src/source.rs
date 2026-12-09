@@ -26,6 +26,7 @@ use std::{
 use tracing::{debug, trace, warn};
 
 const MAX_STRATUM: u8 = 16;
+const IBURST_SIZE: usize = 8;
 const POLL_WINDOW: std::time::Duration = std::time::Duration::from_secs(5);
 const STARTUP_TRIES_THRESHOLD: usize = 3;
 const AFTER_UPGRADE_TRIES_THRESHOLD: u32 = 2;
@@ -88,6 +89,7 @@ pub struct NtpSource<Controller: Link> {
     controller: Controller,
 
     poll_interval_limits: PollIntervalLimits,
+    iburst: bool,
 
     buffer: [u8; 1024],
 
@@ -357,6 +359,7 @@ impl<Controller: Link> NtpSource<Controller> {
     pub(crate) fn new(
         source_addr: SocketAddr,
         poll_interval_limits: PollIntervalLimits,
+        iburst: bool,
         protocol_version: ProtocolVersion,
         controller: Controller,
         nts: Option<Box<SourceNtsData>>,
@@ -383,6 +386,7 @@ impl<Controller: Link> NtpSource<Controller> {
                 reference_id: ReferenceId::NONE,
 
                 poll_interval_limits,
+                iburst,
                 controller,
 
                 buffer: [0; 1024],
@@ -517,11 +521,13 @@ impl<Controller: Link> NtpSource<Controller> {
         actions!(
             NtpSourceAction::Send(result.into()),
             // randomize the poll interval a little to make it harder to predict poll requests
-            NtpSourceAction::SetTimer(
+            NtpSourceAction::SetTimer(if self.iburst && self.tries < IBURST_SIZE {
+                core::time::Duration::from_secs(1).mul_f64(thread_rng().gen_range(0.95..=1.05))
+            } else {
                 poll_interval
                     .as_system_duration()
                     .mul_f64(thread_rng().gen_range(1.01..=1.05))
-            )
+            })
         )
     }
 
@@ -772,6 +778,7 @@ impl<Controller: Link> NtpSource<Controller> {
             reference_id: ReferenceId::from_int(0),
 
             poll_interval_limits: PollIntervalLimits::default(),
+            iburst: false,
             controller,
 
             buffer: [0; 1024],
