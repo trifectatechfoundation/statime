@@ -548,8 +548,8 @@ impl<Storage: KalmanStorageInternal<C>, C: Clock<TAI>> KalmanControllerState<Sto
             let offset = offset_estimate.value;
             let offset_uncertainty = offset_estimate.uncertainty();
 
-            if offset > clock_info.config.jump_threshold.as_seconds()
-                && offset > clock_info.config.jump_certainty_threshold * offset_uncertainty
+            if offset.abs() > clock_info.config.jump_threshold.as_seconds()
+                && offset.abs() > clock_info.config.jump_certainty_threshold * offset_uncertainty
             {
                 let step = Duration::from_f64_seconds(-offset);
                 clock_info.check_jump(step)?;
