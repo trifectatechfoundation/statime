@@ -1,6 +1,5 @@
 use crate::{
     ClockId, NtpVersion,
-    config::SourceConfig,
     cookiestash::CookieStash,
     identifiers::ReferenceId,
     packet::{Cipher, NtpAssociationMode, NtpPacket, RequestIdentifier},
@@ -13,7 +12,9 @@ use crate::{
 };
 use rand::{Rng, thread_rng};
 use serde::{Deserialize, Serialize};
-use statime_base::{Direction, Link, LinkId, Measurement, PollInterval, TAI, Timestamp};
+use statime_base::{
+    Direction, Link, LinkId, Measurement, PollInterval, PollIntervalLimits, TAI, Timestamp,
+};
 use std::{
     collections::HashMap,
     fmt::Debug,
@@ -86,7 +87,7 @@ pub struct NtpSource<Controller: Link> {
 
     controller: Controller,
 
-    source_config: SourceConfig,
+    poll_interval_limits: PollIntervalLimits,
 
     buffer: [u8; 1024],
 
@@ -355,7 +356,7 @@ impl<Controller: Link> NtpSource<Controller> {
     )]
     pub(crate) fn new(
         source_addr: SocketAddr,
-        source_config: SourceConfig,
+        poll_interval_limits: PollIntervalLimits,
         protocol_version: ProtocolVersion,
         controller: Controller,
         nts: Option<Box<SourceNtsData>>,
@@ -367,8 +368,8 @@ impl<Controller: Link> NtpSource<Controller> {
             Self {
                 nts,
 
-                last_poll_interval: source_config.poll_interval_limits.min,
-                remote_min_poll_interval: source_config.poll_interval_limits.min,
+                last_poll_interval: poll_interval_limits.min,
+                remote_min_poll_interval: poll_interval_limits.min,
 
                 have_deny_rstr_response: false,
 
@@ -381,7 +382,7 @@ impl<Controller: Link> NtpSource<Controller> {
                 stratum: 16,
                 reference_id: ReferenceId::NONE,
 
-                source_config,
+                poll_interval_limits,
                 controller,
 
                 buffer: [0; 1024],
@@ -414,11 +415,9 @@ impl<Controller: Link> NtpSource<Controller> {
     pub fn current_poll_interval(&self) -> PollInterval {
         self.controller
             .desired_poll_interval()
-            .map_or(self.source_config.poll_interval_limits.min, |v| {
-                PollInterval::from_log(v.as_seconds().log2().floor() as i8).clamp(
-                    self.source_config.poll_interval_limits.min,
-                    self.source_config.poll_interval_limits.max,
-                )
+            .map_or(self.poll_interval_limits.min, |v| {
+                PollInterval::from_log(v.as_seconds().log2().floor() as i8)
+                    .clamp(self.poll_interval_limits.min, self.poll_interval_limits.max)
             })
             .max(self.remote_min_poll_interval)
     }
@@ -593,8 +592,7 @@ impl<Controller: Link> NtpSource<Controller> {
         } else if message.is_kiss_rate(self.last_poll_interval) {
             // KISS packets may not have correct timestamps at all, handle them anyway
             self.remote_min_poll_interval = Ord::max(
-                self.remote_min_poll_interval
-                    .inc(self.source_config.poll_interval_limits),
+                self.remote_min_poll_interval.inc(self.poll_interval_limits),
                 self.last_poll_interval,
             );
             warn!(?self.remote_min_poll_interval, "Source requested rate limit");
@@ -773,7 +771,7 @@ impl<Controller: Link> NtpSource<Controller> {
             stratum: 0,
             reference_id: ReferenceId::from_int(0),
 
-            source_config: SourceConfig::default(),
+            poll_interval_limits: PollIntervalLimits::default(),
             controller,
 
             buffer: [0; 1024],

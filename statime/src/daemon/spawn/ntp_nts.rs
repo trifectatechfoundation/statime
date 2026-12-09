@@ -5,9 +5,7 @@ use std::sync::{Arc, Mutex};
 use statime_algo::LinkConfig;
 use statime_base::{Link, PollIntervalLimits, SourceType, StdController};
 use statime_ntp::ProtocolVersion;
-use statime_ntp::{
-    KeyExchangeClient, NtsClientConfig, NtsError, SourceConfig, tls_utils::Certificate,
-};
+use statime_ntp::{KeyExchangeClient, NtsClientConfig, NtsError, tls_utils::Certificate};
 use tokio::net::TcpStream;
 use tokio::sync::mpsc;
 use tracing::warn;
@@ -163,12 +161,7 @@ where
                                     let (source, initial_actions) =
                                         managers.ntp_manager().new_source(
                                             address,
-                                            SourceConfig {
-                                                poll_interval_limits: config.poll_interval_limits,
-                                                initial_poll_interval: config
-                                                    .poll_interval_limits
-                                                    .min,
-                                            },
+                                            config.poll_interval_limits,
                                             config.ntp_version,
                                             controller,
                                             None,
@@ -233,7 +226,6 @@ mod tests {
 
     use statime_algo::{KalmanController, StdKalmanStorage};
     use statime_base::PollIntervalLimits;
-    use statime_ntp::SourceConfig;
     use tokio::{io::AsyncReadExt, net::TcpListener};
 
     use crate::daemon::{

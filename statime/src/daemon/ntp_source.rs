@@ -361,10 +361,8 @@ mod tests {
         time::Duration,
     };
 
-    use statime_base::{ClockError, LeapStatus, TimeSnapshot};
-    use statime_ntp::{
-        NoCipher, NtpConfig, NtpManager, NtpPacket, NtpServerInfo, ProtocolVersion, SourceConfig,
-    };
+    use statime_base::{ClockError, LeapStatus, PollIntervalLimits, TimeSnapshot};
+    use statime_ntp::{NoCipher, NtpConfig, NtpManager, NtpPacket, NtpServerInfo, ProtocolVersion};
     use timestamped_socket::socket::{GeneralTimestampMode, Open, open_ip};
     use tokio::sync::mpsc;
 
@@ -566,7 +564,7 @@ mod tests {
 
         let (source, _) = ntp_manager.new_source(
             SocketAddr::from((Ipv4Addr::LOCALHOST, port_base)),
-            SourceConfig::default(),
+            PollIntervalLimits::default(),
             ProtocolVersion::V4,
             TestController(link_id),
             None,
