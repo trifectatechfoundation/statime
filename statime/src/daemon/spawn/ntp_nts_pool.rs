@@ -11,7 +11,7 @@ use tokio::net::TcpStream;
 use tokio::sync::mpsc;
 use tracing::warn;
 
-use statime_ntp::{KeyExchangeClient, NtsClientConfig, NtsError, ProtocolVersion, SourceConfig};
+use statime_ntp::{KeyExchangeClient, NtsClientConfig, NtsError, ProtocolVersion};
 
 use crate::daemon::dns::{KeResolutionResult, resolve_ke};
 use crate::daemon::ntp_source::SourceTask;
@@ -207,12 +207,7 @@ where
                                     let (source, initial_actions) =
                                         managers.ntp_manager().new_source(
                                             address,
-                                            SourceConfig {
-                                                poll_interval_limits: config.poll_interval_limits,
-                                                initial_poll_interval: config
-                                                    .poll_interval_limits
-                                                    .min,
-                                            },
+                                            config.poll_interval_limits,
                                             config.ntp_version,
                                             controller,
                                             None,

@@ -5,7 +5,6 @@ use std::{
 
 use statime_algo::LinkConfig;
 use statime_base::{Duration, SourceType, StdController};
-use statime_ntp::SourceConfig;
 use tokio::sync::mpsc;
 
 use crate::daemon::{

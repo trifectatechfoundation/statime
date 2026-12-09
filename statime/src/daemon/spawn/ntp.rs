@@ -5,7 +5,7 @@ use std::{net::SocketAddr, ops::Deref};
 use rustls23::pki_types::ServerName::IpAddress;
 use statime_algo::{LinkConfig, TrackedLinkConfig};
 use statime_base::{Link, PollIntervalLimits, SourceType, StdController};
-use statime_ntp::{ProtocolVersion, SourceConfig};
+use statime_ntp::ProtocolVersion;
 use tokio::sync::mpsc;
 
 use crate::daemon::ntp_source::SourceTask;
@@ -109,10 +109,7 @@ where
                         let link_id = controller.id();
                         let (source, initial_actions) = managers.ntp_manager().new_source(
                             addr,
-                            SourceConfig {
-                                poll_interval_limits: config.poll_interval_limits,
-                                initial_poll_interval: config.poll_interval_limits.min,
-                            },
+                            config.poll_interval_limits,
                             config.ntp_version,
                             controller,
                             None,
@@ -169,7 +166,6 @@ mod tests {
     use statime_base::ClockId;
     use statime_base::Controller;
     use statime_base::Link;
-    use statime_ntp::SourceConfig;
     use tokio::sync::mpsc::{self, error::TryRecvError};
 
     use crate::daemon::clock::NtpClockWrapper;
