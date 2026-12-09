@@ -146,6 +146,7 @@ impl NtpManager {
         &self,
         source_addr: SocketAddr,
         poll_interval_limits: PollIntervalLimits,
+        iburst: bool,
         protocol_version: ProtocolVersion,
         controller: Controller,
         nts: Option<Box<SourceNtsData>>,
@@ -154,6 +155,7 @@ impl NtpManager {
         NtpSource::new(
             source_addr,
             poll_interval_limits,
+            iburst,
             protocol_version,
             controller,
             nts,

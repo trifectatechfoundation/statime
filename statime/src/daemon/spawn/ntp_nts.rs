@@ -26,6 +26,7 @@ pub struct NtpNtsSpawnerConfig {
     pub enable_srv_resolution: bool,
     pub ntp_version: ProtocolVersion,
     pub poll_interval_limits: PollIntervalLimits,
+    pub iburst: bool,
     pub desired_error_bound: statime_base::Duration,
     pub delay_decay_rate: f64,
 }
@@ -162,6 +163,7 @@ where
                                         managers.ntp_manager().new_source(
                                             address,
                                             config.poll_interval_limits,
+                                            config.iburst,
                                             config.ntp_version,
                                             controller,
                                             None,
@@ -255,6 +257,7 @@ mod tests {
             certificate_authorities: Arc::default(),
             ntp_version: statime_ntp::ProtocolVersion::V4,
             poll_interval_limits: PollIntervalLimits::default(),
+            iburst: false,
             desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
             delay_decay_rate: 1. / 86400f64.sqrt(),
         })
@@ -293,6 +296,7 @@ mod tests {
             certificate_authorities: Arc::default(),
             ntp_version: statime_ntp::ProtocolVersion::V4,
             poll_interval_limits: PollIntervalLimits::default(),
+            iburst: false,
             desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
             delay_decay_rate: 1. / 86400f64.sqrt(),
         })

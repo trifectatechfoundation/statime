@@ -565,6 +565,7 @@ mod tests {
         let (source, _) = ntp_manager.new_source(
             SocketAddr::from((Ipv4Addr::LOCALHOST, port_base)),
             PollIntervalLimits::default(),
+            false,
             ProtocolVersion::V4,
             TestController(link_id),
             None,
