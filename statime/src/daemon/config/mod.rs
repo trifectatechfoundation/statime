@@ -63,7 +63,7 @@ impl Default for ObservabilityConfig {
 pub struct NtpSourceDefaults {
     #[config(rename = "minimum-poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 16.0}))]
     pub(crate) minimum_poll_interval: Positive<ConfigurableDuration>,
-    #[config(rename = "minimum-poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1024.0}))]
+    #[config(rename = "maximum-poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1024.0}))]
     pub(crate) maximum_poll_interval: Positive<ConfigurableDuration>,
     #[config(rename = "desired-error", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Millisecond, duration: 1.0}))]
     pub(crate) desired_error: Positive<ConfigurableDuration>,
