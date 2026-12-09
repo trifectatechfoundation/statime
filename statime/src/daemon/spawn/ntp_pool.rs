@@ -22,6 +22,7 @@ pub struct NtpPoolSpawnerConfig {
     pub ignore: Vec<IpAddr>,
     pub ntp_version: ProtocolVersion,
     pub poll_interval_limits: PollIntervalLimits,
+    pub iburst: bool,
     pub desired_error_bound: statime_base::Duration,
     pub delay_decay_rate: f64,
 }
@@ -132,6 +133,7 @@ where
                             let (source, initial_actions) = managers.ntp_manager().new_source(
                                 addr,
                                 config.poll_interval_limits,
+                                config.iburst,
                                 config.ntp_version,
                                 controller,
                                 None,
@@ -215,6 +217,7 @@ mod tests {
             ignore: vec![],
             ntp_version: ProtocolVersion::v4_upgrading_to_v5_with_default_tries(),
             poll_interval_limits: statime_base::PollIntervalLimits::default(),
+            iburst: false,
             desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
             delay_decay_rate: 1.0 / 86400f64.sqrt(),
         });
@@ -292,6 +295,7 @@ mod tests {
             ignore: ignores.clone(),
             ntp_version: ProtocolVersion::v4_upgrading_to_v5_with_default_tries(),
             poll_interval_limits: statime_base::PollIntervalLimits::default(),
+            iburst: false,
             desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
             delay_decay_rate: 1.0 / 86400f64.sqrt(),
         });
@@ -370,6 +374,7 @@ mod tests {
             ignore: vec![],
             ntp_version: ProtocolVersion::v4_upgrading_to_v5_with_default_tries(),
             poll_interval_limits: statime_base::PollIntervalLimits::default(),
+            iburst: false,
             desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
             delay_decay_rate: 1.0 / 86400f64.sqrt(),
         });
@@ -473,6 +478,7 @@ mod tests {
             ignore: vec![],
             ntp_version: ProtocolVersion::v4_upgrading_to_v5_with_default_tries(),
             poll_interval_limits: statime_base::PollIntervalLimits::default(),
+            iburst: false,
             desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
             delay_decay_rate: 1.0 / 86400f64.sqrt(),
         });
