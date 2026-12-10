@@ -203,6 +203,14 @@ pub(crate) struct FilterConfig {
     /// be unsuitable for synchronization. (experimental)
     #[config(rename = "select-max-window-size", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub(crate) select_max_window_size: Positive<ConfigurableDuration>,
+    /// Number of standard deviations of the delay noise a sample can be from
+    /// the average before triggering the pop filter.
+    #[config(rename = "pop-filter-bound", default = Positive::unchecked_new(3.0))]
+    pub pop_filter_bound: Positive<f64>,
+    /// Number of pop filter skips before we accept a sample regardless of how
+    /// far from the average it is.
+    #[config(rename = "max-pop-filter-skips", default = 2)]
+    pub max_pop_filter_skips: usize,
 }
 
 impl Default for FilterConfig {
@@ -562,6 +570,8 @@ impl Config {
                 .filter
                 .minimum_agreeing_sources
                 .map_or(3.min(self.count_sources()), Positive::into_inner),
+            pop_filter_bound: self.filter.pop_filter_bound.into_inner(),
+            max_pop_filter_skips: self.filter.max_pop_filter_skips,
         }
     }
 

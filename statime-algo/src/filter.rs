@@ -6,7 +6,7 @@ use crate::{
     AlgoError,
     estimator::{EstimatorState, UncertainValue},
     link_noise::{LinkDelayNoiseEstimate, LinkNoiseEstimator},
-    ringbuffer::UnorderedRingBuffer,
+    ringbuffer::{RINGBUFFER_SIZE, UnorderedRingBuffer},
     storage::{FilterLinkStorage, KalmanStorageBase},
 };
 
@@ -115,6 +115,7 @@ impl LinkState {
 struct ExternalLinkState {
     last_offsets: UnorderedRingBuffer,
     last_offset_uncertainty: f64,
+    pop_filter_skips: usize,
     importance: UnorderedRingBuffer,
     root_delay: f64,
     leap_status: Option<LeapStatus>,
@@ -308,6 +309,12 @@ pub struct ControllerConfig {
     /// Minimum number of sources that need to agree on the current time before
     /// we enable synchronization.
     pub minimum_agreeing_sources: usize,
+    /// Number of standard deviations of the delay noise a sample can be from
+    /// the average before triggering the pop filter.
+    pub pop_filter_bound: f64,
+    /// Number of pop filter skips before we accept a sample regardless of how
+    /// far from the average it is.
+    pub max_pop_filter_skips: usize,
 }
 
 impl<Storage: KalmanStorageBase> LinkFilter<Storage> {
@@ -473,6 +480,28 @@ impl<Storage: KalmanStorageBase> LinkFilter<Storage> {
             } else {
                 -(offset.value - estimates.delay)
             };
+
+            // Simple pop filter that becomes active after the ringbuffer is full.
+            #[expect(
+                clippy::cast_precision_loss,
+                reason = "RINGBUFFER_SIZE is representable as f64 exactly"
+            )]
+            if external_link_state.last_offsets.as_ref().len() == RINGBUFFER_SIZE
+                && (offset_to_external
+                    - external_link_state
+                        .last_offsets
+                        .as_ref()
+                        .iter()
+                        .sum::<f64>()
+                        / (RINGBUFFER_SIZE as f64))
+                    .abs()
+                    > config.pop_filter_bound * estimates.noise
+                && external_link_state.pop_filter_skips < config.max_pop_filter_skips
+            {
+                // Just skip because of pop filter
+                external_link_state.pop_filter_skips += 1;
+                return Ok(self);
+            }
 
             external_link_state.last_offsets.insert(offset_to_external);
             external_link_state.last_offset_uncertainty = offset.uncertainty();
@@ -766,6 +795,7 @@ impl<Storage: KalmanStorageBase> LinkFilter<Storage> {
                     root_delay: 0.0,
                     leap_status: None,
                     usable: false,
+                    pop_filter_skips: 0,
                 })
             },
             config,
@@ -823,6 +853,7 @@ impl<Storage: KalmanStorageBase> LinkFilter<Storage> {
                     root_delay: 0.0,
                     leap_status: None,
                     usable: false,
+                    pop_filter_skips: 0,
                 })
             },
             config,
@@ -1059,6 +1090,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 3,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -1093,6 +1126,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 3,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -1150,6 +1185,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -1450,6 +1487,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -1491,6 +1530,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 3,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -1554,6 +1595,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -1658,6 +1701,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -1740,6 +1785,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -1794,6 +1841,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -1849,6 +1898,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -1903,6 +1954,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -2062,6 +2115,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);
@@ -2289,6 +2344,8 @@ mod tests {
             select_delay_uncertainty_window: 0.7,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         };
 
         let filter = LinkFilter::<StdKalmanStorage<()>>::empty(Timestamp::UNIX_EPOCH);

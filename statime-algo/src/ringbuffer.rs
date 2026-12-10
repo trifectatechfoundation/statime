@@ -1,4 +1,4 @@
-const RINGBUFFER_SIZE: usize = 8;
+pub(crate) const RINGBUFFER_SIZE: usize = 8;
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub(crate) struct UnorderedRingBuffer {
