@@ -493,6 +493,18 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
         }
     }
 
+    pub fn remove_spawner(&self, id: SpawnerId) {
+        let mut state = self.state.lock().unwrap();
+        state.spawners.remove(&id);
+    }
+
+    pub fn remove_link(&self, id: LinkId) {
+        let mut state = self.state.lock().unwrap();
+        if let Some(link) = state.driven_links.remove(&id) {
+            link.task.abort();
+        }
+    }
+
     pub fn spawners(&self) -> Vec<ObservableSpawnerState> {
         let state = self.state.lock().unwrap();
         state
