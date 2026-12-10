@@ -52,6 +52,8 @@ fn clock_frequency_reports_frequency_estimate() {
             select_delay_uncertainty_window: 1.0,
             select_max_window_size: Duration::from_seconds_nanos(1, 0),
             minimum_agreeing_sources: 1,
+            pop_filter_bound: 3.0,
+            max_pop_filter_skips: 2,
         },
     )
     .unwrap();
