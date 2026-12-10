@@ -105,6 +105,19 @@ statime-metrics(8).
     `0o`, otherwise your permissions might be interpreted wrongly. The default
     should be OK for most applications however.
 
+`control-path` = *path* (**unset**)
+:   Path where the daemon will create a control Unix domain socket. This socket
+    is used by `statime` to control the behavior of the daemon. This socket
+    allows creation and removal of sources, as well various other operations.
+    If not set (the default) no control socket will be created and it is not
+    possible to use `statime` to influence the behavior of the daemon.
+
+`control-permissions` = *mode* (**0660**)
+:   The file system permissions with which the obserrvation socket should be
+    created. Warning: You should always write this number with the ocatl prefix
+    `0o`, otherwise your permissions might be interpreted wrongly. The default
+    should be OK for most applications however.
+
 `metrics-exporter-listen` = *socketaddr* (**127.0.0.1:9975**)
 :   The listen address that is used for statime-metrics(8).
 

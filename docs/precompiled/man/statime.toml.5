@@ -135,6 +135,23 @@ Warning: You should always write this number with the octal prefix
 \f[V]0o\f[R], otherwise your permissions might be interpreted wrongly.
 The default should be OK for most applications however.
 .TP
+\f[V]control-path\f[R] = \f[I]path\f[R] (\f[B]unset\f[R])
+Path where the daemon will create a control Unix domain socket.
+This socket is used by \f[V]statime\f[R] to control the behavior of the
+daemon.
+This socket allows creation and removal of sources, as well various
+other operations.
+If not set (the default) no control socket will be created and it is not
+possible to use \f[V]statime\f[R] to influence the behavior of the
+daemon.
+.TP
+\f[V]control-permissions\f[R] = \f[I]mode\f[R] (\f[B]0660\f[R])
+The file system permissions with which the obserrvation socket should be
+created.
+Warning: You should always write this number with the ocatl prefix
+\f[V]0o\f[R], otherwise your permissions might be interpreted wrongly.
+The default should be OK for most applications however.
+.TP
 \f[V]metrics-exporter-listen\f[R] = \f[I]socketaddr\f[R] (\f[B]127.0.0.1:9975\f[R])
 The listen address that is used for statime-metrics(8).
 .SS \f[V][[source]]\f[R]

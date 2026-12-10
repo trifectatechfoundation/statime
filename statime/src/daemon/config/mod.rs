@@ -47,6 +47,10 @@ pub struct ObservabilityConfig {
     pub observation_path: Option<PathBuf>,
     #[config(rename = "observation-permissions", default = 0o666)]
     pub observation_permissions: u32,
+    #[config(rename = "control-path", default)]
+    pub control_path: Option<PathBuf>,
+    #[config(rename = "control-permissions", default = 0o660)]
+    pub control_permissions: u32,
     #[config(rename = "metrics-exporter-listen", default="127.0.0.1:9975".parse().unwrap())]
     pub metrics_exporter_listen: SocketAddr,
 }
