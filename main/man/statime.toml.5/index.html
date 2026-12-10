@@ -1129,6 +1129,17 @@ observe the daemon.</dd>
 created. Warning: You should always write this number with the octal prefix
 <code>0o</code>, otherwise your permissions might be interpreted wrongly. The default
 should be OK for most applications however.</dd>
+<dt><code>control-path</code> = <em>path</em> (<strong>unset</strong>)</dt>
+<dd>Path where the daemon will create a control Unix domain socket. This socket
+is used by <code>statime</code> to control the behavior of the daemon. This socket
+allows creation and removal of sources, as well various other operations.
+If not set (the default) no control socket will be created and it is not
+possible to use <code>statime</code> to influence the behavior of the daemon.</dd>
+<dt><code>control-permissions</code> = <em>mode</em> (<strong>0660</strong>)</dt>
+<dd>The file system permissions with which the obserrvation socket should be
+created. Warning: You should always write this number with the ocatl prefix
+<code>0o</code>, otherwise your permissions might be interpreted wrongly. The default
+should be OK for most applications however.</dd>
 <dt><code>metrics-exporter-listen</code> = <em>socketaddr</em> (<strong>127.0.0.1:9975</strong>)</dt>
 <dd>The listen address that is used for statime-metrics(8).</dd>
 </dl>
