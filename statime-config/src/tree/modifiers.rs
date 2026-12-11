@@ -41,6 +41,7 @@ is_positive_int!(isize);
 is_positive_float!(f32);
 is_positive_float!(f64);
 
+/// A value that is `>0`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Positive<T>(T);
 
@@ -98,6 +99,7 @@ macro_rules! is_nonnegative_float {
 is_nonnegative_float!(f32);
 is_nonnegative_float!(f64);
 
+/// A value that is `>=0`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct NonNegative<T>(T);
 
