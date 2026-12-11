@@ -112,7 +112,7 @@ statime-metrics(8).
     If not set (the default) no control socket will be created and it is not
     possible to use `statime` to influence the behavior of the daemon.
 
-`control-permissions` = *mode* (**0660**)
+`control-permissions` = *mode* (**0o660**)
 :   The file system permissions with which the obserrvation socket should be
     created. Warning: You should always write this number with the ocatl prefix
     `0o`, otherwise your permissions might be interpreted wrongly. The default
