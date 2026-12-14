@@ -1231,6 +1231,11 @@ default value is taken from the <code>minimum-poll-interval</code> setting in
 down to the nearest power of 2 number of seconds. If the rounded value of
 <code>minimum-poll-interval</code> is larger than the <code>maximum-poll-interval</code>,
 <code>maximum-poll-interval</code> is taken equal to <code>minimum-poll-interval</code> instead.</dd>
+<dt><code>iburst</code> = <em>bool</em> (<strong>false</strong>)</dt>
+<dd>Can only be set on <code>ntp</code> and <code>ntp-pool</code> sources. Enables sending of an
+initial burst of 8 requests to the source with intervals of 1 second
+between them. Enabling this allows for quicker startup, but at the cost of
+more server load when starting up. Not all public servers may allow this.</dd>
 <dt><code>desired-error</code> = <em>duration</em> (see text)</dt>
 <dd>The accuracy of synchronization desired from this source. The actual poll
 interval is adapted between the limits specified in <code>minimum-poll-interval</code>
