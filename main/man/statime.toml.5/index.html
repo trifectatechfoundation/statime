@@ -1565,6 +1565,19 @@ messages. Can be either <code>"udpv4"</code>, for udp transport over ipv4, or
 <code>"udpv6"</code>, for udp transport of ipv6. Note that <code>csptp</code> support is
 experimental and cna still change in backwards incompatible ways.</dd>
 </dl>
+<h2 id="ntp"><code>[ntp]</code></h2>
+<p><abbr title="Network Time Protocol">NTP</abbr> servers provide some information to their clients about where the time they
+provide comes from. The settings in this section provide the values used for
+this when the daemon is not synchronized to any other <abbr title="Network Time Protocol">NTP</abbr> time source.</p>
+<dl>
+<dt><code>local-stratum</code> = <em>stratum</em> (<strong>16</strong>)</dt>
+<dd>The stratum of the local clock. Values higher than 15 cause the clock to be
+marked as unsynchronized and are not transmitted over the wire.</dd>
+<dt><code>reference-id</code> = <em>reference id</em> (<strong>"XNON"</strong>)</dt>
+<dd>The reference ID advertised when not synchronized to another clock. Should
+be an ascii string of at most 4 characters. Valid values are registered in
+the <abbr title="Network Time Protocol">NTP</abbr> Reference Identifier Codes registry at IANA.</dd>
+</dl>
 <h2 id="nts-cookie-keys"><code>[nts-cookie-keys]</code></h2>
 <p>In <abbr title="Network Time Security">NTS</abbr> secured <abbr title="Network Time Protocol">NTP</abbr> traffic, the client communicates to the server which keys to
 use through a cookie which it received from the server at an earlier time. In
