@@ -47,6 +47,9 @@ missing_docs = "deny"
 broken_intra_doc_links = "deny"
 unescaped_backticks = "warn"
 
+[workspace.lints.cargo]
+unused_dependencies = "deny"
+
 [workspace.lints.clippy]
 assigning_clones = "warn"
 bool_to_int_with_if = "warn"

@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - "release/**"
+      - "main"
   pull_request:
     branches-ignore:
       - "release/**"
@@ -36,70 +37,87 @@ jobs:
             runs_on: ubuntu-latest
             features: ""
             target: "x86_64-unknown-linux-gnu"
+            coverage: true
           - rust: "stable"
             runs_on: ubuntu-latest
             features: ""
             target: "x86_64-unknown-linux-musl"
+            coverage: true
 
           # Stable on x86_64 Linux gnu/musl with all features
           - rust: "stable"
             runs_on: ubuntu-latest
             features: "--features all-portable"
             target: "x86_64-unknown-linux-gnu"
+            coverage: true
           - rust: "stable"
             runs_on: ubuntu-latest
             features: "--features all-portable"
             target: "x86_64-unknown-linux-musl"
+            coverage: true
 
           # Stable on x86_64 Linux gnu with different featuresets
           - rust: "stable"
             runs_on: ubuntu-latest
             features: "--no-default-features --features rustcrypto,aws-lc"
             target: "x86_64-unknown-linux-gnu"
+            coverage: true
           - rust: "stable"
             runs_on: ubuntu-latest
             features: "--no-default-features --features openssl-vendored"
             target: "x86_64-unknown-linux-gnu"
+            coverage: true
           - rust: "stable"
             runs_on: ubuntu-latest
             features: "--no-default-features --features rustcrypto,openssl-vendored"
             target: "x86_64-unknown-linux-gnu"
+            coverage: true
           - rust: "stable"
             runs_on: ubuntu-latest
             features: "--no-default-features --features rustcrypto,aws-lc,srv"
             target: "x86_64-unknown-linux-gnu"
+            coverage: true
           - rust: "stable"
             runs_on: ubuntu-latest
             features: "--no-default-features --features rustcrypto,aws-lc,pps"
             target: "x86_64-unknown-linux-gnu"
+            coverage: true
 
           # Stable on macOS aarch64
           - rust: "stable"
             runs_on: macos-latest
             features: ""
             target: "aarch64-apple-darwin"
+            coverage: true
           - rust: "stable"
             runs_on: macos-latest
             features: "--features all-portable"
             target: "aarch64-apple-darwin"
+            coverage: true
 
           # MSRV on x86_64 Linux (also checking direct-minimal-versions of dependencies)
           - rust: "msrv"
             runs_on: ubuntu-latest
             features: "--features all-portable"
             target: "x86_64-unknown-linux-gnu"
+            coverage: false
 
           # Beta on x86_64 Linux with all features (ensuring future compatibility)
           - rust: beta
             runs_on: ubuntu-latest
             features: "--features all-portable"
             target: "x86_64-unknown-linux-gnu"
+            coverage: false
 
           # Stable on x86_64 Linux gnu/musl with seccomp filtering
           - rust: stable
             runs_on: ubuntu-latest
             features: "--all-features"
             target: "x86_64-unknown-linux-gnu"
+            coverage: true
+    env:
+      # Enforce unwind panics, this prevents rebuilds when running tests
+      CARGO_PROFILE_DEV_PANIC: unwind
     steps:
       - name: Checkout sources
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -130,7 +148,7 @@ jobs:
         with:
           packages: musl-tools musl-dev qemu-user-static crossbuild-essential-armhf crossbuild-essential-arm64 crossbuild-essential-i386 libseccomp-dev
           version: 1
-        if: ${{matrix.runs_on == 'ubuntu-latest'}}
+        if: ${{ matrix.runs_on == 'ubuntu-latest' }}
 
       - name: Install cargo-llvm-cov
         uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
@@ -149,31 +167,39 @@ jobs:
 
       # Check each package separately: workspace consumers enable std through feature unification.
       - name: Check no_std libraries
-        if: >-
-          ${{ matrix.target == 'x86_64-unknown-linux-gnu' &&
-              (matrix.rust == 'msrv' || (matrix.rust == 'stable' && matrix.features == '')) }}
         run: |
           cargo check -p statime-base --lib --no-default-features --locked
           cargo check -p statime-algo --lib --no-default-features --locked
           cargo check -p statime-csptp --lib --no-default-features --locked
+        if: >-
+          ${{ matrix.target == 'x86_64-unknown-linux-gnu' &&
+              (matrix.rust == 'msrv' || (matrix.rust == 'stable' && matrix.features == '')) }}
 
       - name: setup coverage environment
         run: cargo --locked llvm-cov show-env --export-prefix >> $GITHUB_ENV
+        if: ${{ matrix.coverage }}
 
       - name: cleanup workspace related coverage files
         run: cargo --locked llvm-cov clean --workspace
+        if: ${{ matrix.coverage }}
 
       - name: cargo build
-        run: cargo --locked build --workspace --target ${{matrix.target}} ${{ matrix.features }}
+        run: cargo --locked build --workspace --all-targets --target ${{matrix.target}} ${{ matrix.features }}
 
-      - name: cargo test
+      - name: cargo test (with coverage)
         run: cargo --locked llvm-cov --no-clean --workspace --target ${{matrix.target}} ${{ matrix.features }} --lcov --output-path lcov.info
         env:
           RUST_BACKTRACE: 1
+        if: ${{ matrix.coverage }}
+
+      - name: cargo test
+        run: cargo --locked test --workspace --target ${{matrix.target}} ${{ matrix.features }}
+        env:
+          RUST_BACKTRACE: 1
+        if: ${{ !matrix.coverage }}
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        if: matrix.rust == 'stable'
         with:
           files: ./lcov.info
           fail_ci_if_error: false
@@ -181,37 +207,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           name: test
           verbose: true
-
-  unused:
-    name: Check unused dependencies
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout sources
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Determine used Rust toolchain versions
-        run: ./.rust-toolchain/set-rust-versions.sh
-
-      - name: Install nightly toolchain
-        run: rustup toolchain install "$NIGHTLY_RUST_VERSION" && rustup override set "$NIGHTLY_RUST_VERSION"
-
-      - name: Install udeps
-        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
-        with:
-          tool: cargo-udeps
-
-      - name: Rust cache
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          shared-key: "nightly-x86_64-unknown-linux-gnu"
-
-      - name: cargo udeps
-        run: cargo udeps --target x86_64-unknown-linux-gnu --workspace --all-targets
-
-      - name: cargo udeps (fuzzer)
-        run: cargo udeps --target x86_64-unknown-linux-gnu --manifest-path ./fuzz/Cargo.toml --all-targets
+        if: ${{ matrix.coverage }}
 
   # Note: can't validate config/nts.*.toml because of intentionally missing files
   validate:
