@@ -5,6 +5,7 @@ network interface. To enable Statime as a server, the following can be added to
 the configuration:
 ```toml
 [[server]]
+type = "ntp"
 listen = "0.0.0.0:123"
 ```
 This will cause Statime to listen on all network interfaces on UDP port 123 for
@@ -15,7 +16,7 @@ You can now configure a different machine to use your new server by adding to
 its configuration:
 ```toml
 [[source]]
-mode = "server"
+type = "ntp"
 address = "<your server ip>:123"
 ```
 
@@ -25,9 +26,10 @@ configure a list of allowed clients through the allowlist mechanism. For this,
 edit the server configuration to look like:
 ```toml
 [[server]]
+type = "ntp"
 listen = "0.0.0.0:123"
 [server.allowlist]
-filter = ["<allowed ipv4 1>/32", "<allowed ipv4 2>/32", "<allowed ipv6 1>/128"]
+ranges = ["<allowed ipv4 1>/32", "<allowed ipv4 2>/32", "<allowed ipv6 1>/128"]
 action = "ignore"
 ```
 When configured this way, your server will only respond to the listed IP
@@ -40,9 +42,10 @@ If you want to block certain IP addresses from accessing the server, you can
 configure a list of blocked clients as follows:
 ```toml
 [[server]]
+type = "ntp"
 listen = "0.0.0.0:123"
 [server.denylist]
-filter = ["<blocked ipv4 1>/32", "<blocked ipv4 2>/32", "<blocked ipv6 1>/128"]
+ranges = ["<blocked ipv4 1>/32", "<blocked ipv4 2>/32", "<blocked ipv6 1>/128"]
 action = "deny"
 ```
 The deny list uses the same CIDR notion as the allow list, and can also be used
