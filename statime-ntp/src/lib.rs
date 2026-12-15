@@ -113,7 +113,7 @@ mod generic {
 /// Unique identifier for a source.
 /// This source id makes sure that even if the network address is the same
 /// that we always know which specific spawned source we are talking about.
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Hash, Serialize, Deserialize)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Hash)]
 pub struct ClockId(u64);
 
 impl ClockId {
@@ -194,4 +194,3 @@ pub use exports::*;
 
 #[cfg(not(feature = "__internal-api"))]
 pub(crate) use exports::*;
-use serde::{Deserialize, Serialize};

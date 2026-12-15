@@ -45,5 +45,4 @@ aes-siv = { workspace = true, optional = true }
 openssl = { workspace = true, optional = true }
 
 [dev-dependencies]
-serde_json.workspace = true
 tokio = { workspace = true, features = ["rt", "macros", "test-util"] }

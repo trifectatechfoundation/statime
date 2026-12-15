@@ -2,13 +2,12 @@ use rand::{
     Rng,
     distributions::{Distribution, Standard},
 };
-use serde::{Deserialize, Serialize, de::Unexpected};
 use statime_base::{TAI, Timestamp, UTC};
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 use std::time::Duration;
 
 /// NtpTimestamp represents an ntp timestamp without the era number.
-#[derive(Copy, Clone, Eq, PartialEq, PartialOrd, Ord, Default, Serialize, Deserialize)]
+#[derive(Copy, Clone, Eq, PartialEq, PartialOrd, Ord, Default)]
 pub struct NtpTimestamp {
     timestamp: u64,
 }
@@ -362,34 +361,6 @@ impl NtpDuration {
     }
 }
 
-impl Serialize for NtpDuration {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        let seconds = self.to_seconds();
-        seconds.serialize(serializer)
-    }
-}
-
-impl<'de> Deserialize<'de> for NtpDuration {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let seconds: f64 = Deserialize::deserialize(deserializer)?;
-
-        if seconds.is_nan() || seconds.is_infinite() {
-            return Err(serde::de::Error::invalid_value(
-                Unexpected::Float(seconds),
-                &"a valid number",
-            ));
-        }
-
-        Ok(NtpDuration::from_seconds(seconds))
-    }
-}
-
 impl Add for NtpDuration {
     type Output = NtpDuration;
 
@@ -536,16 +507,6 @@ ntp_duration_scalar_div!(u32);
 #[derive(Debug, Clone, Copy)]
 pub struct FrequencyTolerance {
     ppm: u32,
-}
-
-impl<'de> Deserialize<'de> for FrequencyTolerance {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        let val: u32 = Deserialize::deserialize(deserializer)?;
-        Ok(FrequencyTolerance { ppm: val })
-    }
 }
 
 impl FrequencyTolerance {

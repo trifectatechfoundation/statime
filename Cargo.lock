@@ -1557,7 +1557,6 @@ dependencies = [
  "rustls-openssl",
  "rustls-platform-verifier",
  "serde",
- "serde_json",
  "statime-base",
  "tokio",
  "tokio-rustls",

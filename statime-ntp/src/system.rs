@@ -14,13 +14,11 @@ use crate::{
     source::{NtpSource, NtpSourceActionIterator, ProtocolVersion, SourceNtsData},
 };
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct SystemSnapshot {
     /// Timekeeping data
-    #[serde(flatten)]
     pub time_snapshot: TimeSnapshot,
     /// NTP specific data
-    #[serde(flatten)]
     pub ntp_snapshot: NtpSnapshot,
 }
 

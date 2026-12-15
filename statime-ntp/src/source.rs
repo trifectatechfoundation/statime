@@ -10,7 +10,6 @@ use crate::{
     v5::ServerId,
 };
 use rand::{Rng, thread_rng};
-use serde::{Deserialize, Serialize};
 use statime_base::{
     Direction, Link, LinkId, Measurement, PollInterval, PollIntervalLimits, TAI, Timestamp,
 };
@@ -111,7 +110,7 @@ pub struct NtpSource<Controller: Link> {
 /// As valid packets arrive, the rightmost bit is set to one.
 /// If the register contains any nonzero bits, the server is considered reachable;
 /// otherwise, it is unreachable.
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Clone, Copy)]
 pub struct Reach(u8);
 
 impl std::fmt::Debug for Reach {

@@ -7,7 +7,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-use serde::{Deserialize, Deserializer, de};
 use statime_base::{Clock, TAI, Timestamp};
 
 use crate::{
@@ -51,8 +50,7 @@ pub trait ServerStatHandler {
     fn register(&mut self, version: u8, nts: bool, reason: ServerReason, response: ServerResponse);
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum FilterAction {
     Ignore,
     Deny,
@@ -67,7 +65,7 @@ impl From<FilterAction> for ServerResponse {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Hash, Clone, Deserialize)]
+#[derive(Debug, PartialEq, Eq, Hash, Clone)]
 pub struct FilterList {
     pub filter: Vec<IpSubnet>,
     pub action: FilterAction,
@@ -475,16 +473,6 @@ impl std::str::FromStr for IpSubnet {
         }
 
         Ok(IpSubnet { addr, mask })
-    }
-}
-
-impl<'de> Deserialize<'de> for IpSubnet {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let s = String::deserialize(deserializer)?;
-        std::str::FromStr::from_str(&s).map_err(de::Error::custom)
     }
 }
 
@@ -1715,22 +1703,6 @@ mod tests {
                 mask: 32
             })
         );
-
-        assert_eq!(
-            serde_json::from_str::<IpSubnet>(r#""0.0.0.0/0""#).unwrap(),
-            IpSubnet {
-                addr: IpAddr::V4(Ipv4Addr::UNSPECIFIED),
-                mask: 0,
-            }
-        );
-
-        assert_eq!(
-            serde_json::from_str::<IpSubnet>(r#""127.0.0.1/32""#).unwrap(),
-            IpSubnet {
-                addr: IpAddr::V4(Ipv4Addr::LOCALHOST),
-                mask: 32,
-            }
-        );
     }
 
     #[test]
@@ -1757,22 +1729,6 @@ mod tests {
                 addr: IpAddr::V6(Ipv6Addr::LOCALHOST),
                 mask: 128
             })
-        );
-
-        assert_eq!(
-            serde_json::from_str::<IpSubnet>(r#""::/0""#).unwrap(),
-            IpSubnet {
-                addr: IpAddr::V6(Ipv6Addr::UNSPECIFIED),
-                mask: 0,
-            }
-        );
-
-        assert_eq!(
-            serde_json::from_str::<IpSubnet>(r#""::1/128""#).unwrap(),
-            IpSubnet {
-                addr: IpAddr::V6(Ipv6Addr::LOCALHOST),
-                mask: 128,
-            }
         );
     }
 }

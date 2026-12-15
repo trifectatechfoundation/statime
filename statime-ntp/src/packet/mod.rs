@@ -1,7 +1,6 @@
 use std::{borrow::Cow, io::Cursor};
 
 use rand::{Rng, thread_rng};
-use serde::{Deserialize, Serialize};
 use statime_base::{Clock, LeapStatus, PollInterval, TAI, Timestamp};
 
 use crate::{
@@ -29,7 +28,7 @@ pub use crypto::{
 pub use error::PacketParsingError;
 pub use extension_fields::{ExtensionField, ExtensionHeaderVersion};
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
 pub enum NtpLeapIndicator {
     NoWarning,
     Leap61,
