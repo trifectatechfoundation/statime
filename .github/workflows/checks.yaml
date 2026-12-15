@@ -27,94 +27,111 @@ env:
 
 jobs:
   build:
-    name: Build and test
+    name: Build and test (${{ matrix.name }})
     runs-on: "${{ matrix.runs_on }}"
     strategy:
       matrix:
         include:
           # Stable on x86_64 Linux gnu/musl
-          - rust: stable
+          - name: "gnu"
+            rust: stable
             runs_on: ubuntu-latest
             features: ""
             target: "x86_64-unknown-linux-gnu"
             coverage: true
-          - rust: "stable"
+          - name: "musl"
+            rust: "stable"
             runs_on: ubuntu-latest
             features: ""
             target: "x86_64-unknown-linux-musl"
             coverage: true
+            apt_packages: musl-tools musl-dev
 
           # Stable on x86_64 Linux gnu/musl with all features
-          - rust: "stable"
+          - name: "gnu - all features"
+            rust: "stable"
             runs_on: ubuntu-latest
             features: "--features all-portable"
             target: "x86_64-unknown-linux-gnu"
             coverage: true
-          - rust: "stable"
+          - name: "musl - all features"
+            rust: "stable"
             runs_on: ubuntu-latest
             features: "--features all-portable"
             target: "x86_64-unknown-linux-musl"
             coverage: true
+            apt_packages: musl-tools musl-dev
 
           # Stable on x86_64 Linux gnu with different featuresets
-          - rust: "stable"
+          - name: "rustcrypto,aws-lc"
+            rust: "stable"
             runs_on: ubuntu-latest
             features: "--no-default-features --features rustcrypto,aws-lc"
             target: "x86_64-unknown-linux-gnu"
             coverage: true
-          - rust: "stable"
+          - name: "openssl-vendored"
+            rust: "stable"
             runs_on: ubuntu-latest
             features: "--no-default-features --features openssl-vendored"
             target: "x86_64-unknown-linux-gnu"
             coverage: true
-          - rust: "stable"
+          - name: "rustcrypto,openssl-vendored"
+            rust: "stable"
             runs_on: ubuntu-latest
             features: "--no-default-features --features rustcrypto,openssl-vendored"
             target: "x86_64-unknown-linux-gnu"
             coverage: true
-          - rust: "stable"
+          - name: "rustcrypto,aws-lc,srv"
+            rust: "stable"
             runs_on: ubuntu-latest
             features: "--no-default-features --features rustcrypto,aws-lc,srv"
             target: "x86_64-unknown-linux-gnu"
             coverage: true
-          - rust: "stable"
+          - name: "rustcrypto,aws-lc,pps"
+            rust: "stable"
             runs_on: ubuntu-latest
             features: "--no-default-features --features rustcrypto,aws-lc,pps"
             target: "x86_64-unknown-linux-gnu"
             coverage: true
 
           # Stable on macOS aarch64
-          - rust: "stable"
+          - name: "macos - default features"
+            rust: "stable"
             runs_on: macos-latest
             features: ""
             target: "aarch64-apple-darwin"
             coverage: true
-          - rust: "stable"
+          - name: "macos - all features"
+            rust: "stable"
             runs_on: macos-latest
             features: "--features all-portable"
             target: "aarch64-apple-darwin"
             coverage: true
 
           # MSRV on x86_64 Linux (also checking direct-minimal-versions of dependencies)
-          - rust: "msrv"
+          - name: "msrv"
+            rust: "msrv"
             runs_on: ubuntu-latest
             features: "--features all-portable"
             target: "x86_64-unknown-linux-gnu"
             coverage: false
 
           # Beta on x86_64 Linux with all features (ensuring future compatibility)
-          - rust: beta
+          - name: "beta"
+            rust: beta
             runs_on: ubuntu-latest
             features: "--features all-portable"
             target: "x86_64-unknown-linux-gnu"
             coverage: false
 
           # Stable on x86_64 Linux gnu/musl with seccomp filtering
-          - rust: stable
+          - name: "seccomp"
+            rust: stable
             runs_on: ubuntu-latest
             features: "--all-features"
             target: "x86_64-unknown-linux-gnu"
             coverage: true
+            apt_packages: libseccomp-dev
     env:
       # Enforce unwind panics, this prevents rebuilds when running tests
       CARGO_PROFILE_DEV_PANIC: unwind
@@ -143,12 +160,11 @@ jobs:
         run: cargo +"$NIGHTLY_RUST_VERSION" update -Z direct-minimal-versions
         if: ${{ matrix.rust == 'msrv' }}
 
-      - name: Setup tools for cross compilation
-        uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # v1.6.3
-        with:
-          packages: musl-tools musl-dev qemu-user-static crossbuild-essential-armhf crossbuild-essential-arm64 crossbuild-essential-i386 libseccomp-dev
-          version: 1
-        if: ${{ matrix.runs_on == 'ubuntu-latest' }}
+      - name: Install system packages
+        if: ${{ matrix.apt_packages }}
+        env:
+          APT_PACKAGES: ${{ matrix.apt_packages }}
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends $APT_PACKAGES
 
       - name: Install cargo-llvm-cov
         uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
@@ -283,17 +299,21 @@ jobs:
         run: cargo fmt --manifest-path ./fuzz/fuzz_rand_shim/Cargo.toml --all --check
 
   clippy:
-    name: Clippy
+    name: Clippy (${{ matrix.name }})
     strategy:
       matrix:
         include:
-          - target: x86_64-unknown-linux-gnu
+          - name: "gnu"
+            target: x86_64-unknown-linux-gnu
             runs_on: ubuntu-latest
             fuzzer: true
-          - target: armv7-unknown-linux-gnueabihf
+          - name: "armv7"
+            target: armv7-unknown-linux-gnueabihf
             runs_on: ubuntu-latest
             fuzzer: false
-          - target: aarch64-apple-darwin
+            apt_packages: crossbuild-essential-armhf
+          - name: "macos"
+            target: aarch64-apple-darwin
             runs_on: macos-latest
             fuzzer: false
     runs-on: ${{matrix.runs_on}}
@@ -309,12 +329,11 @@ jobs:
       - name: Install rust toolchain
         run: rustup toolchain install "$STABLE_RUST_VERSION" --component clippy && rustup override set "$STABLE_RUST_VERSION" && rustup target add ${{matrix.target}}
 
-      - name: Setup tools for cross compilation
-        uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # v1.6.3
-        with:
-          packages: musl-tools musl-dev qemu-user-static crossbuild-essential-armhf crossbuild-essential-arm64 crossbuild-essential-i386 libseccomp-dev
-          version: 1
-        if: ${{matrix.runs_on == 'ubuntu-latest'}}
+      - name: Install system packages
+        if: ${{ matrix.apt_packages }}
+        env:
+          APT_PACKAGES: ${{ matrix.apt_packages }}
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends $APT_PACKAGES
 
       - name: Install bindgen-cli
         uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
