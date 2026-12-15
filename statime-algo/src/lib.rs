@@ -604,7 +604,7 @@ impl<Storage: KalmanStorageInternal<C>, C: Clock<TAI>> KalmanControllerState<Sto
                 clock_info.clock.leap_update(leap_status)?;
             }
             clock_info.clock.synchronization_update(
-                offset < clock_info.config.synchronized_threshold.as_seconds()
+                offset.abs() < clock_info.config.synchronized_threshold.as_seconds()
                     && offset_uncertainty < clock_info.config.synchronized_threshold.as_seconds(),
             )?;
             clock_info.clock.error_estimate_update(
