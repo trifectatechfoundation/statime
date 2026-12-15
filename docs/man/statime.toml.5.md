@@ -449,7 +449,7 @@ supported:
     of version 5. Note that support for NTP version 5 drafts is experimental
     and may change in backwards incompatible ways.
 
-`ntske`
+`nts-ke`
 :   A server handling NTS key exchange requests for clients, providing the
     initial setup needed for protecting NTP exchanges with NTS.
 
@@ -462,16 +462,16 @@ A source has the following configuration options:
 
 `type` = *server type*
 :   Specify one of the server types Statime supports. Must be one of `ntp`,
-    `ntske`, or `csptp`. Note that `csptp` servers are experimental and may
+    `nts-ke`, or `csptp`. Note that `csptp` servers are experimental and may
     change in backwards incompatible ways.
 
 `listen` = *socket address*
 :   Address of the socket on which the server should listen for incoming
     requests. Is interpreted as a UDP socket address for `ntp` servers, and as
-    a TCP socket address for `ntske` servers. Cannot be specified for `csptp`
+    a TCP socket address for `nts-ke` servers. Cannot be specified for `csptp`
     servers. Specified as an interface IP address, a colon, and a port number.
     When the port number is not specified, UDP port 123 will be used for `ntp`
-    servers, and TCP port 4460 will be used for `ntske` servers. Both IPv4 and
+    servers, and TCP port 4460 will be used for `nts-ke` servers. Both IPv4 and
     IPv6 are supported. It is possible to listen on all addresses associated
     with the local machine using `0.0.0.0:123` for IPv4, or `[::]:123` for
     IPv6.
@@ -479,8 +479,8 @@ A source has the following configuration options:
 `accept-ntp-versions` = *list of NTP versions* (see text)
 :   A list of NTP versions this server should support. Cannot be specified for
     `csptp` servers. By default, `ntp` servers will support NTP versions 3 and
-    4 (corresponding to the configuration value`[3, 4]`), whilst `ntske`
-    servers will only support NTP version 4. `ntske` servers cannot support NTP
+    4 (corresponding to the configuration value`[3, 4]`), whilst `nts-ke`
+    servers will only support NTP version 4. `nts-ke` servers cannot support NTP
     version 3 as NTS requires NTP version 4 or later. Support for a draft of
     NTP version 5 can be enabled by including 5 in the list of accepted NTP
     versions. Note that NTP version 5 support is experimental and may change in
@@ -536,35 +536,35 @@ A source has the following configuration options:
     this is the default.
 
 `certificate-chain` = *path*
-:   For `ntske` servers only. Path to a certificate chain for the public
+:   For `nts-ke` servers only. Path to a certificate chain for the public
     certificate that the server offers to clients.
 
 `private-key` = *path*
-:   For `ntske` servers only. Path to the private key associated with the
+:   For `nts-ke` servers only. Path to the private key associated with the
     server certificate in the certificate chain.
 
 `ntp-port` = *port*
-    For `ntske` servers only. Port number the key exchange server should
+    For `nts-ke` servers only. Port number the key exchange server should
     instruct clients to use. Should be used when the port number of the NTP
     server is not the default.
 
 `ntp-server` = *server-name*
-    For `ntske` servers only. Server address (either as ip or as domain name)
+    For `nts-ke` servers only. Server address (either as ip or as domain name)
     where clients can find the NTP server. Should be used when this name does
     not match the name of the NTS key exchange server.
 
 `key-exchange-timeout-ms` = *timeout* (**1000**)
-:   For `ntske` servers only. Timeout in milliseconds for how long a key
+:   For `nts-ke` servers only. Timeout in milliseconds for how long a key
     exchange may take. If the timeout is exceeded the connection will be
     dropped.
 
 `concurrent-connections` = *number* (**512**)
-:   For `ntske` servers only. Maximum number of total concurrent connections
+:   For `nts-ke` servers only. Maximum number of total concurrent connections
     the key exchange server will handle. Any connections above the threshold
     will be held in an OS level queue.
 
 `network-wait-period` = *duration* (**"1s"**)
-:   For `ntp` and `ntske` servers only. How long to wait before trying to
+:   For `ntp` and `nts-ke` servers only. How long to wait before trying to
     reopen the network socket should the network socket fail in some way. This
     setting is experimental and its implementation may change in backwards
     incompatible ways.
@@ -575,7 +575,7 @@ A source has the following configuration options:
     a backwards incompatible way.
 
 `longlived-connections` = *number* (**`concurrent-connections`/10**)
-:   For `ntske` servers only. Maximum number of concurrent longlived
+:   For `nts-ke` servers only. Maximum number of concurrent longlived
     connections from NTS pools the key exchange server will handle. Note that
     pool support is currently in beta and can still change in backwards
     incompatible ways.

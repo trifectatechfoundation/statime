@@ -71,14 +71,14 @@ accept-ntp-versions = [3, 4, 5]
 
 If your server also supports Network Time Security (NTS), you will also have to
 update your key exchange server configuration. By default the key exchange
-server only accepts NTPv4. To change this to support NTPv5, update your ntske
+server only accepts NTPv4. To change this to support NTPv5, update your nts-ke
 `[[server]]` configuration and add `accept-ntp-versions = [4, 5]`. Note that
 NTPv3 is not supported with NTS, so you are not able to configure it as an
 accepted version in your key exchange server. An example config is:
 
 ```toml
 [[server]]
-type = "ntske"
+type = "nts-ke"
 listen = "[::]:4460"
 certificate-chain = "/path/to/certificate/chain.pem"
 private-key = "/path/to/private.key"

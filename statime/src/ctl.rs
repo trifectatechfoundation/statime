@@ -391,7 +391,7 @@ fn print_state_plain(output: &ObservableState) {
                 error,
                 timeout,
             } => {
-                println!("NTSKE: {}", address);
+                println!("NTS-KE: {}", address);
                 println!("\tRequests\t\t{}", requests);
                 println!("\tSuccesfully handled\t{}", success);
                 println!("\tIncompatible\t\t{}", incompatible);

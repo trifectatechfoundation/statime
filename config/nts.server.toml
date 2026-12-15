@@ -14,7 +14,7 @@ listen = "0.0.0.0:123"
 
 # to function as an NTS server, we must also provide key exchange
 [[server]]
-type = "ntske"
+type = "nts-ke"
 listen = "0.0.0.0:4460"
 certificate-chain= "path/to/certificate/chain.pem"
 private-key = "path/to/private.key"

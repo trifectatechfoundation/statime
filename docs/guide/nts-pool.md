@@ -34,7 +34,7 @@ server. This key will need to be added to the Statime configuration to allow
 the pool to handle NTS key exchange connections for your server.
 
 To add this key, modify the Statime configuration at `/etc/statime/statime.toml`,
-adding to the `[[server]]` section of your ntske server the following:
+adding to the `[[server]]` section of your nts-ke server the following:
 ```toml
 accepted-pool-authentication-tokens = ["<YOUR TOKEN HERE>"]
 ```

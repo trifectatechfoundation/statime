@@ -16,6 +16,7 @@ use crate::daemon::{
 #[config(tag = "type")]
 pub(crate) enum ServerConfig {
     Ntp(NtpServerConfig),
+    #[config(rename = "nts-ke")]
     Ntske(NtskeServerConfig),
     #[cfg(target_os = "linux")]
     Csptp(CsptpServerConfig),

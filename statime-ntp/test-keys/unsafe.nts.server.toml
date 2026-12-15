@@ -23,7 +23,7 @@ startup-jump-abort-threshold = { forward = "inf", backward = "1d" }
 # to function as an NTS server, we must also provide key exchange
 # uses an unsecure certificate chain!
 [[server]]
-type = "ntske"
+type = "nts-ke"
 listen = "0.0.0.0:4460"
 certificate-chain = "statime-ntp/test-keys/end.fullchain.pem"
 private-key = "statime-ntp/test-keys/end.key"

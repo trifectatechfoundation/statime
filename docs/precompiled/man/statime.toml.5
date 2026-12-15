@@ -541,7 +541,7 @@ Can be configured to support versions 3, 4, and drafts of version 5.
 Note that support for NTP version 5 drafts is experimental and may
 change in backwards incompatible ways.
 .TP
-\f[V]ntske\f[R]
+\f[V]nts-ke\f[R]
 A server handling NTS key exchange requests for clients, providing the
 initial setup needed for protecting NTP exchanges with NTS.
 .TP
@@ -555,7 +555,7 @@ A source has the following configuration options:
 .TP
 \f[V]type\f[R] = \f[I]server type\f[R]
 Specify one of the server types Statime supports.
-Must be one of \f[V]ntp\f[R], \f[V]ntske\f[R], or \f[V]csptp\f[R].
+Must be one of \f[V]ntp\f[R], \f[V]nts-ke\f[R], or \f[V]csptp\f[R].
 Note that \f[V]csptp\f[R] servers are experimental and may change in
 backwards incompatible ways.
 .TP
@@ -563,12 +563,12 @@ backwards incompatible ways.
 Address of the socket on which the server should listen for incoming
 requests.
 Is interpreted as a UDP socket address for \f[V]ntp\f[R] servers, and as
-a TCP socket address for \f[V]ntske\f[R] servers.
+a TCP socket address for \f[V]nts-ke\f[R] servers.
 Cannot be specified for \f[V]csptp\f[R] servers.
 Specified as an interface IP address, a colon, and a port number.
 When the port number is not specified, UDP port 123 will be used for
 \f[V]ntp\f[R] servers, and TCP port 4460 will be used for
-\f[V]ntske\f[R] servers.
+\f[V]nts-ke\f[R] servers.
 Both IPv4 and IPv6 are supported.
 It is possible to listen on all addresses associated with the local
 machine using \f[V]0.0.0.0:123\f[R] for IPv4, or \f[V][::]:123\f[R] for
@@ -579,9 +579,9 @@ A list of NTP versions this server should support.
 Cannot be specified for \f[V]csptp\f[R] servers.
 By default, \f[V]ntp\f[R] servers will support NTP versions 3 and 4
 (corresponding to the configuration value\f[V][3, 4]\f[R]), whilst
-\f[V]ntske\f[R] servers will only support NTP version 4.
-\f[V]ntske\f[R] servers cannot support NTP version 3 as NTS requires NTP
-version 4 or later.
+\f[V]nts-ke\f[R] servers will only support NTP version 4.
+\f[V]nts-ke\f[R] servers cannot support NTP version 3 as NTS requires
+NTP version 4 or later.
 Support for a draft of NTP version 5 can be enabled by including 5 in
 the list of accepted NTP versions.
 Note that NTP version 5 support is experimental and may change in
@@ -656,40 +656,40 @@ No actual time measurement will be returned to the client in that case.
 If set to zero, no rate limiting is applied, this is the default.
 .TP
 \f[V]certificate-chain\f[R] = \f[I]path\f[R]
-For \f[V]ntske\f[R] servers only.
+For \f[V]nts-ke\f[R] servers only.
 Path to a certificate chain for the public certificate that the server
 offers to clients.
 .TP
 \f[V]private-key\f[R] = \f[I]path\f[R]
-For \f[V]ntske\f[R] servers only.
+For \f[V]nts-ke\f[R] servers only.
 Path to the private key associated with the server certificate in the
 certificate chain.
 .PP
-\f[V]ntp-port\f[R] = \f[I]port\f[R] For \f[V]ntske\f[R] servers only.
+\f[V]ntp-port\f[R] = \f[I]port\f[R] For \f[V]nts-ke\f[R] servers only.
 Port number the key exchange server should instruct clients to use.
 Should be used when the port number of the NTP server is not the
 default.
 .PP
-\f[V]ntp-server\f[R] = \f[I]server-name\f[R] For \f[V]ntske\f[R] servers
-only.
+\f[V]ntp-server\f[R] = \f[I]server-name\f[R] For \f[V]nts-ke\f[R]
+servers only.
 Server address (either as ip or as domain name) where clients can find
 the NTP server.
 Should be used when this name does not match the name of the NTS key
 exchange server.
 .TP
 \f[V]key-exchange-timeout-ms\f[R] = \f[I]timeout\f[R] (\f[B]1000\f[R])
-For \f[V]ntske\f[R] servers only.
+For \f[V]nts-ke\f[R] servers only.
 Timeout in milliseconds for how long a key exchange may take.
 If the timeout is exceeded the connection will be dropped.
 .TP
 \f[V]concurrent-connections\f[R] = \f[I]number\f[R] (\f[B]512\f[R])
-For \f[V]ntske\f[R] servers only.
+For \f[V]nts-ke\f[R] servers only.
 Maximum number of total concurrent connections the key exchange server
 will handle.
 Any connections above the threshold will be held in an OS level queue.
 .TP
 \f[V]network-wait-period\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1s\[rq]\f[R])
-For \f[V]ntp\f[R] and \f[V]ntske\f[R] servers only.
+For \f[V]ntp\f[R] and \f[V]nts-ke\f[R] servers only.
 How long to wait before trying to reopen the network socket should the
 network socket fail in some way.
 This setting is experimental and its implementation may change in
@@ -702,7 +702,7 @@ Note that pool support is currently in beta and can still change in a
 backwards incompatible way.
 .TP
 \f[V]longlived-connections\f[R] = \f[I]number\f[R] (\f[B]\f[VB]concurrent-connections\f[B]/10\f[R])
-For \f[V]ntske\f[R] servers only.
+For \f[V]nts-ke\f[R] servers only.
 Maximum number of concurrent longlived connections from NTS pools the
 key exchange server will handle.
 Note that pool support is currently in beta and can still change in

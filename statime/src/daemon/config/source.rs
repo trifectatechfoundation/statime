@@ -161,6 +161,7 @@ pub(crate) struct NtpNtsSourceConfig {
     pub(crate) address: NetworkAddress,
     #[config(default)]
     pub(crate) additional_certificates: Option<PathBuf>,
+    // Experimental
     #[config(default = false)]
     pub(crate) enable_srv_resolution: bool,
     #[config(default)]
@@ -241,6 +242,7 @@ pub(crate) struct NtpNtsPoolSourceConfig {
     pub(crate) count: usize,
     #[config(default)]
     pub(crate) additional_certificates: Option<PathBuf>,
+    // Experimental
     #[config(default = false)]
     pub(crate) enable_srv_resolution: bool,
     #[config(default)]

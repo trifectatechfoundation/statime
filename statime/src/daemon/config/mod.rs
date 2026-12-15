@@ -186,11 +186,11 @@ pub(crate) struct FilterConfig {
     #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub(crate) select_max_window_size: Positive<ConfigurableDuration>,
     /// Number of standard deviations of the delay noise a sample can be from
-    /// the average before triggering the pop filter.
+    /// the average before triggering the pop filter. (experimental)
     #[config(default = Positive::unchecked_new(3.0))]
     pub pop_filter_bound: Positive<f64>,
     /// Number of pop filter skips before we accept a sample regardless of how
-    /// far from the average it is.
+    /// far from the average it is. (experimental)
     #[config(default = 2)]
     pub max_pop_filter_skips: usize,
 }
