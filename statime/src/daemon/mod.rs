@@ -233,7 +233,7 @@ fn run(options: &NtpDaemonOptions) -> Result<(), Box<dyn Error>> {
                         source_config.generate_spawner_config(&config)?,
                     )?));
                 }
-                config::SourceConfig::Sock(source_config) => system.add_spawner(Box::new(
+                config::SourceConfig::ChronySock(source_config) => system.add_spawner(Box::new(
                     SockSpawner::new(source_config.generate_spawner_config()),
                 )),
                 #[cfg(feature = "pps")]

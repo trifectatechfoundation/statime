@@ -482,7 +482,7 @@ impl Config {
                 SourceConfig::NtpNtsServer(_) => count += 1,
                 SourceConfig::NtpPool(source_config) => count += source_config.count,
                 SourceConfig::NtpNtsPool(source_config) => count += source_config.count,
-                SourceConfig::Sock(_) => count += 1,
+                SourceConfig::ChronySock(_) => count += 1,
                 #[cfg(feature = "pps")]
                 SourceConfig::Pps(_) => {} // PPS sources don't count
                 #[cfg(target_os = "linux")]
@@ -522,7 +522,7 @@ impl Config {
             SourceConfig::NtpPool(config) => config.ntp_version == RequestedNtpVersion::V5,
             SourceConfig::NtpNtsServer(config) => config.ntp_version == RequestedNtpVersion::V5,
             SourceConfig::NtpNtsPool(config) => config.ntp_version == RequestedNtpVersion::V5,
-            SourceConfig::Sock(_) => false,
+            SourceConfig::ChronySock(_) => false,
             #[cfg(feature = "pps")]
             SourceConfig::Pps(_) => false,
             #[cfg(target_os = "linux")]

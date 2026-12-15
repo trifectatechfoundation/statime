@@ -44,7 +44,7 @@ enum PartialSourceConfigEnum {
     NtpPool(<NtpPoolSourceConfig as Configurable>::Node),
     NtpNtsServer(<NtpNtsSourceConfig as Configurable>::Node),
     NtpNtsPool(<NtpNtsPoolSourceConfig as Configurable>::Node),
-    Sock(<SockSourceConfig as Configurable>::Node),
+    ChronySock(<SockSourceConfig as Configurable>::Node),
     #[cfg(feature = "pps")]
     Pps(<PpsSourceConfig as Configurable>::Node),
     #[cfg(target_os = "linux")]
@@ -60,7 +60,7 @@ impl PartialValue for PartialSourceConfig {
             PartialSourceConfigEnum::NtpPool(config) => config.attribute(origin),
             PartialSourceConfigEnum::NtpNtsServer(config) => config.attribute(origin),
             PartialSourceConfigEnum::NtpNtsPool(config) => config.attribute(origin),
-            PartialSourceConfigEnum::Sock(config) => config.attribute(origin),
+            PartialSourceConfigEnum::ChronySock(config) => config.attribute(origin),
             #[cfg(feature = "pps")]
             PartialSourceConfigEnum::Pps(config) => config.attribute(origin),
             #[cfg(target_os = "linux")]
@@ -74,7 +74,7 @@ impl PartialValue for PartialSourceConfig {
             PartialSourceConfigEnum::NtpPool(config) => config.apply_defaults(),
             PartialSourceConfigEnum::NtpNtsServer(config) => config.apply_defaults(),
             PartialSourceConfigEnum::NtpNtsPool(config) => config.apply_defaults(),
-            PartialSourceConfigEnum::Sock(config) => config.apply_defaults(),
+            PartialSourceConfigEnum::ChronySock(config) => config.apply_defaults(),
             #[cfg(feature = "pps")]
             PartialSourceConfigEnum::Pps(config) => config.apply_defaults(),
             #[cfg(target_os = "linux")]
@@ -99,7 +99,9 @@ impl PartialValue for PartialSourceConfig {
             PartialSourceConfigEnum::NtpNtsPool(config) => {
                 SourceConfig::NtpNtsPool(config.resolve(path)?)
             }
-            PartialSourceConfigEnum::Sock(config) => SourceConfig::Sock(config.resolve(path)?),
+            PartialSourceConfigEnum::ChronySock(config) => {
+                SourceConfig::ChronySock(config.resolve(path)?)
+            }
             #[cfg(feature = "pps")]
             PartialSourceConfigEnum::Pps(config) => SourceConfig::Pps(config.resolve(path)?),
             #[cfg(target_os = "linux")]
@@ -113,7 +115,7 @@ impl PartialValue for PartialSourceConfig {
 enum SourceConfigLabel {
     Ntp,
     NtpPool,
-    Sock,
+    ChronySock,
     #[cfg(feature = "pps")]
     Pps,
     #[cfg(target_os = "linux")]
@@ -170,9 +172,9 @@ impl<'de> Deserialize<'de> for PartialSourceConfig {
                     )?,
                 ),
             }),
-            (SourceConfigLabel::Sock, None) => Ok(PartialSourceConfig {
+            (SourceConfigLabel::ChronySock, None) => Ok(PartialSourceConfig {
                 explicit_nts: false,
-                kind: PartialSourceConfigEnum::Sock(
+                kind: PartialSourceConfigEnum::ChronySock(
                     <SockSourceConfig as Configurable>::Node::deserialize(
                         content.into_deserializer(is_human_readable),
                     )?,
@@ -226,7 +228,7 @@ impl Serialize for PartialSourceConfig {
                     inner: serializer,
                 })
             }
-            PartialSourceConfigEnum::Sock(config) => {
+            PartialSourceConfigEnum::ChronySock(config) => {
                 config.serialize(PartialSourceConfigSerializer {
                     kind: "sock",
                     nts: None,

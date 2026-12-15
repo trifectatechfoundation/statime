@@ -39,7 +39,7 @@ pub(crate) enum SourceConfig {
     NtpPool(NtpPoolSourceConfig),
     NtpNtsServer(NtpNtsSourceConfig),
     NtpNtsPool(NtpNtsPoolSourceConfig),
-    Sock(SockSourceConfig),
+    ChronySock(SockSourceConfig),
     #[cfg(feature = "pps")]
     Pps(PpsSourceConfig),
     #[cfg(target_os = "linux")]
