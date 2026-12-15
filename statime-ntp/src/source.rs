@@ -1410,7 +1410,7 @@ mod test {
             assert!(poll.is_upgrade());
 
             let response = NtpPacket::timestamp_response(
-                NtpServerInfo {
+                &NtpServerInfo {
                     ntp_snapshot: NtpSnapshot {
                         stratum: 2,
                         ..Default::default()
@@ -1487,7 +1487,7 @@ mod test {
         assert!(poll.is_upgrade());
 
         let response = NtpPacket::timestamp_response(
-            NtpServerInfo {
+            &NtpServerInfo {
                 ntp_snapshot: NtpSnapshot {
                     stratum: 2,
                     ..Default::default()
@@ -1536,7 +1536,7 @@ mod test {
         assert_eq!(poll.version(), NtpVersion::V5);
 
         let response = NtpPacket::timestamp_response(
-            NtpServerInfo::default(),
+            &NtpServerInfo::default(),
             poll,
             NtpTimestamp::default().into(),
             &clock,
@@ -1590,7 +1590,7 @@ mod test {
         assert!(poll.is_upgrade());
 
         let response = NtpPacket::timestamp_response(
-            NtpServerInfo {
+            &NtpServerInfo {
                 ntp_snapshot: NtpSnapshot {
                     stratum: 2,
                     ..Default::default()
@@ -1694,7 +1694,7 @@ mod test {
 
             let (req, _) = NtpPacket::deserialize(&req, &NoCipher).unwrap();
             let response = NtpPacket::timestamp_response(
-                server_info,
+                &server_info,
                 req,
                 NtpTimestamp::default().into(),
                 &clock,

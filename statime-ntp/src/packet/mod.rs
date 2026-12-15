@@ -655,7 +655,7 @@ impl<'a> NtpPacket<'a> {
     }
 
     pub fn timestamp_response<C: Clock<TAI>>(
-        server_info: NtpServerInfo,
+        server_info: &NtpServerInfo,
         input: Self,
         recv_timestamp: Timestamp<TAI>,
         clock: &C,
@@ -663,7 +663,7 @@ impl<'a> NtpPacket<'a> {
         match &input.header {
             NtpHeader::V3(header) => NtpPacket {
                 header: NtpHeader::V3(NtpHeaderV3V4::timestamp_response(
-                    &server_info,
+                    server_info,
                     *header,
                     recv_timestamp.into(),
                     clock,
@@ -673,7 +673,7 @@ impl<'a> NtpPacket<'a> {
             },
             NtpHeader::V4(header) => {
                 let mut response_header = NtpHeaderV3V4::timestamp_response(
-                    &server_info,
+                    server_info,
                     *header,
                     recv_timestamp.into(),
                     clock,
@@ -704,7 +704,7 @@ impl<'a> NtpPacket<'a> {
             }
             NtpHeader::V5(header) => NtpPacket {
                 header: NtpHeader::V5(v5::NtpHeaderV5::timestamp_response(
-                    &server_info,
+                    server_info,
                     *header,
                     recv_timestamp.into(),
                     clock,
@@ -750,7 +750,7 @@ impl<'a> NtpPacket<'a> {
 
     #[allow(clippy::too_many_lines)]
     pub fn nts_timestamp_response<C: Clock<TAI>>(
-        server_info: NtpServerInfo,
+        server_info: &NtpServerInfo,
         input: Self,
         recv_timestamp: Timestamp<TAI>,
         clock: &C,
@@ -761,7 +761,7 @@ impl<'a> NtpPacket<'a> {
             NtpHeader::V3(_) => unreachable!("NTS shouldn't work with NTPv3"),
             NtpHeader::V4(header) => NtpPacket {
                 header: NtpHeader::V4(NtpHeaderV3V4::timestamp_response(
-                    &server_info,
+                    server_info,
                     header,
                     recv_timestamp.into(),
                     clock,
@@ -806,7 +806,7 @@ impl<'a> NtpPacket<'a> {
             },
             NtpHeader::V5(header) => NtpPacket {
                 header: NtpHeader::V5(v5::NtpHeaderV5::timestamp_response(
-                    &server_info,
+                    server_info,
                     header,
                     recv_timestamp.into(),
                     clock,
@@ -1727,7 +1727,7 @@ mod tests {
         let (packet, id) =
             NtpPacket::nts_poll_message(&cookie, 0, PollIntervalLimits::default().min);
         let mut response = NtpPacket::timestamp_response(
-            NtpServerInfo::default(),
+            &NtpServerInfo::default(),
             packet,
             Timestamp::from_seconds_nanos_since_unix_epoch(0, 0),
             &TestClock {
@@ -1782,7 +1782,7 @@ mod tests {
         let (packet, _) = NtpPacket::poll_message_upgrade_request(PollInterval::from_log(4));
 
         let response = NtpPacket::timestamp_response(
-            NtpServerInfo::default(),
+            &NtpServerInfo::default(),
             packet,
             Timestamp::from_seconds_nanos_since_unix_epoch(0, 0),
             &TestClock {
@@ -1825,7 +1825,7 @@ mod tests {
             })
             .unwrap();
         let response = NtpPacket::timestamp_response(
-            NtpServerInfo {
+            &NtpServerInfo {
                 time_snapshot: TimeSnapshot {
                     leap_indicator: Some(LeapStatus::Leap59),
                     ..Default::default()
@@ -1883,7 +1883,7 @@ mod tests {
             })
             .unwrap();
         let response = NtpPacket::timestamp_response(
-            NtpServerInfo::default(),
+            &NtpServerInfo::default(),
             packet,
             NtpTimestamp::from_fixed_int(0).into(),
             &TestClock {
@@ -1927,7 +1927,7 @@ mod tests {
             })
             .unwrap();
         let response = NtpPacket::nts_timestamp_response(
-            NtpServerInfo::default(),
+            &NtpServerInfo::default(),
             packet,
             NtpTimestamp::from_fixed_int(0).into(),
             &TestClock {
@@ -1965,7 +1965,7 @@ mod tests {
             &mut packet.efdata.untrusted,
         );
         let response = NtpPacket::nts_timestamp_response(
-            NtpServerInfo::default(),
+            &NtpServerInfo::default(),
             packet,
             NtpTimestamp::from_fixed_int(0).into(),
             &TestClock {
@@ -2011,7 +2011,7 @@ mod tests {
         let (packet, _) =
             NtpPacket::nts_poll_message(&cookie, 1, PollIntervalLimits::default().min);
         let response = NtpPacket::nts_timestamp_response(
-            NtpServerInfo::default(),
+            &NtpServerInfo::default(),
             packet,
             NtpTimestamp::from_fixed_int(0).into(),
             &TestClock {
@@ -2025,7 +2025,7 @@ mod tests {
         let (packet, _) =
             NtpPacket::nts_poll_message(&cookie, 2, PollIntervalLimits::default().min);
         let response = NtpPacket::nts_timestamp_response(
-            NtpServerInfo::default(),
+            &NtpServerInfo::default(),
             packet,
             NtpTimestamp::from_fixed_int(0).into(),
             &TestClock {
@@ -2039,7 +2039,7 @@ mod tests {
         let (packet, _) =
             NtpPacket::nts_poll_message(&cookie, 3, PollIntervalLimits::default().min);
         let response = NtpPacket::nts_timestamp_response(
-            NtpServerInfo::default(),
+            &NtpServerInfo::default(),
             packet,
             NtpTimestamp::from_fixed_int(0).into(),
             &TestClock {
@@ -2053,7 +2053,7 @@ mod tests {
         let (packet, _) =
             NtpPacket::nts_poll_message(&cookie, 4, PollIntervalLimits::default().min);
         let response = NtpPacket::nts_timestamp_response(
-            NtpServerInfo::default(),
+            &NtpServerInfo::default(),
             packet,
             NtpTimestamp::from_fixed_int(0).into(),
             &TestClock {

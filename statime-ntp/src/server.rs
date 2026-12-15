@@ -301,7 +301,7 @@ impl<C: Clock<TAI>> Server<C> {
                 if let Some(cookie) = cookie {
                     (
                         NtpPacket::nts_timestamp_response(
-                            server_info,
+                            &server_info,
                             packet,
                             recv_timestamp,
                             &self.clock,
@@ -314,7 +314,7 @@ impl<C: Clock<TAI>> Server<C> {
                 } else {
                     (
                         NtpPacket::timestamp_response(
-                            server_info,
+                            &server_info,
                             packet,
                             recv_timestamp,
                             &self.clock,
