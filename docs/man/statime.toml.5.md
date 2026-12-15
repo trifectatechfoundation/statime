@@ -325,6 +325,17 @@ control how that checking is done:
     and may change in backwards incompatible ways. It is primarily intended for
     experts trying to tune the algorithm.
 
+`pop-filter-bound` = *number* (**3.0**)
+:   Number of standard deviations away from the prediction a sample needs to be
+    to be considered an outlier to be filtered out by the pop-filter. This
+    setting is experimental and may change in backwards incompatible ways. It
+    is primarily intended for experts trying to tune the algorithm.
+
+`max-pop-filter-skips` = *count* (**2**)
+:   Maximum number of measurements in a row that can be filtered by the pop
+    filter. If this bound is exceeded, a single measurement is let through
+    before the pop-filter is applied again.
+
 ## `[system-clock]`
 
 Controls for how the system clock is steered:
