@@ -17,7 +17,7 @@ use crate::float_polyfill::FloatPolyfill;
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LinkConfig {
     /// Error bound used to calculate the desired poll rate for the link.
-    pub desired_error_bound: Duration,
+    pub target_uncertainty: Duration,
     /// The period of the measurement, for measurements which occur from repeating
     /// signals which don't contain a complete timestamp. This is used to then infer
     /// the missing offset information.
@@ -28,7 +28,7 @@ impl Default for LinkConfig {
     fn default() -> Self {
         Self {
             // 10 ms is reachable quite easily even over poor networks, and a reasonable default target.
-            desired_error_bound: Duration::from_seconds_nanos(0, 10_000_000),
+            target_uncertainty: Duration::from_seconds_nanos(0, 10_000_000),
             period: None,
         }
     }
@@ -602,7 +602,7 @@ impl<Storage: KalmanStorageBase> LinkFilter<Storage> {
         {
             Some(self.estimation_state.time_to_error_bound_exceedance(
                 link_id.first_clock(),
-                link.config.desired_error_bound,
+                link.config.target_uncertainty,
             )?)
         } else {
             None
@@ -614,7 +614,7 @@ impl<Storage: KalmanStorageBase> LinkFilter<Storage> {
         {
             Some(self.estimation_state.time_to_error_bound_exceedance(
                 link_id.second_clock(),
-                link.config.desired_error_bound,
+                link.config.target_uncertainty,
             )?)
         } else {
             None

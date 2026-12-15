@@ -238,12 +238,12 @@ A source has the following configuration options:
     between them. Enabling this allows for quicker startup, but at the cost of
     more server load when starting up. Not all public servers may allow this.
 
-`desired-error` = *duration* (see text)
+`target-uncertainty` = *duration* (see text)
 :   The accuracy of synchronization desired from this source. The actual poll
     interval is adapted between the limits specified in `minimum-poll-interval`
     and `maximum-poll-interval` such that the clock has this much uncertainty
     if only synchronized from this source. The default is taken from the
-    `desired-error` setting in `[defaults.ntp]]`, which defaults to 1
+    `target-uncertainty` setting in `[defaults.ntp]]`, which defaults to 1
     millisecond.
 
 `additional-certificates` = *path* (optional)
@@ -603,7 +603,7 @@ settings can be set here:
     larger than the `maximum-poll-interval`, `maximum-poll-interval` is taken
     equal to `minimum-poll-interval` instead.
 
-`desired-error` = *duration* (**"1ms"**)
+`target-uncertainty` = *duration* (**"1ms"**)
 :   The accuracy of synchronization desired from NTP sources. The actual poll
     interval is adapted between the limits specified in `minimum-poll-interval`
     and `maximum-poll-interval` such that the clock has this much uncertainty

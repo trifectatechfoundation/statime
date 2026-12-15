@@ -291,13 +291,13 @@ Enabling this allows for quicker startup, but at the cost of more server
 load when starting up.
 Not all public servers may allow this.
 .TP
-\f[V]desired-error\f[R] = \f[I]duration\f[R] (see text)
+\f[V]target-uncertainty\f[R] = \f[I]duration\f[R] (see text)
 The accuracy of synchronization desired from this source.
 The actual poll interval is adapted between the limits specified in
 \f[V]minimum-poll-interval\f[R] and \f[V]maximum-poll-interval\f[R] such
 that the clock has this much uncertainty if only synchronized from this
 source.
-The default is taken from the \f[V]desired-error\f[R] setting in
+The default is taken from the \f[V]target-uncertainty\f[R] setting in
 \f[V][defaults.ntp]]\f[R], which defaults to 1 millisecond.
 .TP
 \f[V]additional-certificates\f[R] = \f[I]path\f[R] (optional)
@@ -733,7 +733,7 @@ If the rounded value of \f[V]minimum-poll-interval\f[R] is larger than
 the \f[V]maximum-poll-interval\f[R], \f[V]maximum-poll-interval\f[R] is
 taken equal to \f[V]minimum-poll-interval\f[R] instead.
 .TP
-\f[V]desired-error\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1ms\[rq]\f[R])
+\f[V]target-uncertainty\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1ms\[rq]\f[R])
 The accuracy of synchronization desired from NTP sources.
 The actual poll interval is adapted between the limits specified in
 \f[V]minimum-poll-interval\f[R] and \f[V]maximum-poll-interval\f[R] such

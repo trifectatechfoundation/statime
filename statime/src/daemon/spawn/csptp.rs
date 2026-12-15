@@ -94,7 +94,7 @@ where
                 stype: SourceType::Csptp,
                 link_config: LinkConfig {
                     // Not really relevant for csptp as csptp sources have a fixed poll interval.
-                    desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1000),
+                    target_uncertainty: statime_base::Duration::from_seconds_nanos(0, 1000),
                     period: None,
                 }
                 .into(),

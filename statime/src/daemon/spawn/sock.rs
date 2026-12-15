@@ -55,7 +55,7 @@ where
                 stype: SourceType::Sock,
                 link_config: LinkConfig {
                     /// Not relevant as sock sources have fixed measurement periods.
-                    desired_error_bound: Duration::from_seconds_nanos(0, 1_000),
+                    target_uncertainty: Duration::from_seconds_nanos(0, 1_000),
                     period: None,
                 }
                 .into(),

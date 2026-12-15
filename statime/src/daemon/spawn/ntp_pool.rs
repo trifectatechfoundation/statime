@@ -23,7 +23,7 @@ pub struct NtpPoolSpawnerConfig {
     pub ntp_version: ProtocolVersion,
     pub poll_interval_limits: PollIntervalLimits,
     pub iburst: bool,
-    pub desired_error_bound: statime_base::Duration,
+    pub target_uncertainty: statime_base::Duration,
     pub delay_decay_rate: f64,
 }
 
@@ -113,7 +113,7 @@ where
                 Ok(CreationParameters {
                     stype: SourceType::Ntp,
                     link_config: LinkConfig {
-                        desired_error_bound: config.desired_error_bound,
+                        target_uncertainty: config.target_uncertainty,
                         period: None,
                     }
                     .into(),
@@ -218,7 +218,7 @@ mod tests {
             ntp_version: ProtocolVersion::v4_upgrading_to_v5_with_default_tries(),
             poll_interval_limits: statime_base::PollIntervalLimits::default(),
             iburst: false,
-            desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
+            target_uncertainty: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
             delay_decay_rate: 1.0 / 86400f64.sqrt(),
         });
 
@@ -296,7 +296,7 @@ mod tests {
             ntp_version: ProtocolVersion::v4_upgrading_to_v5_with_default_tries(),
             poll_interval_limits: statime_base::PollIntervalLimits::default(),
             iburst: false,
-            desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
+            target_uncertainty: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
             delay_decay_rate: 1.0 / 86400f64.sqrt(),
         });
 
@@ -375,7 +375,7 @@ mod tests {
             ntp_version: ProtocolVersion::v4_upgrading_to_v5_with_default_tries(),
             poll_interval_limits: statime_base::PollIntervalLimits::default(),
             iburst: false,
-            desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
+            target_uncertainty: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
             delay_decay_rate: 1.0 / 86400f64.sqrt(),
         });
 
@@ -479,7 +479,7 @@ mod tests {
             ntp_version: ProtocolVersion::v4_upgrading_to_v5_with_default_tries(),
             poll_interval_limits: statime_base::PollIntervalLimits::default(),
             iburst: false,
-            desired_error_bound: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
+            target_uncertainty: statime_base::Duration::from_seconds_nanos(0, 1_000_000),
             delay_decay_rate: 1.0 / 86400f64.sqrt(),
         });
 

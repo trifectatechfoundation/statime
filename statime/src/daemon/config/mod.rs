@@ -230,7 +230,7 @@ pub struct NtpDefaultsConfig {
     #[config(default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1024.0}))]
     pub(crate) maximum_poll_interval: Positive<ConfigurableDuration>,
     #[config(default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Millisecond, duration: 1.0}))]
-    pub(crate) desired_error: Positive<ConfigurableDuration>,
+    pub(crate) target_uncertainty: Positive<ConfigurableDuration>,
     // Experimental
     #[config(default = Positive::unchecked_new(1.0/86400.0f64.sqrt()))]
     pub(crate) delay_decay_rate: Positive<f64>,

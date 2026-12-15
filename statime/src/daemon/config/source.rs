@@ -58,7 +58,7 @@ pub(crate) struct NtpSourceConfig {
     #[config(default)]
     pub(crate) iburst: bool,
     #[config(default)]
-    pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
+    pub(crate) target_uncertainty: Option<Positive<ConfigurableDuration>>,
     // Experimental
     #[config(default)]
     pub(crate) delay_decay_rate: Option<Positive<f64>>,
@@ -85,9 +85,9 @@ impl NtpSourceConfig {
                 max: poll_high,
             },
             iburst: self.iburst,
-            desired_error_bound: self
-                .desired_error
-                .unwrap_or(config.defaults.ntp.desired_error)
+            target_uncertainty: self
+                .target_uncertainty
+                .unwrap_or(config.defaults.ntp.target_uncertainty)
                 .into_inner()
                 .into(),
             delay_decay_rate: self
@@ -114,7 +114,7 @@ pub(crate) struct NtpPoolSourceConfig {
     #[config(default)]
     pub(crate) iburst: bool,
     #[config(default)]
-    pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
+    pub(crate) target_uncertainty: Option<Positive<ConfigurableDuration>>,
     // Experimental
     #[config(default)]
     pub(crate) delay_decay_rate: Option<Positive<f64>>,
@@ -143,9 +143,9 @@ impl NtpPoolSourceConfig {
                 max: poll_high,
             },
             iburst: self.iburst,
-            desired_error_bound: self
-                .desired_error
-                .unwrap_or(config.defaults.ntp.desired_error)
+            target_uncertainty: self
+                .target_uncertainty
+                .unwrap_or(config.defaults.ntp.target_uncertainty)
                 .into_inner()
                 .into(),
             delay_decay_rate: self
@@ -172,7 +172,7 @@ pub(crate) struct NtpNtsSourceConfig {
     #[config(default)]
     pub(crate) iburst: bool,
     #[config(default)]
-    pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
+    pub(crate) target_uncertainty: Option<Positive<ConfigurableDuration>>,
     // Experimental
     #[config(default)]
     pub(crate) delay_decay_rate: Option<Positive<f64>>,
@@ -221,9 +221,9 @@ impl NtpNtsSourceConfig {
                 max: poll_high,
             },
             iburst: self.iburst,
-            desired_error_bound: self
-                .desired_error
-                .unwrap_or(config.defaults.ntp.desired_error)
+            target_uncertainty: self
+                .target_uncertainty
+                .unwrap_or(config.defaults.ntp.target_uncertainty)
                 .into_inner()
                 .into(),
             delay_decay_rate: self
@@ -252,7 +252,7 @@ pub(crate) struct NtpNtsPoolSourceConfig {
     #[config(default)]
     pub(crate) iburst: bool,
     #[config(default)]
-    pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
+    pub(crate) target_uncertainty: Option<Positive<ConfigurableDuration>>,
     // Experimental
     #[config(default)]
     pub(crate) delay_decay_rate: Option<Positive<f64>>,
@@ -301,9 +301,9 @@ impl NtpNtsPoolSourceConfig {
                 max: poll_high,
             },
             iburst: self.iburst,
-            desired_error_bound: self
-                .desired_error
-                .unwrap_or(config.defaults.ntp.desired_error)
+            target_uncertainty: self
+                .target_uncertainty
+                .unwrap_or(config.defaults.ntp.target_uncertainty)
                 .into_inner()
                 .into(),
             delay_decay_rate: self

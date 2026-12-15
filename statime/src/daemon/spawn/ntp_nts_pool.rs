@@ -31,7 +31,7 @@ pub struct NtpNtsPoolSpawnerConfig {
     pub ntp_version: ProtocolVersion,
     pub poll_interval_limits: PollIntervalLimits,
     pub iburst: bool,
-    pub desired_error_bound: statime_base::Duration,
+    pub target_uncertainty: statime_base::Duration,
     pub delay_decay_rate: f64,
     pub count: usize,
 }
@@ -186,7 +186,7 @@ where
                         Ok(CreationParameters {
                             stype: SourceType::Ntp,
                             link_config: LinkConfig {
-                                desired_error_bound: config.desired_error_bound,
+                                target_uncertainty: config.target_uncertainty,
                                 period: None,
                             }
                             .into(),

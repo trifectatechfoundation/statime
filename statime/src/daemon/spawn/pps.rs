@@ -56,7 +56,7 @@ where
                 stype: SourceType::Ntp,
                 link_config: LinkConfig {
                     /// Not relevant as pps sources have fixed measurement periods.
-                    desired_error_bound: Duration::from_seconds_nanos(0, 1_000),
+                    target_uncertainty: Duration::from_seconds_nanos(0, 1_000),
                     period: Some(config.period),
                 }
                 .into(),
