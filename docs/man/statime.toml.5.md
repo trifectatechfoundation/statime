@@ -220,14 +220,14 @@ A source has the following configuration options:
 :   Can only be set on `ntp` and `ntp-pool` sources. The minimum amount of time
     between two requests to the server. The value is given as a duration. The
     default value is taken from the `minimum-poll-interval` setting in
-    `[ntp-source-defaults]`, which defaults to 16 seconds.  This is rounded up
+    `[defaults.ntp]]`, which defaults to 16 seconds.  This is rounded up
     to the nearest power of 2 number of seconds.
 
 `maximum-poll-interval` = *duration* (see text)
 :   Can only be set on `ntp` and `ntp-pool` sources. The maximum amount of time
     between two requests to the server. The value is given as a duration. The
     default value is taken from the `minimum-poll-interval` setting in
-    `[ntp-source-defaults]`, which defaults to 1024 seconds.  This is rounded
+    `[defaults.ntp]]`, which defaults to 1024 seconds.  This is rounded
     down to the nearest power of 2 number of seconds. If the rounded value of
     `minimum-poll-interval` is larger than the `maximum-poll-interval`,
     `maximum-poll-interval` is taken equal to `minimum-poll-interval` instead.
@@ -243,7 +243,7 @@ A source has the following configuration options:
     interval is adapted between the limits specified in `minimum-poll-interval`
     and `maximum-poll-interval` such that the clock has this much uncertainty
     if only synchronized from this source. The default is taken from the
-    `desired-error` setting in `[ntp-source-defaults]`, which defaults to 1
+    `desired-error` setting in `[defaults.ntp]]`, which defaults to 1
     millisecond.
 
 `additional-certificates` = *path* (optional)
@@ -285,25 +285,25 @@ A source has the following configuration options:
     lose confidence in the observed time delay between us and this time source.
     This setting is experimental and primarily intended for use by experts when
     fine-tuning the synchronization algorithm. The default value is taken from
-    the `delay-decay-rate` setting in `[ntp-source-defaults]` for NTP sources,
-    and from the `delay-decay-rate` setting in `[csptp-source-defaults]` for
+    the `delay-decay-rate` setting in `[defaults.ntp]]` for NTP sources,
+    and from the `delay-decay-rate` setting in `[defaults.csptp]]` for
     `csptp` sources, both of which defaults to `0.003402069`.
 
 `domain` = *number* (see text)
 :   Can only be set on `csptp` sources. PTP domain number to be used in
     communication with the CSPTP server. The default value is taken from the
-    `domain` setting in `[csptp-source-defaults]`, which defaults to 128.
+    `domain` setting in `[defaults.csptp]]`, which defaults to 128.
 
 `poll-interval` = *duration* (see text)
 :   Can only be set on `csptp` sources. How often to query the CSPTP server for
     the current time. The default value is taken from the `poll-interval`
-    setting in `[csptp-source-defaults]`, which defaults to 1 second.
+    setting in `[defaults.csptp]]`, which defaults to 1 second.
 
 `response-interval` = *duration* (see text)
 :   Can only be set on `csptp` sources. How long to wait for a reply to a
     request. Replies received after this interval will be ignored. The default
     value is taken from the `response-interval` setting in
-    `[csptp-source-defaults]`, which defaults to 1 second.
+    `[defaults.csptp]]`, which defaults to 1 second.
 
 ## `[filter]`
 
@@ -434,55 +434,6 @@ Controls for how the system clock is steered:
     fractions of a second per second. This setting is experimental and may
     change in backwards incompatible ways. It is primarily intended for experts
     trying to tune the algorithm.
-
-## `[ntp-source-defaults]`
-
-Some of the behavior of NTP sources is configurable. The defaults for these
-settings can be set here:
-
-`minimum-poll-interval` = *duration* (**"16s"**)
-:   The minimum amount of time between two requests to the NTP server. The
-    value is given as a duration. This is rounded up to the nearest power of 2
-    number of seconds.
-
-`maximum-poll-interval` = *duration* (**"1024s"**)
-:   The maximum amount of time between two requests to the NTP server. The
-    value is given as a duration. This is rounded down to the nearest power of
-    2 number of seconds. If the rounded value of `minimum-poll-interval` is
-    larger than the `maximum-poll-interval`, `maximum-poll-interval` is taken
-    equal to `minimum-poll-interval` instead.
-
-`desired-error` = *duration* (**"1ms"**)
-:   The accuracy of synchronization desired from NTP sources. The actual poll
-    interval is adapted between the limits specified in `minimum-poll-interval`
-    and `maximum-poll-interval` such that the clock has this much uncertainty
-    if only synchronized from this source.
-
-`delay-decay-rate` = *rate* (**0.003402069**)
-:   How quickly we lose confidence in the observed time delay between us and
-    NTP time sources. This setting is experimental and primarily intended for
-    use by experts when fine-tuning the synchronization algorithm.
-
-## `[csptp-source-defaults]`
-
-Some of the behaviour of csptp sources is configurable. The defaults for these
-settings can be set here. Note that csptp sources are still experimental, and
-may change in backwards incompatible ways in future versions.
-
-`domain` = *number* (**128**)
-:   PTP domain number to be used in communication with CSPTP servers.
-
-`poll-interval` = *duration* (**"1s"**)
-:   How often to query the CSPTP server for the current time.
-
-`response-interval` = *duration* (**"1s"**)
-:   How long to wait for a reply to a request. Replies received after this
-    interval will be ignored.
-
-`delay-decay-rate` = *rate* (**0.003402069**)
-:   How quickly we lose confidence in the observed time delay between us and
-    csptp time sources. This setting is experimental and primarily intended for
-    use by experts when fine-tuning the synchronization algorithm.
 
 ## `[[server]]`
 
@@ -635,11 +586,37 @@ A source has the following configuration options:
     `"udpv6"`, for udp transport of ipv6. Note that `csptp` support is
     experimental and cna still change in backwards incompatible ways.
 
-## `[ntp]`
+## `[defaults.ntp]`
+
+Some of the behavior of NTP sources is configurable. The defaults for these
+settings can be set here:
+
+`minimum-poll-interval` = *duration* (**"16s"**)
+:   The minimum amount of time between two requests to the NTP server. The
+    value is given as a duration. This is rounded up to the nearest power of 2
+    number of seconds.
+
+`maximum-poll-interval` = *duration* (**"1024s"**)
+:   The maximum amount of time between two requests to the NTP server. The
+    value is given as a duration. This is rounded down to the nearest power of
+    2 number of seconds. If the rounded value of `minimum-poll-interval` is
+    larger than the `maximum-poll-interval`, `maximum-poll-interval` is taken
+    equal to `minimum-poll-interval` instead.
+
+`desired-error` = *duration* (**"1ms"**)
+:   The accuracy of synchronization desired from NTP sources. The actual poll
+    interval is adapted between the limits specified in `minimum-poll-interval`
+    and `maximum-poll-interval` such that the clock has this much uncertainty
+    if only synchronized from this source.
+
+`delay-decay-rate` = *rate* (**0.003402069**)
+:   How quickly we lose confidence in the observed time delay between us and
+    NTP time sources. This setting is experimental and primarily intended for
+    use by experts when fine-tuning the synchronization algorithm.
 
 NTP servers provide some information to their clients about where the time they
-provide comes from. The settings in this section provide the values used for
-this when the daemon is not synchronized to any other NTP time source.
+provide comes from. Some of the settings in this section provide the values
+used for this when the daemon is not synchronized to any other NTP time source.
 
 `local-stratum` = *stratum* (**16**)
 :   The stratum of the local clock. Values higher than 15 cause the clock to be
@@ -675,13 +652,32 @@ secured NTS server or NTS key exchange server.
     will not create any parent directories if they don't exist. The daemon will
     create the file if it doesn't exist.
 
-## `[csptp]`
+## `[defaults.csptp]`
+
+Some of the behaviour of csptp sources is configurable. The defaults for these
+settings can be set here. Note that csptp sources are still experimental, and
+may change in backwards incompatible ways in future versions.
+
+`domain` = *number* (**128**)
+:   PTP domain number to be used in communication with CSPTP servers.
+
+`poll-interval` = *duration* (**"1s"**)
+:   How often to query the CSPTP server for the current time.
+
+`response-interval` = *duration* (**"1s"**)
+:   How long to wait for a reply to a request. Replies received after this
+    interval will be ignored.
+
+`delay-decay-rate` = *rate* (**0.003402069**)
+:   How quickly we lose confidence in the observed time delay between us and
+    csptp time sources. This setting is experimental and primarily intended for
+    use by experts when fine-tuning the synchronization algorithm.
 
 CSPTP servers provide some information to their clients about where the time
-they provide comes from. The settings in this section provide the values used
-for this when the server isn't synchronizing itself to another CSPTP time
-source. Note that CSPTP support is based on a draft and still experimental, so
-these settings may change in backwards incompatible ways.
+they provide comes from. These settings provide the values used for this when
+the server isn't synchronizing itself to another CSPTP time source. Note that
+CSPTP support is based on a draft and still experimental, so these settings
+may change in backwards incompatible ways.
 
 `identity` = *clock identity* (**[0, 0, 0, 0, 0, 0, 0, 0]**)
 :   The identity advertised to remote clocks when we are not synchronized to

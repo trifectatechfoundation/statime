@@ -269,8 +269,7 @@ Can only be set on \f[V]ntp\f[R] and \f[V]ntp-pool\f[R] sources.
 The minimum amount of time between two requests to the server.
 The value is given as a duration.
 The default value is taken from the \f[V]minimum-poll-interval\f[R]
-setting in \f[V][ntp-source-defaults]\f[R], which defaults to 16
-seconds.
+setting in \f[V][defaults.ntp]]\f[R], which defaults to 16 seconds.
 This is rounded up to the nearest power of 2 number of seconds.
 .TP
 \f[V]maximum-poll-interval\f[R] = \f[I]duration\f[R] (see text)
@@ -278,8 +277,7 @@ Can only be set on \f[V]ntp\f[R] and \f[V]ntp-pool\f[R] sources.
 The maximum amount of time between two requests to the server.
 The value is given as a duration.
 The default value is taken from the \f[V]minimum-poll-interval\f[R]
-setting in \f[V][ntp-source-defaults]\f[R], which defaults to 1024
-seconds.
+setting in \f[V][defaults.ntp]]\f[R], which defaults to 1024 seconds.
 This is rounded down to the nearest power of 2 number of seconds.
 If the rounded value of \f[V]minimum-poll-interval\f[R] is larger than
 the \f[V]maximum-poll-interval\f[R], \f[V]maximum-poll-interval\f[R] is
@@ -300,7 +298,7 @@ The actual poll interval is adapted between the limits specified in
 that the clock has this much uncertainty if only synchronized from this
 source.
 The default is taken from the \f[V]desired-error\f[R] setting in
-\f[V][ntp-source-defaults]\f[R], which defaults to 1 millisecond.
+\f[V][defaults.ntp]]\f[R], which defaults to 1 millisecond.
 .TP
 \f[V]additional-certificates\f[R] = \f[I]path\f[R] (optional)
 Can only be set on sources using NTS.
@@ -353,29 +351,29 @@ this time source.
 This setting is experimental and primarily intended for use by experts
 when fine-tuning the synchronization algorithm.
 The default value is taken from the \f[V]delay-decay-rate\f[R] setting
-in \f[V][ntp-source-defaults]\f[R] for NTP sources, and from the
-\f[V]delay-decay-rate\f[R] setting in \f[V][csptp-source-defaults]\f[R]
-for \f[V]csptp\f[R] sources, both of which defaults to
+in \f[V][defaults.ntp]]\f[R] for NTP sources, and from the
+\f[V]delay-decay-rate\f[R] setting in \f[V][defaults.csptp]]\f[R] for
+\f[V]csptp\f[R] sources, both of which defaults to
 \f[V]0.003402069\f[R].
 .TP
 \f[V]domain\f[R] = \f[I]number\f[R] (see text)
 Can only be set on \f[V]csptp\f[R] sources.
 PTP domain number to be used in communication with the CSPTP server.
 The default value is taken from the \f[V]domain\f[R] setting in
-\f[V][csptp-source-defaults]\f[R], which defaults to 128.
+\f[V][defaults.csptp]]\f[R], which defaults to 128.
 .TP
 \f[V]poll-interval\f[R] = \f[I]duration\f[R] (see text)
 Can only be set on \f[V]csptp\f[R] sources.
 How often to query the CSPTP server for the current time.
 The default value is taken from the \f[V]poll-interval\f[R] setting in
-\f[V][csptp-source-defaults]\f[R], which defaults to 1 second.
+\f[V][defaults.csptp]]\f[R], which defaults to 1 second.
 .TP
 \f[V]response-interval\f[R] = \f[I]duration\f[R] (see text)
 Can only be set on \f[V]csptp\f[R] sources.
 How long to wait for a reply to a request.
 Replies received after this interval will be ignored.
 The default value is taken from the \f[V]response-interval\f[R] setting
-in \f[V][csptp-source-defaults]\f[R], which defaults to 1 second.
+in \f[V][defaults.csptp]]\f[R], which defaults to 1 second.
 .SS \f[V][filter]\f[R]
 .PP
 Before being used to synchronize the system\[cq]s time, sources are
@@ -526,58 +524,6 @@ fractions of a second per second.
 This setting is experimental and may change in backwards incompatible
 ways.
 It is primarily intended for experts trying to tune the algorithm.
-.SS \f[V][ntp-source-defaults]\f[R]
-.PP
-Some of the behavior of NTP sources is configurable.
-The defaults for these settings can be set here:
-.TP
-\f[V]minimum-poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]16s\[rq]\f[R])
-The minimum amount of time between two requests to the NTP server.
-The value is given as a duration.
-This is rounded up to the nearest power of 2 number of seconds.
-.TP
-\f[V]maximum-poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1024s\[rq]\f[R])
-The maximum amount of time between two requests to the NTP server.
-The value is given as a duration.
-This is rounded down to the nearest power of 2 number of seconds.
-If the rounded value of \f[V]minimum-poll-interval\f[R] is larger than
-the \f[V]maximum-poll-interval\f[R], \f[V]maximum-poll-interval\f[R] is
-taken equal to \f[V]minimum-poll-interval\f[R] instead.
-.TP
-\f[V]desired-error\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1ms\[rq]\f[R])
-The accuracy of synchronization desired from NTP sources.
-The actual poll interval is adapted between the limits specified in
-\f[V]minimum-poll-interval\f[R] and \f[V]maximum-poll-interval\f[R] such
-that the clock has this much uncertainty if only synchronized from this
-source.
-.TP
-\f[V]delay-decay-rate\f[R] = \f[I]rate\f[R] (\f[B]0.003402069\f[R])
-How quickly we lose confidence in the observed time delay between us and
-NTP time sources.
-This setting is experimental and primarily intended for use by experts
-when fine-tuning the synchronization algorithm.
-.SS \f[V][csptp-source-defaults]\f[R]
-.PP
-Some of the behaviour of csptp sources is configurable.
-The defaults for these settings can be set here.
-Note that csptp sources are still experimental, and may change in
-backwards incompatible ways in future versions.
-.TP
-\f[V]domain\f[R] = \f[I]number\f[R] (\f[B]128\f[R])
-PTP domain number to be used in communication with CSPTP servers.
-.TP
-\f[V]poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1s\[rq]\f[R])
-How often to query the CSPTP server for the current time.
-.TP
-\f[V]response-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1s\[rq]\f[R])
-How long to wait for a reply to a request.
-Replies received after this interval will be ignored.
-.TP
-\f[V]delay-decay-rate\f[R] = \f[I]rate\f[R] (\f[B]0.003402069\f[R])
-How quickly we lose confidence in the observed time delay between us and
-csptp time sources.
-This setting is experimental and primarily intended for use by experts
-when fine-tuning the synchronization algorithm.
 .SS \f[V][[server]]\f[R]
 .PP
 The daemon can be configured to act as a server for various protocol via
@@ -769,12 +715,41 @@ Can be either \f[V]\[dq]udpv4\[dq]\f[R], for udp transport over ipv4, or
 \f[V]\[dq]udpv6\[dq]\f[R], for udp transport of ipv6.
 Note that \f[V]csptp\f[R] support is experimental and cna still change
 in backwards incompatible ways.
-.SS \f[V][ntp]\f[R]
+.SS \f[V][defaults.ntp]\f[R]
+.PP
+Some of the behavior of NTP sources is configurable.
+The defaults for these settings can be set here:
+.TP
+\f[V]minimum-poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]16s\[rq]\f[R])
+The minimum amount of time between two requests to the NTP server.
+The value is given as a duration.
+This is rounded up to the nearest power of 2 number of seconds.
+.TP
+\f[V]maximum-poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1024s\[rq]\f[R])
+The maximum amount of time between two requests to the NTP server.
+The value is given as a duration.
+This is rounded down to the nearest power of 2 number of seconds.
+If the rounded value of \f[V]minimum-poll-interval\f[R] is larger than
+the \f[V]maximum-poll-interval\f[R], \f[V]maximum-poll-interval\f[R] is
+taken equal to \f[V]minimum-poll-interval\f[R] instead.
+.TP
+\f[V]desired-error\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1ms\[rq]\f[R])
+The accuracy of synchronization desired from NTP sources.
+The actual poll interval is adapted between the limits specified in
+\f[V]minimum-poll-interval\f[R] and \f[V]maximum-poll-interval\f[R] such
+that the clock has this much uncertainty if only synchronized from this
+source.
+.TP
+\f[V]delay-decay-rate\f[R] = \f[I]rate\f[R] (\f[B]0.003402069\f[R])
+How quickly we lose confidence in the observed time delay between us and
+NTP time sources.
+This setting is experimental and primarily intended for use by experts
+when fine-tuning the synchronization algorithm.
 .PP
 NTP servers provide some information to their clients about where the
 time they provide comes from.
-The settings in this section provide the values used for this when the
-daemon is not synchronized to any other NTP time source.
+Some of the settings in this section provide the values used for this
+when the daemon is not synchronized to any other NTP time source.
 .TP
 \f[V]local-stratum\f[R] = \f[I]stratum\f[R] (\f[B]16\f[R])
 The stratum of the local clock.
@@ -816,12 +791,33 @@ to get new NTS cookies.
 The daemon will not create any parent directories if they don\[cq]t
 exist.
 The daemon will create the file if it doesn\[cq]t exist.
-.SS \f[V][csptp]\f[R]
+.SS \f[V][defaults.csptp]\f[R]
+.PP
+Some of the behaviour of csptp sources is configurable.
+The defaults for these settings can be set here.
+Note that csptp sources are still experimental, and may change in
+backwards incompatible ways in future versions.
+.TP
+\f[V]domain\f[R] = \f[I]number\f[R] (\f[B]128\f[R])
+PTP domain number to be used in communication with CSPTP servers.
+.TP
+\f[V]poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1s\[rq]\f[R])
+How often to query the CSPTP server for the current time.
+.TP
+\f[V]response-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1s\[rq]\f[R])
+How long to wait for a reply to a request.
+Replies received after this interval will be ignored.
+.TP
+\f[V]delay-decay-rate\f[R] = \f[I]rate\f[R] (\f[B]0.003402069\f[R])
+How quickly we lose confidence in the observed time delay between us and
+csptp time sources.
+This setting is experimental and primarily intended for use by experts
+when fine-tuning the synchronization algorithm.
 .PP
 CSPTP servers provide some information to their clients about where the
 time they provide comes from.
-The settings in this section provide the values used for this when the
-server isn\[cq]t synchronizing itself to another CSPTP time source.
+These settings provide the values used for this when the server
+isn\[cq]t synchronizing itself to another CSPTP time source.
 Note that CSPTP support is based on a draft and still experimental, so
 these settings may change in backwards incompatible ways.
 .TP

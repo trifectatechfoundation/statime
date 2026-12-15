@@ -83,48 +83,6 @@ impl Default for MetricsExporterConfig {
     }
 }
 
-#[derive(Debug, Clone, Configurable)]
-pub struct NtpSourceDefaults {
-    #[config(rename = "minimum-poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 16.0}))]
-    pub(crate) minimum_poll_interval: Positive<ConfigurableDuration>,
-    #[config(rename = "maximum-poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1024.0}))]
-    pub(crate) maximum_poll_interval: Positive<ConfigurableDuration>,
-    #[config(rename = "desired-error", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Millisecond, duration: 1.0}))]
-    pub(crate) desired_error: Positive<ConfigurableDuration>,
-    // Experimental
-    #[config(rename = "delay-decay-rate", default = Positive::unchecked_new(1.0/86400.0f64.sqrt()))]
-    pub(crate) delay_decay_rate: Positive<f64>,
-}
-
-impl Default for NtpSourceDefaults {
-    fn default() -> Self {
-        let mut partial = <Self as Configurable>::Node::default();
-        partial.apply_defaults();
-        partial.resolve(&mut ConfigPath::root()).unwrap()
-    }
-}
-
-#[derive(Debug, Clone, Configurable)]
-pub struct CsptpSourceDefaults {
-    #[config(default = 128)]
-    pub(crate) domain: u8,
-    #[config(rename = "poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1.0}))]
-    pub(crate) poll_interval: Positive<ConfigurableDuration>,
-    #[config(rename = "response-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1.0}))]
-    pub(crate) response_interval: Positive<ConfigurableDuration>,
-    // Experimental
-    #[config(rename = "delay-decay-rate", default = Positive::unchecked_new(1.0/86400.0f64.sqrt()))]
-    pub(crate) delay_decay_rate: Positive<f64>,
-}
-
-impl Default for CsptpSourceDefaults {
-    fn default() -> Self {
-        let mut partial = <Self as Configurable>::Node::default();
-        partial.apply_defaults();
-        partial.resolve(&mut ConfigPath::root()).unwrap()
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Configurable)]
 pub struct SystemClockConfig {
     #[config(default = true)]
@@ -266,7 +224,16 @@ impl Default for NtsCookieKeys {
 }
 
 #[derive(Debug, Clone, PartialEq, Configurable)]
-pub struct NtpConfig {
+pub struct NtpDefaultsConfig {
+    #[config(rename = "minimum-poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 16.0}))]
+    pub(crate) minimum_poll_interval: Positive<ConfigurableDuration>,
+    #[config(rename = "maximum-poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1024.0}))]
+    pub(crate) maximum_poll_interval: Positive<ConfigurableDuration>,
+    #[config(rename = "desired-error", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Millisecond, duration: 1.0}))]
+    pub(crate) desired_error: Positive<ConfigurableDuration>,
+    // Experimental
+    #[config(rename = "delay-decay-rate", default = Positive::unchecked_new(1.0/86400.0f64.sqrt()))]
+    pub(crate) delay_decay_rate: Positive<f64>,
     /// ReferenceID to use when not synchronizing to any other clock.
     #[config(rename = "reference-id", default = ReferenceId::NONE)]
     pub reference_id: ReferenceId,
@@ -275,7 +242,7 @@ pub struct NtpConfig {
     pub local_stratum: u8,
 }
 
-impl Default for NtpConfig {
+impl Default for NtpDefaultsConfig {
     fn default() -> Self {
         let mut partial = <Self as Configurable>::Node::default();
         partial.apply_defaults();
@@ -285,7 +252,16 @@ impl Default for NtpConfig {
 
 #[cfg(target_os = "linux")]
 #[derive(Debug, Clone, PartialEq, Configurable)]
-pub struct CsptpConfig {
+pub struct CsptpDefaultsConfig {
+    #[config(default = 128)]
+    pub(crate) domain: u8,
+    #[config(rename = "poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1.0}))]
+    pub(crate) poll_interval: Positive<ConfigurableDuration>,
+    #[config(rename = "response-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1.0}))]
+    pub(crate) response_interval: Positive<ConfigurableDuration>,
+    // Experimental
+    #[config(rename = "delay-decay-rate", default = Positive::unchecked_new(1.0/86400.0f64.sqrt()))]
+    pub(crate) delay_decay_rate: Positive<f64>,
     /// Identity of the local instance.
     #[config(default)]
     pub identity: ConfigurableClockIdentity,
@@ -313,7 +289,7 @@ pub struct CsptpConfig {
 }
 
 #[cfg(target_os = "linux")]
-impl Default for CsptpConfig {
+impl Default for CsptpDefaultsConfig {
     fn default() -> Self {
         let mut partial = <Self as Configurable>::Node::default();
         partial.apply_defaults();
@@ -401,6 +377,13 @@ impl Default for HardeningConfig {
 }
 
 #[derive(Debug, Default, Configurable)]
+pub struct DefaultsConfig {
+    pub ntp: NtpDefaultsConfig,
+    #[cfg(target_os = "linux")]
+    pub csptp: CsptpDefaultsConfig,
+}
+
+#[derive(Debug, Default, Configurable)]
 pub struct Config {
     #[config(rename = "use-system-config", default)]
     #[allow(clippy::struct_field_names)]
@@ -410,19 +393,12 @@ pub struct Config {
     pub sources: Vec<SourceConfig>,
     #[config(rename = "server", default)]
     pub servers: Vec<ServerConfig>,
-    #[config(rename = "ntp-source-defaults")]
-    pub ntp_source_defaults: NtpSourceDefaults,
-    #[config(rename = "csptp-source-defaults")]
-    pub csptp_source_defaults: CsptpSourceDefaults,
     #[config(rename = "system-clock")]
     pub system_clock: SystemClockConfig,
     #[config(rename = "nts-cookie-keys")]
     pub nts_cookie_keys: NtsCookieKeys,
-    #[cfg(target_os = "linux")]
-    #[config(rename = "csptp")]
-    pub csptp: CsptpConfig,
-    pub ntp: NtpConfig,
     pub filter: FilterConfig,
+    pub defaults: DefaultsConfig,
     pub observability: ObservabilityConfig,
     pub metrics_exporter: MetricsExporterConfig,
 }
@@ -642,14 +618,14 @@ impl Config {
 
     pub(crate) fn generate_ntp_config(&self) -> statime_ntp::NtpConfig {
         statime_ntp::NtpConfig {
-            local_stratum: self.ntp.local_stratum,
-            reference_id: self.ntp.reference_id.into(),
+            local_stratum: self.defaults.ntp.local_stratum,
+            reference_id: self.defaults.ntp.reference_id.into(),
         }
     }
 
     #[cfg(target_os = "linux")]
     pub(crate) fn generate_csptp_config(&self) -> statime_csptp::CsptpConfig {
-        let clock_accuracy = if let Some(duration) = self.csptp.advertised_clock_accuracy {
+        let clock_accuracy = if let Some(duration) = self.defaults.csptp.advertised_clock_accuracy {
             let duration = duration.into_inner().seconds();
             if duration <= 1e-12 {
                 ClockAccuracy::PS1
@@ -711,6 +687,7 @@ impl Config {
         };
 
         let log_variance = self
+            .defaults
             .csptp
             .advertised_clock_deviation
             .into_inner()
@@ -720,17 +697,17 @@ impl Config {
         let scaled_log_variance = (log_variance * 256.0).ceil() as i16;
 
         statime_csptp::CsptpConfig {
-            identity: self.csptp.identity.0,
-            priority_1: self.csptp.priority_1,
-            priority_2: self.csptp.priority_2,
+            identity: self.defaults.csptp.identity.0,
+            priority_1: self.defaults.csptp.priority_1,
+            priority_2: self.defaults.csptp.priority_2,
             clock_quality: ClockQuality {
-                clock_class: self.csptp.clock_class,
+                clock_class: self.defaults.csptp.clock_class,
                 clock_accuracy,
                 offset_scaled_log_variance: scaled_log_variance.cast_unsigned(),
             },
-            ptp_timescale: self.csptp.ptp_timescale,
-            time_traceable: self.csptp.time_traceable,
-            frequency_traceable: self.csptp.frequency_traceable,
+            ptp_timescale: self.defaults.csptp.ptp_timescale,
+            time_traceable: self.defaults.csptp.time_traceable,
+            frequency_traceable: self.defaults.csptp.frequency_traceable,
         }
     }
 }

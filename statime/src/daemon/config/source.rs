@@ -68,12 +68,12 @@ impl NtpSourceConfig {
     pub fn generate_spawner_config(&self, config: &Config) -> NtpSpawnerConfig {
         let poll_low = self
             .minimum_poll_interval
-            .unwrap_or(config.ntp_source_defaults.minimum_poll_interval)
+            .unwrap_or(config.defaults.ntp.minimum_poll_interval)
             .into_larger_poll_interval();
 
         let poll_high = self
             .maximum_poll_interval
-            .unwrap_or(config.ntp_source_defaults.maximum_poll_interval)
+            .unwrap_or(config.defaults.ntp.maximum_poll_interval)
             .into_smaller_poll_interval()
             .max(poll_low);
 
@@ -87,12 +87,12 @@ impl NtpSourceConfig {
             iburst: self.iburst,
             desired_error_bound: self
                 .desired_error
-                .unwrap_or(config.ntp_source_defaults.desired_error)
+                .unwrap_or(config.defaults.ntp.desired_error)
                 .into_inner()
                 .into(),
             delay_decay_rate: self
                 .delay_decay_rate
-                .unwrap_or(config.ntp_source_defaults.delay_decay_rate)
+                .unwrap_or(config.defaults.ntp.delay_decay_rate)
                 .into_inner(),
         }
     }
@@ -124,12 +124,12 @@ impl NtpPoolSourceConfig {
     pub fn generate_spawner_config(&self, config: &Config) -> NtpPoolSpawnerConfig {
         let poll_low = self
             .minimum_poll_interval
-            .unwrap_or(config.ntp_source_defaults.minimum_poll_interval)
+            .unwrap_or(config.defaults.ntp.minimum_poll_interval)
             .into_larger_poll_interval();
 
         let poll_high = self
             .maximum_poll_interval
-            .unwrap_or(config.ntp_source_defaults.maximum_poll_interval)
+            .unwrap_or(config.defaults.ntp.maximum_poll_interval)
             .into_smaller_poll_interval()
             .max(poll_low);
 
@@ -145,12 +145,12 @@ impl NtpPoolSourceConfig {
             iburst: self.iburst,
             desired_error_bound: self
                 .desired_error
-                .unwrap_or(config.ntp_source_defaults.desired_error)
+                .unwrap_or(config.defaults.ntp.desired_error)
                 .into_inner()
                 .into(),
             delay_decay_rate: self
                 .delay_decay_rate
-                .unwrap_or(config.ntp_source_defaults.delay_decay_rate)
+                .unwrap_or(config.defaults.ntp.delay_decay_rate)
                 .into_inner(),
         }
     }
@@ -185,12 +185,12 @@ impl NtpNtsSourceConfig {
     ) -> Result<NtpNtsSpawnerConfig, std::io::Error> {
         let poll_low = self
             .minimum_poll_interval
-            .unwrap_or(config.ntp_source_defaults.minimum_poll_interval)
+            .unwrap_or(config.defaults.ntp.minimum_poll_interval)
             .into_larger_poll_interval();
 
         let poll_high = self
             .maximum_poll_interval
-            .unwrap_or(config.ntp_source_defaults.maximum_poll_interval)
+            .unwrap_or(config.defaults.ntp.maximum_poll_interval)
             .into_smaller_poll_interval()
             .max(poll_low);
 
@@ -223,12 +223,12 @@ impl NtpNtsSourceConfig {
             iburst: self.iburst,
             desired_error_bound: self
                 .desired_error
-                .unwrap_or(config.ntp_source_defaults.desired_error)
+                .unwrap_or(config.defaults.ntp.desired_error)
                 .into_inner()
                 .into(),
             delay_decay_rate: self
                 .delay_decay_rate
-                .unwrap_or(config.ntp_source_defaults.delay_decay_rate)
+                .unwrap_or(config.defaults.ntp.delay_decay_rate)
                 .into_inner(),
         })
     }
@@ -265,12 +265,12 @@ impl NtpNtsPoolSourceConfig {
     ) -> Result<crate::daemon::spawn::ntp_nts_pool::NtpNtsPoolSpawnerConfig, std::io::Error> {
         let poll_low = self
             .minimum_poll_interval
-            .unwrap_or(config.ntp_source_defaults.minimum_poll_interval)
+            .unwrap_or(config.defaults.ntp.minimum_poll_interval)
             .into_larger_poll_interval();
 
         let poll_high = self
             .maximum_poll_interval
-            .unwrap_or(config.ntp_source_defaults.maximum_poll_interval)
+            .unwrap_or(config.defaults.ntp.maximum_poll_interval)
             .into_smaller_poll_interval()
             .max(poll_low);
 
@@ -303,12 +303,12 @@ impl NtpNtsPoolSourceConfig {
             iburst: self.iburst,
             desired_error_bound: self
                 .desired_error
-                .unwrap_or(config.ntp_source_defaults.desired_error)
+                .unwrap_or(config.defaults.ntp.desired_error)
                 .into_inner()
                 .into(),
             delay_decay_rate: self
                 .delay_decay_rate
-                .unwrap_or(config.ntp_source_defaults.delay_decay_rate)
+                .unwrap_or(config.defaults.ntp.delay_decay_rate)
                 .into_inner(),
             count: self.count,
         })
@@ -375,18 +375,18 @@ impl CsptpSourceConfig {
     pub fn generate_spawner_config(&self, config: &Config) -> CsptpSpawnerConfig {
         CsptpSpawnerConfig {
             address: self.address.clone(),
-            domain: self.domain.unwrap_or(config.csptp_source_defaults.domain),
+            domain: self.domain.unwrap_or(config.defaults.csptp.domain),
             poll_interval: self
                 .poll_interval
-                .unwrap_or(config.csptp_source_defaults.poll_interval)
+                .unwrap_or(config.defaults.csptp.poll_interval)
                 .into(),
             response_interval: self
                 .response_interval
-                .unwrap_or(config.csptp_source_defaults.response_interval)
+                .unwrap_or(config.defaults.csptp.response_interval)
                 .into(),
             delay_decay_rate: self
                 .delay_decay_rate
-                .unwrap_or(config.csptp_source_defaults.delay_decay_rate)
+                .unwrap_or(config.defaults.csptp.delay_decay_rate)
                 .into_inner(),
         }
     }
