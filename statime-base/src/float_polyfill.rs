@@ -9,6 +9,6 @@ impl FloatPolyfill for f64 {
     }
 
     fn powi(self, n: i32) -> Self {
-        libm::pow(self, n as f64)
+        libm::pow(self, f64::from(n))
     }
 }
