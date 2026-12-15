@@ -34,6 +34,11 @@
 #[cfg(not(any(feature = "rustcrypto", feature = "openssl")))]
 compile_error!("A crypto provider is needed, use '--features rustcrypto' or '--features openssl'");
 
+// `rustls-openssl` is only used by the tests, but cargo does not support optional
+// dev-dependencies. This use statement is needed to prevent an unused dependency error.
+#[cfg(feature = "openssl")]
+use rustls_openssl as _;
+
 mod config;
 mod cookiestash;
 mod identifiers;
