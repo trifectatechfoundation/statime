@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use statime_base::{Clock, LeapStatus, PollInterval, TAI, Timestamp};
 
 use crate::{
-    MAX_COOKIES, NtpVersion,
+    MAX_COOKIES, NTP_ROOT_DISPERSION_SD, NtpVersion,
     identifiers::ReferenceId,
     io::NonBlockingWrite,
     keyset::{DecodedServerCookie, KeySet},
@@ -273,9 +273,8 @@ impl NtpHeaderV3V4 {
             poll: input.poll,
             precision: server_info.time_snapshot.precision.log2(),
             root_delay: server_info.time_snapshot.root_delay.into(),
-            root_dispersion: server_info
-                .time_snapshot
-                .root_dispersion(recv_timestamp.into())
+            root_dispersion: (server_info.time_snapshot.uncertainty(recv_timestamp.into())
+                * NTP_ROOT_DISPERSION_SD)
                 .into(),
             // Timestamp must be last to make it as accurate as possible.
             transmit_timestamp: clock.now().expect("Failed to read time").into(),

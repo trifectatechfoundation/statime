@@ -55,6 +55,8 @@ mod time_types;
 pub mod tls_utils;
 
 const NTP_DEFAULT_PORT: u16 = 123;
+// This constant defines how we interpret root dispersion in the ntp packets
+const NTP_ROOT_DISPERSION_SD: u32 = 5;
 
 // This is a mod so we can control visibility for the moment, but these really are intended to be the top-level things.
 mod generic {

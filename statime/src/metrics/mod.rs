@@ -263,7 +263,7 @@ pub fn format_state(w: &mut impl std::fmt::Write, state: &ObservableState) -> st
         &MetricType::Gauge,
         Some(Unit::Seconds),
         collect_clocks!(state, |clock| clock
-            .root_dispersion(state.program.now)
+            .uncertainty(state.program.now)
             .as_seconds()),
     )?;
 

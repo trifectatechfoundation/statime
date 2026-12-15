@@ -113,12 +113,12 @@ fuzz_target!(|parts: (
             time_snapshot: TimeSnapshot {
                 precision: statime_base::Duration::from_f64_seconds(0.00001),
                 root_delay: statime_base::Duration::from_f64_seconds(0.01),
-                root_variance_base_time: statime_base::Timestamp::UNIX_EPOCH
+                variance_base_time: statime_base::Timestamp::UNIX_EPOCH
                     + statime_base::Duration::from_seconds_nanos(90, 0),
-                root_variance_base: 1e-9,
-                root_variance_linear: 0.0,
-                root_variance_quadratic: 0.0,
-                root_variance_cubic: 0.0,
+                variance_base: 1e-9,
+                variance_linear: 0.0,
+                variance_quadratic: 0.0,
+                variance_cubic: 0.0,
                 leap_indicator: Some(statime_base::LeapStatus::None),
                 accumulated_steps: statime_base::Duration::from_f64_seconds(0.0),
                 accumulated_steps_threshold: None,

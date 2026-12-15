@@ -307,7 +307,7 @@ fn print_state_plain(output: &ObservableState) {
         println!("Synchronization status:");
         println!(
             "\tDispersion:\t{:.6}s",
-            sysclock.root_dispersion(output.program.now).as_seconds()
+            sysclock.uncertainty(output.program.now).as_seconds()
         );
         println!("\tDelay:\t\t{:.6}s", sysclock.root_delay.as_seconds());
         println!("\tStratum:\t{}", output.global_ntp.stratum);

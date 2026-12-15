@@ -355,15 +355,15 @@ pub struct TimeSnapshot {
     /// Current root delay
     pub root_delay: Duration,
     /// t=0 for root variance calculation
-    pub root_variance_base_time: Timestamp<TAI>,
+    pub variance_base_time: Timestamp<TAI>,
     /// Constant contribution for root variance
-    pub root_variance_base: f64,
+    pub variance_base: f64,
     /// Linear (*t) contribution for root variance
-    pub root_variance_linear: f64,
+    pub variance_linear: f64,
     /// Quadratic (*t*t) contribution for root variance
-    pub root_variance_quadratic: f64,
+    pub variance_quadratic: f64,
     /// Cubic (*t*t*t) contribution for root variance
-    pub root_variance_cubic: f64,
+    pub variance_cubic: f64,
     /// Current leap indicator state
     pub leap_indicator: Option<LeapStatus>,
     /// Total amount that the clock has stepped
@@ -373,16 +373,16 @@ pub struct TimeSnapshot {
 }
 
 impl TimeSnapshot {
-    /// Root dispersion at the current time.
+    /// Uncertainty of the clock synchronization at the current time.
     #[must_use]
-    pub fn root_dispersion(&self, now: Timestamp<TAI>) -> Duration {
-        let t = (now - self.root_variance_base_time).as_seconds();
+    pub fn uncertainty(&self, now: Timestamp<TAI>) -> Duration {
+        let t = (now - self.variance_base_time).as_seconds();
         // Note: dispersion is the standard deviation, so we need a sqrt here.
         Duration::from_f64_seconds(
-            (self.root_variance_base
-                + t * self.root_variance_linear
-                + t.powi(2) * self.root_variance_quadratic
-                + t.powi(3) * self.root_variance_cubic)
+            (self.variance_base
+                + t * self.variance_linear
+                + t.powi(2) * self.variance_quadratic
+                + t.powi(3) * self.variance_cubic)
                 .sqrt(),
         )
     }
@@ -393,11 +393,11 @@ impl Default for TimeSnapshot {
         Self {
             precision: Duration::from_seconds_nanos(0, 1),
             root_delay: Duration::ZERO,
-            root_variance_base_time: Timestamp::UNIX_EPOCH,
-            root_variance_base: 0.0,
-            root_variance_linear: 0.0,
-            root_variance_quadratic: 0.0,
-            root_variance_cubic: 0.0,
+            variance_base_time: Timestamp::UNIX_EPOCH,
+            variance_base: 0.0,
+            variance_linear: 0.0,
+            variance_quadratic: 0.0,
+            variance_cubic: 0.0,
             leap_indicator: None,
             accumulated_steps: Duration::ZERO,
             accumulated_steps_threshold: None,
@@ -413,27 +413,27 @@ mod tests {
     #[test]
     fn test_root_dispersion() {
         let snapshot = TimeSnapshot {
-            root_variance_base_time: Timestamp::from_seconds_nanos_since_unix_epoch(100, 0),
-            root_variance_base: 1.0,
-            root_variance_linear: 2.0,
-            root_variance_quadratic: 3.0,
-            root_variance_cubic: 4.0,
+            variance_base_time: Timestamp::from_seconds_nanos_since_unix_epoch(100, 0),
+            variance_base: 1.0,
+            variance_linear: 2.0,
+            variance_quadratic: 3.0,
+            variance_cubic: 4.0,
             ..Default::default()
         };
-        let base_time = snapshot.root_variance_base_time;
+        let base_time = snapshot.variance_base_time;
 
         assert_eq!(
-            snapshot.root_dispersion(base_time),
+            snapshot.uncertainty(base_time),
             Duration::from_seconds_nanos(1, 0)
         );
         assert_eq!(
-            snapshot.root_dispersion(base_time + Duration::from_seconds_nanos(2, 0)),
+            snapshot.uncertainty(base_time + Duration::from_seconds_nanos(2, 0)),
             Duration::from_seconds_nanos(7, 0)
         );
 
         // At half a second the variance is 3.25; allow rounding in its square root.
         let dispersion = snapshot
-            .root_dispersion(base_time + Duration::from_seconds_nanos(0, 500_000_000))
+            .uncertainty(base_time + Duration::from_seconds_nanos(0, 500_000_000))
             .as_seconds();
         assert!((dispersion - 3.25_f64.sqrt()).abs() < 1e-12);
     }
@@ -441,11 +441,11 @@ mod tests {
     #[test]
     fn test_root_dispersion_zero_variance() {
         let snapshot = TimeSnapshot::default();
-        let base_time = snapshot.root_variance_base_time;
+        let base_time = snapshot.variance_base_time;
 
-        assert_eq!(snapshot.root_dispersion(base_time), Duration::ZERO);
+        assert_eq!(snapshot.uncertainty(base_time), Duration::ZERO);
         assert_eq!(
-            snapshot.root_dispersion(base_time + Duration::from_seconds_nanos(2, 0)),
+            snapshot.uncertainty(base_time + Duration::from_seconds_nanos(2, 0)),
             Duration::ZERO
         );
     }

@@ -1,10 +1,9 @@
 use crate::{
-    NtpVersion,
+    NTP_ROOT_DISPERSION_SD, NtpVersion,
     cookiestash::CookieStash,
     identifiers::ReferenceId,
-    packet::{Cipher, NtpAssociationMode, NtpPacket, RequestIdentifier},
     packet::{
-        ExtensionField, NtpHeader,
+        Cipher, ExtensionField, NtpAssociationMode, NtpHeader, NtpPacket, RequestIdentifier,
         v5::server_reference_id::{BloomFilter, RemoteBloomFilter},
     },
     system::NtpSourceInfo,
@@ -705,7 +704,8 @@ impl<Controller: Link> NtpSource<Controller> {
             Measurement {
                 send_timestamp: send_time,
                 recv_timestamp: message.receive_timestamp().into(),
-                uncertainty: message.root_dispersion().into(),
+                uncertainty: statime_base::Duration::from(message.root_dispersion())
+                    / NTP_ROOT_DISPERSION_SD,
             },
             Direction::Forward,
         ) {
@@ -716,7 +716,8 @@ impl<Controller: Link> NtpSource<Controller> {
             Measurement {
                 send_timestamp: message.transmit_timestamp().into(),
                 recv_timestamp: recv_time,
-                uncertainty: message.root_dispersion().into(),
+                uncertainty: statime_base::Duration::from(message.root_dispersion())
+                    / NTP_ROOT_DISPERSION_SD,
             },
             Direction::Reverse,
         ) {

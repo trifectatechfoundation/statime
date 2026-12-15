@@ -217,7 +217,7 @@ impl NtpHeaderV5 {
             root_delay: server_info.time_snapshot.root_delay.into(),
             root_dispersion: server_info
                 .time_snapshot
-                .root_dispersion(recv_timestamp.into())
+                .uncertainty(recv_timestamp.into())
                 .into(),
             server_cookie: NtpServerCookie::new_random(),
             client_cookie: input.client_cookie,

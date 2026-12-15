@@ -640,14 +640,13 @@ impl<Storage: KalmanStorageBase> EstimatorState<Storage> {
         Ok(TimeSnapshot {
             precision: Duration::from_seconds_nanos(0, 1),
             root_delay: Duration::ZERO,
-            root_variance_base_time: self.time,
-            root_variance_base: self.uncertainty
-                [(clock_info.offset_index(), clock_info.offset_index())],
-            root_variance_linear: 2.0
+            variance_base_time: self.time,
+            variance_base: self.uncertainty[(clock_info.offset_index(), clock_info.offset_index())],
+            variance_linear: 2.0
                 * self.uncertainty[(clock_info.offset_index(), clock_info.frequency_index())],
-            root_variance_quadratic: self.uncertainty
+            variance_quadratic: self.uncertainty
                 [(clock_info.frequency_index(), clock_info.frequency_index())],
-            root_variance_cubic: clock_info.wander.powi(2),
+            variance_cubic: clock_info.wander.powi(2),
             leap_indicator: None,
             accumulated_steps: Duration::ZERO,
             accumulated_steps_threshold: None,
