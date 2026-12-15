@@ -149,7 +149,7 @@ fn run(options: &NtpDaemonOptions) -> Result<(), Box<dyn Error>> {
     );
 
     #[cfg(feature = "seccomp")]
-    match config.seccomp {
+    match config.hardening.seccomp {
         config::SeccompMode::Kill => {
             statime_seccomp::KillProcess.enable()?;
         }

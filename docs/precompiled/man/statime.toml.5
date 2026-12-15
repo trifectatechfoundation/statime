@@ -79,17 +79,6 @@ i.e.\ a setting can be specified in at most one file.
 In particular, this also holds for sources and servers, in that there
 can be only one file specifying sources, and only one file specifying
 servers.
-.TP
-\f[V]seccomp\f[R] = \f[I]mode\f[R] (\f[B]\[lq]off\[rq]\f[R])
-This setting is linux-specific.
-Enables or disables the seccomp filter.
-Can be set to \f[V]\[dq]off\[dq]\f[R], \f[V]\[dq]log\[dq]\f[R], or
-\f[V]\[dq]kill\[dq]\f[R].
-In log mode, seccomp violations are only logged, but not acted upon.
-Note that the filter is experimental and may change in backwards
-incompatible ways.
-It also may miss system calls required by your specific libc.
-Please test with logging before applying the filter in a stricter mode.
 .SS \f[V][observability]\f[R]
 .PP
 Settings in this section configure how you can observe the behavior of
@@ -847,6 +836,21 @@ we are not synchronized to another CSPTP time source.
 \f[V]frequency-traceable\f[R] = \f[I]bool\f[R] (\f[B]false\f[R])
 Whether our local clock frequency is traceable to a valid standard
 reference when we are not synchronized to another CSPTP time source.
+.SS \f[V][hardening]\f[R]
+.PP
+Settings in this section allow further hardening of the deamon\[cq]s
+binary, and its execution environment.
+.TP
+\f[V]seccomp\f[R] = \f[I]mode\f[R] (\f[B]\[lq]off\[rq]\f[R])
+This setting is linux-specific.
+Enables or disables the seccomp filter.
+Can be set to \f[V]\[dq]off\[dq]\f[R], \f[V]\[dq]log\[dq]\f[R], or
+\f[V]\[dq]kill\[dq]\f[R].
+In log mode, seccomp violations are only logged, but not acted upon.
+Note that the filter is experimental and may change in backwards
+incompatible ways.
+It also may miss system calls required by your specific libc.
+Please test with logging before applying the filter in a stricter mode.
 .SH SEE ALSO
 .PP
 statime-daemon(8), statime(8), statime-metrics(8)

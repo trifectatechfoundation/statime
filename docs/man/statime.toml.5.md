@@ -57,14 +57,6 @@ There are two settings in the daemon which change its global behavior:
     holds for sources and servers, in that there can be only one file
     specifying sources, and only one file specifying servers.
 
-`seccomp` = *mode* (**"off"**)
-:   This setting is linux-specific. Enables or disables the seccomp filter. Can
-    be set to `"off"`, `"log"`, or `"kill"`. In log mode, seccomp violations
-    are only logged, but not acted upon. Note that the filter is experimental
-    and may change in backwards incompatible ways. It also may miss system
-    calls required by your specific libc. Please test with logging before
-    applying the filter in a stricter mode.
-
 ## `[observability]`
 Settings in this section configure how you can observe the behavior of the
 daemon. Currently, the daemon can be observed either through the logs or by
@@ -702,6 +694,19 @@ these settings may change in backwards incompatible ways.
 `frequency-traceable` = *bool* (**false**)
 :   Whether our local clock frequency is traceable to a valid standard
     reference when we are not synchronized to another CSPTP time source.
+
+## `[hardening]`
+
+Settings in this section allow further hardening of the deamon's binary, and
+its execution environment.
+
+`seccomp` = *mode* (**"off"**)
+:   This setting is linux-specific. Enables or disables the seccomp filter. Can
+    be set to `"off"`, `"log"`, or `"kill"`. In log mode, seccomp violations
+    are only logged, but not acted upon. Note that the filter is experimental
+    and may change in backwards incompatible ways. It also may miss system
+    calls required by your specific libc. Please test with logging before
+    applying the filter in a stricter mode.
 
 # SEE ALSO
 

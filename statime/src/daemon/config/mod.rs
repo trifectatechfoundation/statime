@@ -1,3 +1,11 @@
+#![cfg_attr(
+    not(feature = "seccomp"),
+    expect(
+        clippy::empty_enums,
+        reason = "The hardening struct can be without fields"
+    )
+)]
+
 mod cli;
 mod primitives;
 mod server;
@@ -365,14 +373,27 @@ impl Default for UseSystemConfig {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Configurable)]
+pub struct HardeningConfig {
+    #[cfg(feature = "seccomp")]
+    #[config(default)]
+    pub seccomp: SeccompMode,
+}
+
+impl Default for HardeningConfig {
+    fn default() -> Self {
+        let mut partial = <Self as Configurable>::Node::default();
+        partial.apply_defaults();
+        partial.resolve(&mut ConfigPath::root()).unwrap()
+    }
+}
+
 #[derive(Debug, Default, Configurable)]
 pub struct Config {
     #[config(rename = "use-system-config", default)]
     #[allow(clippy::struct_field_names)]
     pub use_system_config: UseSystemConfig,
-    #[cfg(feature = "seccomp")]
-    #[config(default)]
-    pub seccomp: SeccompMode,
+    pub hardening: HardeningConfig,
     #[config(rename = "source", default)]
     pub sources: Vec<SourceConfig>,
     #[config(rename = "server", default)]
