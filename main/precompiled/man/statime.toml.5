@@ -79,17 +79,6 @@ i.e.\ a setting can be specified in at most one file.
 In particular, this also holds for sources and servers, in that there
 can be only one file specifying sources, and only one file specifying
 servers.
-.TP
-\f[V]seccomp\f[R] = \f[I]mode\f[R] (\f[B]\[lq]off\[rq]\f[R])
-This setting is linux-specific.
-Enables or disables the seccomp filter.
-Can be set to \f[V]\[dq]off\[dq]\f[R], \f[V]\[dq]log\[dq]\f[R], or
-\f[V]\[dq]kill\[dq]\f[R].
-In log mode, seccomp violations are only logged, but not acted upon.
-Note that the filter is experimental and may change in backwards
-incompatible ways.
-It also may miss system calls required by your specific libc.
-Please test with logging before applying the filter in a stricter mode.
 .SS \f[V][observability]\f[R]
 .PP
 Settings in this section configure how you can observe the behavior of
@@ -153,6 +142,20 @@ Warning: You should always write this number with the ocatl prefix
 The default should be OK for most applications however.
 .TP
 \f[V]metrics-exporter-listen\f[R] = \f[I]socketaddr\f[R] (\f[B]127.0.0.1:9975\f[R])
+The listen address that is used for statime-metrics(8).
+.SS \f[V][metrics-exporter]\f[R]
+.PP
+The settings in this section configure the behavior of the metrics
+exporting deamon.
+In depth documentation for this daemon can be found in the
+statime-metrics(8) man page.
+.TP
+\f[V]log-path\f[R] = \f[I]path\f[R] (\f[B]unset\f[R])
+Path to which the metrics exporter daemon should direct its log output.
+The file at this location is reopened on SIGHUP.
+When not present, log output will be directed to stdout.
+.TP
+\f[V]listen\f[R] = \f[I]socketaddr\f[R] (\f[B]127.0.0.1:9975\f[R])
 The listen address that is used for statime-metrics(8).
 .SS \f[V][[source]]\f[R]
 .PP
@@ -266,8 +269,7 @@ Can only be set on \f[V]ntp\f[R] and \f[V]ntp-pool\f[R] sources.
 The minimum amount of time between two requests to the server.
 The value is given as a duration.
 The default value is taken from the \f[V]minimum-poll-interval\f[R]
-setting in \f[V][ntp-source-defaults]\f[R], which defaults to 16
-seconds.
+setting in \f[V][defaults.ntp]]\f[R], which defaults to 16 seconds.
 This is rounded up to the nearest power of 2 number of seconds.
 .TP
 \f[V]maximum-poll-interval\f[R] = \f[I]duration\f[R] (see text)
@@ -275,8 +277,7 @@ Can only be set on \f[V]ntp\f[R] and \f[V]ntp-pool\f[R] sources.
 The maximum amount of time between two requests to the server.
 The value is given as a duration.
 The default value is taken from the \f[V]minimum-poll-interval\f[R]
-setting in \f[V][ntp-source-defaults]\f[R], which defaults to 1024
-seconds.
+setting in \f[V][defaults.ntp]]\f[R], which defaults to 1024 seconds.
 This is rounded down to the nearest power of 2 number of seconds.
 If the rounded value of \f[V]minimum-poll-interval\f[R] is larger than
 the \f[V]maximum-poll-interval\f[R], \f[V]maximum-poll-interval\f[R] is
@@ -290,14 +291,14 @@ Enabling this allows for quicker startup, but at the cost of more server
 load when starting up.
 Not all public servers may allow this.
 .TP
-\f[V]desired-error\f[R] = \f[I]duration\f[R] (see text)
+\f[V]target-uncertainty\f[R] = \f[I]duration\f[R] (see text)
 The accuracy of synchronization desired from this source.
 The actual poll interval is adapted between the limits specified in
 \f[V]minimum-poll-interval\f[R] and \f[V]maximum-poll-interval\f[R] such
 that the clock has this much uncertainty if only synchronized from this
 source.
-The default is taken from the \f[V]desired-error\f[R] setting in
-\f[V][ntp-source-defaults]\f[R], which defaults to 1 millisecond.
+The default is taken from the \f[V]target-uncertainty\f[R] setting in
+\f[V][defaults.ntp]]\f[R], which defaults to 1 millisecond.
 .TP
 \f[V]additional-certificates\f[R] = \f[I]path\f[R] (optional)
 Can only be set on sources using NTS.
@@ -350,29 +351,29 @@ this time source.
 This setting is experimental and primarily intended for use by experts
 when fine-tuning the synchronization algorithm.
 The default value is taken from the \f[V]delay-decay-rate\f[R] setting
-in \f[V][ntp-source-defaults]\f[R] for NTP sources, and from the
-\f[V]delay-decay-rate\f[R] setting in \f[V][csptp-source-defaults]\f[R]
-for \f[V]csptp\f[R] sources, both of which defaults to
+in \f[V][defaults.ntp]]\f[R] for NTP sources, and from the
+\f[V]delay-decay-rate\f[R] setting in \f[V][defaults.csptp]]\f[R] for
+\f[V]csptp\f[R] sources, both of which defaults to
 \f[V]0.003402069\f[R].
 .TP
 \f[V]domain\f[R] = \f[I]number\f[R] (see text)
 Can only be set on \f[V]csptp\f[R] sources.
 PTP domain number to be used in communication with the CSPTP server.
 The default value is taken from the \f[V]domain\f[R] setting in
-\f[V][csptp-source-defaults]\f[R], which defaults to 128.
+\f[V][defaults.csptp]]\f[R], which defaults to 128.
 .TP
 \f[V]poll-interval\f[R] = \f[I]duration\f[R] (see text)
 Can only be set on \f[V]csptp\f[R] sources.
 How often to query the CSPTP server for the current time.
 The default value is taken from the \f[V]poll-interval\f[R] setting in
-\f[V][csptp-source-defaults]\f[R], which defaults to 1 second.
+\f[V][defaults.csptp]]\f[R], which defaults to 1 second.
 .TP
 \f[V]response-interval\f[R] = \f[I]duration\f[R] (see text)
 Can only be set on \f[V]csptp\f[R] sources.
 How long to wait for a reply to a request.
 Replies received after this interval will be ignored.
 The default value is taken from the \f[V]response-interval\f[R] setting
-in \f[V][csptp-source-defaults]\f[R], which defaults to 1 second.
+in \f[V][defaults.csptp]]\f[R], which defaults to 1 second.
 .SS \f[V][filter]\f[R]
 .PP
 Before being used to synchronize the system\[cq]s time, sources are
@@ -412,6 +413,19 @@ a source to be unsuitable for synchronization.
 This setting is experimental and may change in backwards incompatible
 ways.
 It is primarily intended for experts trying to tune the algorithm.
+.TP
+\f[V]pop-filter-bound\f[R] = \f[I]number\f[R] (\f[B]3.0\f[R])
+Number of standard deviations away from the prediction a sample needs to
+be to be considered an outlier to be filtered out by the pop-filter.
+This setting is experimental and may change in backwards incompatible
+ways.
+It is primarily intended for experts trying to tune the algorithm.
+.TP
+\f[V]max-pop-filter-skips\f[R] = \f[I]count\f[R] (\f[B]2\f[R])
+Maximum number of measurements in a row that can be filtered by the pop
+filter.
+If this bound is exceeded, a single measurement is let through before
+the pop-filter is applied again.
 .SS \f[V][system-clock]\f[R]
 .PP
 Controls for how the system clock is steered:
@@ -510,58 +524,6 @@ fractions of a second per second.
 This setting is experimental and may change in backwards incompatible
 ways.
 It is primarily intended for experts trying to tune the algorithm.
-.SS \f[V][ntp-source-defaults]\f[R]
-.PP
-Some of the behavior of NTP sources is configurable.
-The defaults for these settings can be set here:
-.TP
-\f[V]minimum-poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]16s\[rq]\f[R])
-The minimum amount of time between two requests to the NTP server.
-The value is given as a duration.
-This is rounded up to the nearest power of 2 number of seconds.
-.TP
-\f[V]maximum-poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1024s\[rq]\f[R])
-The maximum amount of time between two requests to the NTP server.
-The value is given as a duration.
-This is rounded down to the nearest power of 2 number of seconds.
-If the rounded value of \f[V]minimum-poll-interval\f[R] is larger than
-the \f[V]maximum-poll-interval\f[R], \f[V]maximum-poll-interval\f[R] is
-taken equal to \f[V]minimum-poll-interval\f[R] instead.
-.TP
-\f[V]desired-error\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1ms\[rq]\f[R])
-The accuracy of synchronization desired from NTP sources.
-The actual poll interval is adapted between the limits specified in
-\f[V]minimum-poll-interval\f[R] and \f[V]maximum-poll-interval\f[R] such
-that the clock has this much uncertainty if only synchronized from this
-source.
-.TP
-\f[V]delay-decay-rate\f[R] = \f[I]rate\f[R] (\f[B]0.003402069\f[R])
-How quickly we lose confidence in the observed time delay between us and
-NTP time sources.
-This setting is experimental and primarily intended for use by experts
-when fine-tuning the synchronization algorithm.
-.SS \f[V][csptp-source-defaults]\f[R]
-.PP
-Some of the behaviour of csptp sources is configurable.
-The defaults for these settings can be set here.
-Note that csptp sources are still experimental, and may change in
-backwards incompatible ways in future versions.
-.TP
-\f[V]domain\f[R] = \f[I]number\f[R] (\f[B]128\f[R])
-PTP domain number to be used in communication with CSPTP servers.
-.TP
-\f[V]poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1s\[rq]\f[R])
-How often to query the CSPTP server for the current time.
-.TP
-\f[V]response-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1s\[rq]\f[R])
-How long to wait for a reply to a request.
-Replies received after this interval will be ignored.
-.TP
-\f[V]delay-decay-rate\f[R] = \f[I]rate\f[R] (\f[B]0.003402069\f[R])
-How quickly we lose confidence in the observed time delay between us and
-csptp time sources.
-This setting is experimental and primarily intended for use by experts
-when fine-tuning the synchronization algorithm.
 .SS \f[V][[server]]\f[R]
 .PP
 The daemon can be configured to act as a server for various protocol via
@@ -753,12 +715,41 @@ Can be either \f[V]\[dq]udpv4\[dq]\f[R], for udp transport over ipv4, or
 \f[V]\[dq]udpv6\[dq]\f[R], for udp transport of ipv6.
 Note that \f[V]csptp\f[R] support is experimental and cna still change
 in backwards incompatible ways.
-.SS \f[V][ntp]\f[R]
+.SS \f[V][defaults.ntp]\f[R]
+.PP
+Some of the behavior of NTP sources is configurable.
+The defaults for these settings can be set here:
+.TP
+\f[V]minimum-poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]16s\[rq]\f[R])
+The minimum amount of time between two requests to the NTP server.
+The value is given as a duration.
+This is rounded up to the nearest power of 2 number of seconds.
+.TP
+\f[V]maximum-poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1024s\[rq]\f[R])
+The maximum amount of time between two requests to the NTP server.
+The value is given as a duration.
+This is rounded down to the nearest power of 2 number of seconds.
+If the rounded value of \f[V]minimum-poll-interval\f[R] is larger than
+the \f[V]maximum-poll-interval\f[R], \f[V]maximum-poll-interval\f[R] is
+taken equal to \f[V]minimum-poll-interval\f[R] instead.
+.TP
+\f[V]target-uncertainty\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1ms\[rq]\f[R])
+The accuracy of synchronization desired from NTP sources.
+The actual poll interval is adapted between the limits specified in
+\f[V]minimum-poll-interval\f[R] and \f[V]maximum-poll-interval\f[R] such
+that the clock has this much uncertainty if only synchronized from this
+source.
+.TP
+\f[V]delay-decay-rate\f[R] = \f[I]rate\f[R] (\f[B]0.003402069\f[R])
+How quickly we lose confidence in the observed time delay between us and
+NTP time sources.
+This setting is experimental and primarily intended for use by experts
+when fine-tuning the synchronization algorithm.
 .PP
 NTP servers provide some information to their clients about where the
 time they provide comes from.
-The settings in this section provide the values used for this when the
-daemon is not synchronized to any other NTP time source.
+Some of the settings in this section provide the values used for this
+when the daemon is not synchronized to any other NTP time source.
 .TP
 \f[V]local-stratum\f[R] = \f[I]stratum\f[R] (\f[B]16\f[R])
 The stratum of the local clock.
@@ -800,12 +791,33 @@ to get new NTS cookies.
 The daemon will not create any parent directories if they don\[cq]t
 exist.
 The daemon will create the file if it doesn\[cq]t exist.
-.SS \f[V][csptp]\f[R]
+.SS \f[V][defaults.csptp]\f[R]
+.PP
+Some of the behaviour of csptp sources is configurable.
+The defaults for these settings can be set here.
+Note that csptp sources are still experimental, and may change in
+backwards incompatible ways in future versions.
+.TP
+\f[V]domain\f[R] = \f[I]number\f[R] (\f[B]128\f[R])
+PTP domain number to be used in communication with CSPTP servers.
+.TP
+\f[V]poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1s\[rq]\f[R])
+How often to query the CSPTP server for the current time.
+.TP
+\f[V]response-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1s\[rq]\f[R])
+How long to wait for a reply to a request.
+Replies received after this interval will be ignored.
+.TP
+\f[V]delay-decay-rate\f[R] = \f[I]rate\f[R] (\f[B]0.003402069\f[R])
+How quickly we lose confidence in the observed time delay between us and
+csptp time sources.
+This setting is experimental and primarily intended for use by experts
+when fine-tuning the synchronization algorithm.
 .PP
 CSPTP servers provide some information to their clients about where the
 time they provide comes from.
-The settings in this section provide the values used for this when the
-server isn\[cq]t synchronizing itself to another CSPTP time source.
+These settings provide the values used for this when the server
+isn\[cq]t synchronizing itself to another CSPTP time source.
 Note that CSPTP support is based on a draft and still experimental, so
 these settings may change in backwards incompatible ways.
 .TP
@@ -847,6 +859,21 @@ we are not synchronized to another CSPTP time source.
 \f[V]frequency-traceable\f[R] = \f[I]bool\f[R] (\f[B]false\f[R])
 Whether our local clock frequency is traceable to a valid standard
 reference when we are not synchronized to another CSPTP time source.
+.SS \f[V][hardening]\f[R]
+.PP
+Settings in this section allow further hardening of the deamon\[cq]s
+binary, and its execution environment.
+.TP
+\f[V]seccomp\f[R] = \f[I]mode\f[R] (\f[B]\[lq]off\[rq]\f[R])
+This setting is linux-specific.
+Enables or disables the seccomp filter.
+Can be set to \f[V]\[dq]off\[dq]\f[R], \f[V]\[dq]log\[dq]\f[R], or
+\f[V]\[dq]kill\[dq]\f[R].
+In log mode, seccomp violations are only logged, but not acted upon.
+Note that the filter is experimental and may change in backwards
+incompatible ways.
+It also may miss system calls required by your specific libc.
+Please test with logging before applying the filter in a stricter mode.
 .SH SEE ALSO
 .PP
 statime-daemon(8), statime(8), statime-metrics(8)

@@ -1087,13 +1087,6 @@ configuration files in the system config folder need to be disjunct, i.e. a
 setting can be specified in at most one file. In particular, this also
 holds for sources and servers, in that there can be only one file
 specifying sources, and only one file specifying servers.</dd>
-<dt><code>seccomp</code> = <em>mode</em> (<strong>"off"</strong>)</dt>
-<dd>This setting is linux-specific. Enables or disables the seccomp filter. Can
-be set to <code>"off"</code>, <code>"log"</code>, or <code>"kill"</code>. In log mode, seccomp violations
-are only logged, but not acted upon. Note that the filter is experimental
-and may change in backwards incompatible ways. It also may miss system
-calls required by your specific libc. Please test with logging before
-applying the filter in a stricter mode.</dd>
 </dl>
 <h2 id="observability"><code>[observability]</code></h2>
 <p>Settings in this section configure how you can observe the behavior of the
@@ -1141,6 +1134,18 @@ created. Warning: You should always write this number with the ocatl prefix
 <code>0o</code>, otherwise your permissions might be interpreted wrongly. The default
 should be OK for most applications however.</dd>
 <dt><code>metrics-exporter-listen</code> = <em>socketaddr</em> (<strong>127.0.0.1:9975</strong>)</dt>
+<dd>The listen address that is used for statime-metrics(8).</dd>
+</dl>
+<h2 id="metrics-exporter"><code>[metrics-exporter]</code></h2>
+<p>The settings in this section configure the behavior of the metrics exporting
+deamon. In depth documentation for this daemon can be found in the
+<a href="../statime-metrics.8/">statime-metrics(8) man page</a>.</p>
+<dl>
+<dt><code>log-path</code> = <em>path</em> (<strong>unset</strong>)</dt>
+<dd>Path to which the metrics exporter daemon should direct its log output. The
+file at this location is reopened on SIGHUP. When not present, log output
+will be directed to stdout.</dd>
+<dt><code>listen</code> = <em>socketaddr</em> (<strong>127.0.0.1:9975</strong>)</dt>
 <dd>The listen address that is used for statime-metrics(8).</dd>
 </dl>
 <h2 id="source"><code>[[source]]</code></h2>
@@ -1221,13 +1226,13 @@ and can still change in a backwards incompatible way.</dd>
 <dd>Can only be set on <code>ntp</code> and <code>ntp-pool</code> sources. The minimum amount of time
 between two requests to the server. The value is given as a duration. The
 default value is taken from the <code>minimum-poll-interval</code> setting in
-<code>[ntp-source-defaults]</code>, which defaults to 16 seconds.  This is rounded up
+<code>[defaults.ntp]]</code>, which defaults to 16 seconds.  This is rounded up
 to the nearest power of 2 number of seconds.</dd>
 <dt><code>maximum-poll-interval</code> = <em>duration</em> (see text)</dt>
 <dd>Can only be set on <code>ntp</code> and <code>ntp-pool</code> sources. The maximum amount of time
 between two requests to the server. The value is given as a duration. The
 default value is taken from the <code>minimum-poll-interval</code> setting in
-<code>[ntp-source-defaults]</code>, which defaults to 1024 seconds.  This is rounded
+<code>[defaults.ntp]]</code>, which defaults to 1024 seconds.  This is rounded
 down to the nearest power of 2 number of seconds. If the rounded value of
 <code>minimum-poll-interval</code> is larger than the <code>maximum-poll-interval</code>,
 <code>maximum-poll-interval</code> is taken equal to <code>minimum-poll-interval</code> instead.</dd>
@@ -1236,12 +1241,12 @@ down to the nearest power of 2 number of seconds. If the rounded value of
 initial burst of 8 requests to the source with intervals of 1 second
 between them. Enabling this allows for quicker startup, but at the cost of
 more server load when starting up. Not all public servers may allow this.</dd>
-<dt><code>desired-error</code> = <em>duration</em> (see text)</dt>
+<dt><code>target-uncertainty</code> = <em>duration</em> (see text)</dt>
 <dd>The accuracy of synchronization desired from this source. The actual poll
 interval is adapted between the limits specified in <code>minimum-poll-interval</code>
 and <code>maximum-poll-interval</code> such that the clock has this much uncertainty
 if only synchronized from this source. The default is taken from the
-<code>desired-error</code> setting in <code>[ntp-source-defaults]</code>, which defaults to 1
+<code>target-uncertainty</code> setting in <code>[defaults.ntp]]</code>, which defaults to 1
 millisecond.</dd>
 <dt><code>additional-certificates</code> = <em>path</em> (optional)</dt>
 <dd>Can only be set on sources using <abbr title="Network Time Security">NTS</abbr>. Optional path to a certificate set
@@ -1277,22 +1282,22 @@ backwards incompatible ways.</dd>
 lose confidence in the observed time delay between us and this time source.
 This setting is experimental and primarily intended for use by experts when
 fine-tuning the synchronization algorithm. The default value is taken from
-the <code>delay-decay-rate</code> setting in <code>[ntp-source-defaults]</code> for <abbr title="Network Time Protocol">NTP</abbr> sources,
-and from the <code>delay-decay-rate</code> setting in <code>[csptp-source-defaults]</code> for
+the <code>delay-decay-rate</code> setting in <code>[defaults.ntp]]</code> for <abbr title="Network Time Protocol">NTP</abbr> sources,
+and from the <code>delay-decay-rate</code> setting in <code>[defaults.csptp]]</code> for
 <code>csptp</code> sources, both of which defaults to <code>0.003402069</code>.</dd>
 <dt><code>domain</code> = <em>number</em> (see text)</dt>
 <dd>Can only be set on <code>csptp</code> sources. PTP domain number to be used in
 communication with the CSPTP server. The default value is taken from the
-<code>domain</code> setting in <code>[csptp-source-defaults]</code>, which defaults to 128.</dd>
+<code>domain</code> setting in <code>[defaults.csptp]]</code>, which defaults to 128.</dd>
 <dt><code>poll-interval</code> = <em>duration</em> (see text)</dt>
 <dd>Can only be set on <code>csptp</code> sources. How often to query the CSPTP server for
 the current time. The default value is taken from the <code>poll-interval</code>
-setting in <code>[csptp-source-defaults]</code>, which defaults to 1 second.</dd>
+setting in <code>[defaults.csptp]]</code>, which defaults to 1 second.</dd>
 <dt><code>response-interval</code> = <em>duration</em> (see text)</dt>
 <dd>Can only be set on <code>csptp</code> sources. How long to wait for a reply to a
 request. Replies received after this interval will be ignored. The default
 value is taken from the <code>response-interval</code> setting in
-<code>[csptp-source-defaults]</code>, which defaults to 1 second.</dd>
+<code>[defaults.csptp]]</code>, which defaults to 1 second.</dd>
 </dl>
 <h2 id="filter"><code>[filter]</code></h2>
 <p>Before being used to synchronize the system's time, sources are checked for
@@ -1323,6 +1328,15 @@ intended for experts trying to tune the algorithm.</dd>
 source to be unsuitable for synchronization. This setting is experimental
 and may change in backwards incompatible ways. It is primarily intended for
 experts trying to tune the algorithm.</dd>
+<dt><code>pop-filter-bound</code> = <em>number</em> (<strong>3.0</strong>)</dt>
+<dd>Number of standard deviations away from the prediction a sample needs to be
+to be considered an outlier to be filtered out by the pop-filter. This
+setting is experimental and may change in backwards incompatible ways. It
+is primarily intended for experts trying to tune the algorithm.</dd>
+<dt><code>max-pop-filter-skips</code> = <em>count</em> (<strong>2</strong>)</dt>
+<dd>Maximum number of measurements in a row that can be filtered by the pop
+filter. If this bound is exceeded, a single measurement is let through
+before the pop-filter is applied again.</dd>
 </dl>
 <h2 id="system-clock"><code>[system-clock]</code></h2>
 <p>Controls for how the system clock is steered:</p>
@@ -1395,47 +1409,6 @@ is primarily intended for experts trying to tune the algorithm.</dd>
 fractions of a second per second. This setting is experimental and may
 change in backwards incompatible ways. It is primarily intended for experts
 trying to tune the algorithm.</dd>
-</dl>
-<h2 id="ntp-source-defaults"><code>[ntp-source-defaults]</code></h2>
-<p>Some of the behavior of <abbr title="Network Time Protocol">NTP</abbr> sources is configurable. The defaults for these
-settings can be set here:</p>
-<dl>
-<dt><code>minimum-poll-interval</code> = <em>duration</em> (<strong>"16s"</strong>)</dt>
-<dd>The minimum amount of time between two requests to the <abbr title="Network Time Protocol">NTP</abbr> server. The
-value is given as a duration. This is rounded up to the nearest power of 2
-number of seconds.</dd>
-<dt><code>maximum-poll-interval</code> = <em>duration</em> (<strong>"1024s"</strong>)</dt>
-<dd>The maximum amount of time between two requests to the <abbr title="Network Time Protocol">NTP</abbr> server. The
-value is given as a duration. This is rounded down to the nearest power of
-2 number of seconds. If the rounded value of <code>minimum-poll-interval</code> is
-larger than the <code>maximum-poll-interval</code>, <code>maximum-poll-interval</code> is taken
-equal to <code>minimum-poll-interval</code> instead.</dd>
-<dt><code>desired-error</code> = <em>duration</em> (<strong>"1ms"</strong>)</dt>
-<dd>The accuracy of synchronization desired from <abbr title="Network Time Protocol">NTP</abbr> sources. The actual poll
-interval is adapted between the limits specified in <code>minimum-poll-interval</code>
-and <code>maximum-poll-interval</code> such that the clock has this much uncertainty
-if only synchronized from this source.</dd>
-<dt><code>delay-decay-rate</code> = <em>rate</em> (<strong>0.003402069</strong>)</dt>
-<dd>How quickly we lose confidence in the observed time delay between us and
-<abbr title="Network Time Protocol">NTP</abbr> time sources. This setting is experimental and primarily intended for
-use by experts when fine-tuning the synchronization algorithm.</dd>
-</dl>
-<h2 id="csptp-source-defaults"><code>[csptp-source-defaults]</code></h2>
-<p>Some of the behaviour of csptp sources is configurable. The defaults for these
-settings can be set here. Note that csptp sources are still experimental, and
-may change in backwards incompatible ways in future versions.</p>
-<dl>
-<dt><code>domain</code> = <em>number</em> (<strong>128</strong>)</dt>
-<dd>PTP domain number to be used in communication with CSPTP servers.</dd>
-<dt><code>poll-interval</code> = <em>duration</em> (<strong>"1s"</strong>)</dt>
-<dd>How often to query the CSPTP server for the current time.</dd>
-<dt><code>response-interval</code> = <em>duration</em> (<strong>"1s"</strong>)</dt>
-<dd>How long to wait for a reply to a request. Replies received after this
-interval will be ignored.</dd>
-<dt><code>delay-decay-rate</code> = <em>rate</em> (<strong>0.003402069</strong>)</dt>
-<dd>How quickly we lose confidence in the observed time delay between us and
-csptp time sources. This setting is experimental and primarily intended for
-use by experts when fine-tuning the synchronization algorithm.</dd>
 </dl>
 <h2 id="server"><code>[[server]]</code></h2>
 <p>The daemon can be configured to act as a server for various protocol via one or
@@ -1570,10 +1543,33 @@ messages. Can be either <code>"udpv4"</code>, for udp transport over ipv4, or
 <code>"udpv6"</code>, for udp transport of ipv6. Note that <code>csptp</code> support is
 experimental and cna still change in backwards incompatible ways.</dd>
 </dl>
-<h2 id="ntp"><code>[ntp]</code></h2>
+<h2 id="defaultsntp"><code>[defaults.ntp]</code></h2>
+<p>Some of the behavior of <abbr title="Network Time Protocol">NTP</abbr> sources is configurable. The defaults for these
+settings can be set here:</p>
+<dl>
+<dt><code>minimum-poll-interval</code> = <em>duration</em> (<strong>"16s"</strong>)</dt>
+<dd>The minimum amount of time between two requests to the <abbr title="Network Time Protocol">NTP</abbr> server. The
+value is given as a duration. This is rounded up to the nearest power of 2
+number of seconds.</dd>
+<dt><code>maximum-poll-interval</code> = <em>duration</em> (<strong>"1024s"</strong>)</dt>
+<dd>The maximum amount of time between two requests to the <abbr title="Network Time Protocol">NTP</abbr> server. The
+value is given as a duration. This is rounded down to the nearest power of
+2 number of seconds. If the rounded value of <code>minimum-poll-interval</code> is
+larger than the <code>maximum-poll-interval</code>, <code>maximum-poll-interval</code> is taken
+equal to <code>minimum-poll-interval</code> instead.</dd>
+<dt><code>target-uncertainty</code> = <em>duration</em> (<strong>"1ms"</strong>)</dt>
+<dd>The accuracy of synchronization desired from <abbr title="Network Time Protocol">NTP</abbr> sources. The actual poll
+interval is adapted between the limits specified in <code>minimum-poll-interval</code>
+and <code>maximum-poll-interval</code> such that the clock has this much uncertainty
+if only synchronized from this source.</dd>
+<dt><code>delay-decay-rate</code> = <em>rate</em> (<strong>0.003402069</strong>)</dt>
+<dd>How quickly we lose confidence in the observed time delay between us and
+<abbr title="Network Time Protocol">NTP</abbr> time sources. This setting is experimental and primarily intended for
+use by experts when fine-tuning the synchronization algorithm.</dd>
+</dl>
 <p><abbr title="Network Time Protocol">NTP</abbr> servers provide some information to their clients about where the time they
-provide comes from. The settings in this section provide the values used for
-this when the daemon is not synchronized to any other <abbr title="Network Time Protocol">NTP</abbr> time source.</p>
+provide comes from. Some of the settings in this section provide the values
+used for this when the daemon is not synchronized to any other <abbr title="Network Time Protocol">NTP</abbr> time source.</p>
 <dl>
 <dt><code>local-stratum</code> = <em>stratum</em> (<strong>16</strong>)</dt>
 <dd>The stratum of the local clock. Values higher than 15 cause the clock to be
@@ -1605,12 +1601,28 @@ need to redo a key exchange operation to get new <abbr title="Network Time Secur
 will not create any parent directories if they don't exist. The daemon will
 create the file if it doesn't exist.</dd>
 </dl>
-<h2 id="csptp"><code>[csptp]</code></h2>
+<h2 id="defaultscsptp"><code>[defaults.csptp]</code></h2>
+<p>Some of the behaviour of csptp sources is configurable. The defaults for these
+settings can be set here. Note that csptp sources are still experimental, and
+may change in backwards incompatible ways in future versions.</p>
+<dl>
+<dt><code>domain</code> = <em>number</em> (<strong>128</strong>)</dt>
+<dd>PTP domain number to be used in communication with CSPTP servers.</dd>
+<dt><code>poll-interval</code> = <em>duration</em> (<strong>"1s"</strong>)</dt>
+<dd>How often to query the CSPTP server for the current time.</dd>
+<dt><code>response-interval</code> = <em>duration</em> (<strong>"1s"</strong>)</dt>
+<dd>How long to wait for a reply to a request. Replies received after this
+interval will be ignored.</dd>
+<dt><code>delay-decay-rate</code> = <em>rate</em> (<strong>0.003402069</strong>)</dt>
+<dd>How quickly we lose confidence in the observed time delay between us and
+csptp time sources. This setting is experimental and primarily intended for
+use by experts when fine-tuning the synchronization algorithm.</dd>
+</dl>
 <p>CSPTP servers provide some information to their clients about where the time
-they provide comes from. The settings in this section provide the values used
-for this when the server isn't synchronizing itself to another CSPTP time
-source. Note that CSPTP support is based on a draft and still experimental, so
-these settings may change in backwards incompatible ways.</p>
+they provide comes from. These settings provide the values used for this when
+the server isn't synchronizing itself to another CSPTP time source. Note that
+CSPTP support is based on a draft and still experimental, so these settings
+may change in backwards incompatible ways.</p>
 <dl>
 <dt><code>identity</code> = <em>clock identity</em> (<strong>[0, 0, 0, 0, 0, 0, 0, 0]</strong>)</dt>
 <dd>The identity advertised to remote clocks when we are not synchronized to
@@ -1641,6 +1653,18 @@ are not synchronized to another CSPTP time source.</dd>
 <dt><code>frequency-traceable</code> = <em>bool</em> (<strong>false</strong>)</dt>
 <dd>Whether our local clock frequency is traceable to a valid standard
 reference when we are not synchronized to another CSPTP time source.</dd>
+</dl>
+<h2 id="hardening"><code>[hardening]</code></h2>
+<p>Settings in this section allow further hardening of the deamon's binary, and
+its execution environment.</p>
+<dl>
+<dt><code>seccomp</code> = <em>mode</em> (<strong>"off"</strong>)</dt>
+<dd>This setting is linux-specific. Enables or disables the seccomp filter. Can
+be set to <code>"off"</code>, <code>"log"</code>, or <code>"kill"</code>. In log mode, seccomp violations
+are only logged, but not acted upon. Note that the filter is experimental
+and may change in backwards incompatible ways. It also may miss system
+calls required by your specific libc. Please test with logging before
+applying the filter in a stricter mode.</dd>
 </dl>
 <h1 id="see-also">SEE ALSO</h1>
 <p><a href="../statime-daemon.8/">statime-daemon(8)</a>, <a href="../statime.8/">statime(8)</a>,
