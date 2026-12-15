@@ -47,8 +47,6 @@ pub struct ObservabilityConfig {
     pub log_level: Option<LogLevel>,
     #[config(rename = "log-path", default)]
     pub log_path: Option<PathBuf>,
-    #[config(rename = "log-path-metrics-exporter", default)]
-    pub log_path_metrics_exporter: Option<PathBuf>,
     #[config(rename = "ansi-colors", default)]
     pub ansi_colors: Option<bool>,
     #[config(rename = "observation-path", default)]
@@ -59,11 +57,25 @@ pub struct ObservabilityConfig {
     pub control_path: Option<PathBuf>,
     #[config(rename = "control-permissions", default = 0o660)]
     pub control_permissions: u32,
-    #[config(rename = "metrics-exporter-listen", default="127.0.0.1:9975".parse().unwrap())]
-    pub metrics_exporter_listen: SocketAddr,
 }
 
 impl Default for ObservabilityConfig {
+    fn default() -> Self {
+        let mut partial = <Self as Configurable>::Node::default();
+        partial.apply_defaults();
+        partial.resolve(&mut ConfigPath::root()).unwrap()
+    }
+}
+
+#[derive(Debug, Clone, Configurable)]
+pub struct MetricsExporterConfig {
+    #[config(default)]
+    pub log_path: Option<PathBuf>,
+    #[config(default="127.0.0.1:9975".parse().unwrap())]
+    pub listen: SocketAddr,
+}
+
+impl Default for MetricsExporterConfig {
     fn default() -> Self {
         let mut partial = <Self as Configurable>::Node::default();
         partial.apply_defaults();
@@ -412,6 +424,7 @@ pub struct Config {
     pub ntp: NtpConfig,
     pub filter: FilterConfig,
     pub observability: ObservabilityConfig,
+    pub metrics_exporter: MetricsExporterConfig,
 }
 
 impl RootConfig for Config {

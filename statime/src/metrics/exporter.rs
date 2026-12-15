@@ -148,13 +148,13 @@ fn run(options: &NtpMetricsExporterOptions) -> Result<(), Box<dyn std::error::Er
 
         println!(
             "starting statime-metrics on {}",
-            config.observability.metrics_exporter_listen
+            config.metrics_exporter.listen
         );
 
         let _ = notify_ready().await;
 
         let listener = loop {
-            match TcpListener::bind(&config.observability.metrics_exporter_listen).await {
+            match TcpListener::bind(&config.metrics_exporter.listen).await {
                 Err(e) if e.kind() == std::io::ErrorKind::AddrNotAvailable => {
                     tracing::info!("Could not open listening socket, waiting for interface to come up");
                     let _ = tokio::time::timeout(

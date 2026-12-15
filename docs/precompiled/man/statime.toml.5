@@ -143,6 +143,20 @@ The default should be OK for most applications however.
 .TP
 \f[V]metrics-exporter-listen\f[R] = \f[I]socketaddr\f[R] (\f[B]127.0.0.1:9975\f[R])
 The listen address that is used for statime-metrics(8).
+.SS \f[V][metrics-exporter]\f[R]
+.PP
+The settings in this section configure the behavior of the metrics
+exporting deamon.
+In depth documentation for this daemon can be found in the
+statime-metrics(8) man page.
+.TP
+\f[V]log-path\f[R] = \f[I]path\f[R] (\f[B]unset\f[R])
+Path to which the metrics exporter daemon should direct its log output.
+The file at this location is reopened on SIGHUP.
+When not present, log output will be directed to stdout.
+.TP
+\f[V]listen\f[R] = \f[I]socketaddr\f[R] (\f[B]127.0.0.1:9975\f[R])
+The listen address that is used for statime-metrics(8).
 .SS \f[V][[source]]\f[R]
 .PP
 Each \f[V][[source]]\f[R] is a group of one or more time sources for the

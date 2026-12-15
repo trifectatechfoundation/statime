@@ -113,6 +113,21 @@ statime-metrics(8).
 `metrics-exporter-listen` = *socketaddr* (**127.0.0.1:9975**)
 :   The listen address that is used for statime-metrics(8).
 
+## `[metrics-exporter]`
+
+The settings in this section configure the behavior of the metrics exporting
+deamon. In depth documentation for this daemon can be found in the
+[statime-metrics(8) man page](statime-metrics.8.md).
+
+`log-path` = *path* (**unset**)
+:   Path to which the metrics exporter daemon should direct its log output. The
+    file at this location is reopened on SIGHUP. When not present, log output
+    will be directed to stdout.
+
+`listen` = *socketaddr* (**127.0.0.1:9975**)
+:   The listen address that is used for statime-metrics(8).
+
+
 ## `[[source]]`
 
 Each `[[source]]` is a group of one or more time sources for the daemon to

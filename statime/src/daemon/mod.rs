@@ -115,9 +115,7 @@ pub(crate) fn initialize_logging_parse_config(
 
             let log_path = match app {
                 Application::Deamon => config.observability.log_path.clone(),
-                Application::MetricsExporter => {
-                    config.observability.log_path_metrics_exporter.clone()
-                }
+                Application::MetricsExporter => config.metrics_exporter.log_path.clone(),
                 Application::Ctl => None,
             };
 
