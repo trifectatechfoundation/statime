@@ -191,8 +191,15 @@ jobs:
           ${{ matrix.target == 'x86_64-unknown-linux-gnu' &&
               (matrix.rust == 'msrv' || (matrix.rust == 'stable' && matrix.features == '')) }}
 
+      # show-env quotes values, but $GITHUB_ENV need it without that. Use bash
+      # to write out the plain NAME=value lines to the github env.
       - name: setup coverage environment
-        run: cargo --locked llvm-cov show-env --export-prefix >> $GITHUB_ENV
+        run: |
+          coverage_env=$(cargo --locked llvm-cov show-env)
+          eval "$coverage_env"
+          for name in $(printf '%s\n' "$coverage_env" | cut -d= -f1); do
+            echo "$name=${!name}" >> "$GITHUB_ENV"
+          done
         if: ${{ matrix.coverage }}
 
       - name: cleanup workspace related coverage files
@@ -202,17 +209,14 @@ jobs:
       - name: cargo build
         run: cargo --locked build --workspace --all-targets --target ${{matrix.target}} ${{ matrix.features }}
 
-      - name: cargo test (with coverage)
-        run: cargo --locked llvm-cov --no-clean --workspace --target ${{matrix.target}} ${{ matrix.features }} --lcov --output-path lcov.info
-        env:
-          RUST_BACKTRACE: 1
-        if: ${{ matrix.coverage }}
-
       - name: cargo test
         run: cargo --locked test --workspace --target ${{matrix.target}} ${{ matrix.features }}
         env:
           RUST_BACKTRACE: 1
-        if: ${{ !matrix.coverage }}
+
+      - name: Generate coverage report
+        run: cargo --locked llvm-cov report --target ${{matrix.target}} --lcov --output-path lcov.info
+        if: ${{ matrix.coverage }}
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
