@@ -15,7 +15,7 @@ workspace = true
 default = ["privileged_tests"]
 privileged_tests = []
 
-[dependencies]
+[target.'cfg(target_os = "linux")'.dependencies]
 statime-base = { workspace = true, features = ["std"] }
 timestamped-socket.workspace = true
 tokio = { workspace = true, features = ["sync"] }
