@@ -43,19 +43,19 @@ use super::{clock::NtpClockWrapper, tracing::LogLevel};
 
 #[derive(Debug, Clone, Configurable)]
 pub struct ObservabilityConfig {
-    #[config(rename = "log-level", default)]
+    #[config(default)]
     pub log_level: Option<LogLevel>,
-    #[config(rename = "log-path", default)]
+    #[config(default)]
     pub log_path: Option<PathBuf>,
-    #[config(rename = "ansi-colors", default)]
+    #[config(default)]
     pub ansi_colors: Option<bool>,
-    #[config(rename = "observation-path", default)]
+    #[config(default)]
     pub observation_path: Option<PathBuf>,
-    #[config(rename = "observation-permissions", default = 0o666)]
+    #[config(default = 0o666)]
     pub observation_permissions: u32,
-    #[config(rename = "control-path", default)]
+    #[config(default)]
     pub control_path: Option<PathBuf>,
-    #[config(rename = "control-permissions", default = 0o660)]
+    #[config(default = 0o660)]
     pub control_permissions: u32,
 }
 
@@ -88,42 +88,42 @@ pub struct SystemClockConfig {
     #[config(default = true)]
     pub(crate) steered: bool,
     /// Threshold for a step at startup to trigger a warning.
-    #[config(rename = "startup-jump-warning-threshold", default = PotentiallyAsymetricThreshold::Symmetric(InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 0.0 }))))]
+    #[config(default = PotentiallyAsymetricThreshold::Symmetric(InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 0.0 }))))]
     pub startup_jump_warning_threshold: PotentiallyAsymetricThreshold,
     /// Threshold for a step at startup to trigger an abort.
-    #[config(rename = "startup-jump-abort-threshold", default = PotentiallyAsymetricThreshold::Asymmetric { forward: InfiniteOr::Infinite, backward: InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Day, duration: 1.0 }))})]
+    #[config(default = PotentiallyAsymetricThreshold::Asymmetric { forward: InfiniteOr::Infinite, backward: InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Day, duration: 1.0 }))})]
     pub startup_jump_abort_threshold: PotentiallyAsymetricThreshold,
     /// Threshold for a single step during normal operation to trigger a warning.
-    #[config(rename = "single-jump-warning-threshold", default = PotentiallyAsymetricThreshold::Symmetric(InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 0.0 }))))]
+    #[config(default = PotentiallyAsymetricThreshold::Symmetric(InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 0.0 }))))]
     pub single_jump_warning_threshold: PotentiallyAsymetricThreshold,
     /// Threshold for a single step during normal operation to trigger an abort.
-    #[config(rename = "single-jump-abort-threshold", default = PotentiallyAsymetricThreshold::Symmetric(InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1000.0 }))))]
+    #[config(default = PotentiallyAsymetricThreshold::Symmetric(InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1000.0 }))))]
     pub single_jump_abort_threshold: PotentiallyAsymetricThreshold,
     /// Threshold for accumulated steps to trigger a warning.
-    #[config(rename = "accumulated-jump-warning-threshold", default = InfiniteOr::Infinite)]
+    #[config(default = InfiniteOr::Infinite)]
     pub accumulated_jump_warning_threshold: InfiniteOr<NonNegative<ConfigurableDuration>>,
     /// Threshold for accumulated steps to trigger an abort.
-    #[config(rename = "accumulated-jump-abort-threshold", default = InfiniteOr::Infinite)]
+    #[config(default = InfiniteOr::Infinite)]
     pub accumulated_jump_abort_threshold: InfiniteOr<NonNegative<ConfigurableDuration>>,
     /// Threshold on offset uncertainty after which a clock is considered out of startup (experimental)
-    #[config(rename = "startup-end-threshold", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub startup_end_threshold: Positive<ConfigurableDuration>,
     /// How large does the offset need to be before we do a jump? (experimental)
-    #[config(rename = "jump-threshold", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 10.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 10.0 }))]
     pub jump_threshold: Positive<ConfigurableDuration>,
     /// How large does a jump need to be to happen, relative to the uncertainty
     /// of currently observed offset. (experimental)
-    #[config(rename = "jump-certainty-threshold", default = NonNegative::unchecked_new(5.0))]
+    #[config(default = NonNegative::unchecked_new(5.0))]
     pub jump_certainty_threshold: NonNegative<f64>,
     /// Amount of time to spread slewing over. This gives a typical time scale
     /// to reduce the offset error by about two thirds using slews. (experimental)
-    #[config(rename = "slew-time-constant", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 8.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 8.0 }))]
     pub slew_time_constant: Positive<ConfigurableDuration>,
     /// Offset and offset uncertainty below which we consider the clock synchronized. (experimental)
-    #[config(rename = "synchronized-threshold", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub synchronized_threshold: Positive<ConfigurableDuration>,
     /// Initial estimate of the wander of the clock, as fractions of a second per second. (experimental)
-    #[config(rename = "initial-wander", default = Positive::unchecked_new(1e-8))]
+    #[config(default = Positive::unchecked_new(1e-8))]
     pub initial_wander: Positive<f64>,
 }
 
@@ -164,34 +164,34 @@ impl SystemClockConfig {
 pub(crate) struct FilterConfig {
     /// Minimum number of sources that need to agree on the current time before
     /// we enable synchronization.
-    #[config(rename = "minimum-agreeing-sources", default)]
+    #[config(default)]
     pub(crate) minimum_agreeing_sources: Option<Positive<usize>>,
     /// Size of the window of uncertainty to assume around source offset for
     /// judging whether it is a truechimer, based on the observed noise in the
     /// offset. (experimental)
-    #[config(rename = "select-offset-uncertainty-window", default = NonNegative::unchecked_new(1.0))]
+    #[config(default = NonNegative::unchecked_new(1.0))]
     pub(crate) select_offset_uncertainty_window: NonNegative<f64>,
     /// Size of the window of uncertainty to assume around source offset for
     /// judging whether it is a truechimer, based on the observed link delay
     /// noise. (experimental)
-    #[config(rename = "select-link-uncertainty-window", default = NonNegative::unchecked_new(2.0))]
+    #[config(default = NonNegative::unchecked_new(2.0))]
     pub(crate) select_link_uncertainty_window: NonNegative<f64>,
     /// Size of the window of uncertainty to assume around source offset for
     /// judging whether it is a truechimer, from potential asymmetry due to
     /// delay and root delay. (experimental)
-    #[config(rename = "select-delay-uncertainty-window", default = NonNegative::unchecked_new(0.5))]
+    #[config(default = NonNegative::unchecked_new(0.5))]
     pub(crate) select_delay_uncertainty_window: NonNegative<f64>,
     /// Maximum size of the window of uncertainty before we judge a source to
     /// be unsuitable for synchronization. (experimental)
-    #[config(rename = "select-max-window-size", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub(crate) select_max_window_size: Positive<ConfigurableDuration>,
     /// Number of standard deviations of the delay noise a sample can be from
     /// the average before triggering the pop filter.
-    #[config(rename = "pop-filter-bound", default = Positive::unchecked_new(3.0))]
+    #[config(default = Positive::unchecked_new(3.0))]
     pub pop_filter_bound: Positive<f64>,
     /// Number of pop filter skips before we accept a sample regardless of how
     /// far from the average it is.
-    #[config(rename = "max-pop-filter-skips", default = 2)]
+    #[config(default = 2)]
     pub max_pop_filter_skips: usize,
 }
 
@@ -206,12 +206,12 @@ impl Default for FilterConfig {
 #[derive(Debug, Clone, PartialEq, Configurable)]
 pub struct NtsCookieKeys {
     /// Number of old keys to keep around
-    #[config(rename = "old-key-count", default = Positive::unchecked_new(7))]
+    #[config(default = Positive::unchecked_new(7))]
     pub old_key_count: Positive<usize>,
     /// How often to rotate keys
-    #[config(rename = "key-rotation-interval", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Day, duration: 1.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Day, duration: 1.0 }))]
     pub key_rotation_interval: Positive<ConfigurableDuration>,
-    #[config(rename = "storage-path", default)]
+    #[config(default)]
     pub storage_path: Option<PathBuf>,
 }
 
@@ -225,20 +225,20 @@ impl Default for NtsCookieKeys {
 
 #[derive(Debug, Clone, PartialEq, Configurable)]
 pub struct NtpDefaultsConfig {
-    #[config(rename = "minimum-poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 16.0}))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 16.0}))]
     pub(crate) minimum_poll_interval: Positive<ConfigurableDuration>,
-    #[config(rename = "maximum-poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1024.0}))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1024.0}))]
     pub(crate) maximum_poll_interval: Positive<ConfigurableDuration>,
-    #[config(rename = "desired-error", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Millisecond, duration: 1.0}))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Millisecond, duration: 1.0}))]
     pub(crate) desired_error: Positive<ConfigurableDuration>,
     // Experimental
-    #[config(rename = "delay-decay-rate", default = Positive::unchecked_new(1.0/86400.0f64.sqrt()))]
+    #[config(default = Positive::unchecked_new(1.0/86400.0f64.sqrt()))]
     pub(crate) delay_decay_rate: Positive<f64>,
     /// ReferenceID to use when not synchronizing to any other clock.
-    #[config(rename = "reference-id", default = ReferenceId::NONE)]
+    #[config(default = ReferenceId::NONE)]
     pub reference_id: ReferenceId,
     /// Local stratum when not synchronized to any other clock
-    #[config(rename = "local-stratum", default = 16)]
+    #[config(default = 16)]
     pub local_stratum: u8,
 }
 
@@ -255,36 +255,36 @@ impl Default for NtpDefaultsConfig {
 pub struct CsptpDefaultsConfig {
     #[config(default = 128)]
     pub(crate) domain: u8,
-    #[config(rename = "poll-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1.0}))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1.0}))]
     pub(crate) poll_interval: Positive<ConfigurableDuration>,
-    #[config(rename = "response-interval", default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1.0}))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1.0}))]
     pub(crate) response_interval: Positive<ConfigurableDuration>,
     // Experimental
-    #[config(rename = "delay-decay-rate", default = Positive::unchecked_new(1.0/86400.0f64.sqrt()))]
+    #[config(default = Positive::unchecked_new(1.0/86400.0f64.sqrt()))]
     pub(crate) delay_decay_rate: Positive<f64>,
     /// Identity of the local instance.
     #[config(default)]
     pub identity: ConfigurableClockIdentity,
     /// Priority 1 value to use for the local clock.
-    #[config(rename = "priority-1", default = 255)]
+    #[config(default = 255)]
     pub priority_1: u8,
     /// Priority 2 value to use for the local clock.
-    #[config(rename = "priority-2", default = 255)]
+    #[config(default = 255)]
     pub priority_2: u8,
-    #[config(rename = "clock-class", default = 248)]
+    #[config(default = 248)]
     pub clock_class: u8,
-    #[config(rename = "advertised-clock-accuracy", default = None)]
+    #[config(default = None)]
     pub advertised_clock_accuracy: Option<Positive<ConfigurableDuration>>,
-    #[config(rename = "advertised-clock-deviation", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Microsecond, duration: 300.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Microsecond, duration: 300.0 }))]
     pub advertised_clock_deviation: Positive<ConfigurableDuration>,
     /// Whether the local time uses the ptp timescale.
-    #[config(rename = "ptp-timescale", default = true)]
+    #[config(default = true)]
     pub ptp_timescale: bool,
     /// Whether the local time is traceable.
-    #[config(rename = "time-traceable", default = false)]
+    #[config(default = false)]
     pub time_traceable: bool,
     /// Whether the local frequency is traceable.
-    #[config(rename = "frequency-traceable", default = false)]
+    #[config(default = false)]
     pub frequency_traceable: bool,
 }
 
@@ -385,7 +385,7 @@ pub struct DefaultsConfig {
 
 #[derive(Debug, Default, Configurable)]
 pub struct Config {
-    #[config(rename = "use-system-config", default)]
+    #[config(default)]
     #[allow(clippy::struct_field_names)]
     pub use_system_config: UseSystemConfig,
     pub hardening: HardeningConfig,
@@ -393,9 +393,7 @@ pub struct Config {
     pub sources: Vec<SourceConfig>,
     #[config(rename = "server", default)]
     pub servers: Vec<ServerConfig>,
-    #[config(rename = "system-clock")]
     pub system_clock: SystemClockConfig,
-    #[config(rename = "nts-cookie-keys")]
     pub nts_cookie_keys: NtsCookieKeys,
     pub filter: FilterConfig,
     pub defaults: DefaultsConfig,

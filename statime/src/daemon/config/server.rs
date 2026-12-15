@@ -43,23 +43,23 @@ pub(crate) struct NtskeServerConfig {
     #[config(rename = "private-key")]
     pub(crate) private_key_path: PathBuf,
     // Experimental
-    #[config(rename = "accepted-pool-authentication-tokens", default)]
+    #[config(default)]
     pub(crate) accepted_pool_authentication_tokens: Vec<String>,
-    #[config(rename = "key-exchange-timeout", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub(crate) key_exchange_timeout: Positive<ConfigurableDuration>,
-    #[config(rename = "concurrent-connections", default = Positive::unchecked_new(512))]
+    #[config(default = Positive::unchecked_new(512))]
     pub(crate) concurrent_connections: Positive<usize>,
     // Experimental
-    #[config(rename = "longlived-connections", default)]
+    #[config(default)]
     pub(crate) longlived_connections: Option<Positive<usize>>,
-    #[config(rename = "ntp-port", default)]
+    #[config(default)]
     pub(crate) ntp_port: Option<u16>,
-    #[config(rename = "ntp-server", default)]
+    #[config(default)]
     pub(crate) ntp_server: Option<String>,
-    #[config(rename = "accept-ntp-versions", default = vec![NtsNtpVersion::V4])]
+    #[config(default = vec![NtsNtpVersion::V4])]
     pub(crate) accept_ntp_versions: Vec<NtsNtpVersion>,
     // Experimental
-    #[config(rename = "network-wait-period", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub(crate) network_wait_period: Positive<ConfigurableDuration>,
 }
 
@@ -96,16 +96,16 @@ pub(crate) struct NtpServerConfig {
     pub(crate) denylist: FilterList,
     #[config(default = FilterList { ranges: vec!["::0/0".parse().unwrap(), "0.0.0.0/0".parse().unwrap()], action: FilterAction::Ignore })]
     pub(crate) allowlist: FilterList,
-    #[config(rename = "rate-limiting-cache-size", default = 0)]
+    #[config(default = 0)]
     pub(crate) rate_limiting_cache_size: usize,
-    #[config(rename = "rate-limiting-cutoff", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub(crate) rate_limiting_cutoff: Positive<ConfigurableDuration>,
-    #[config(rename = "require-nts", default = RequireNts::Implicit(false))]
+    #[config(default = RequireNts::Implicit(false))]
     pub(crate) require_nts: RequireNts,
-    #[config(rename = "accept-ntp-versions", default = vec![NtpVersion::V3, NtpVersion::V4])]
+    #[config(default = vec![NtpVersion::V3, NtpVersion::V4])]
     pub(crate) accept_ntp_versions: Vec<NtpVersion>,
     // Experimental
-    #[config(rename = "network-wait-period", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub(crate) network_wait_period: Positive<ConfigurableDuration>,
 }
 

@@ -49,18 +49,18 @@ pub(crate) enum SourceConfig {
 #[derive(Debug, PartialEq, Clone, Configurable)]
 pub(crate) struct NtpSourceConfig {
     pub(crate) address: NetworkAddress,
-    #[config(rename = "ntp-version", default)]
+    #[config(default)]
     pub(crate) ntp_version: RequestedNtpVersion,
-    #[config(rename = "minimum-poll-interval", default)]
+    #[config(default)]
     pub(crate) minimum_poll_interval: Option<Positive<ConfigurableDuration>>,
-    #[config(rename = "maximum-poll-interval", default)]
+    #[config(default)]
     pub(crate) maximum_poll_interval: Option<Positive<ConfigurableDuration>>,
     #[config(default)]
     pub(crate) iburst: bool,
-    #[config(rename = "desired-error", default)]
+    #[config(default)]
     pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
     // Experimental
-    #[config(rename = "delay-decay-rate", default)]
+    #[config(default)]
     pub(crate) delay_decay_rate: Option<Positive<f64>>,
 }
 
@@ -101,22 +101,22 @@ impl NtpSourceConfig {
 #[derive(Debug, PartialEq, Clone, Configurable)]
 pub(crate) struct NtpPoolSourceConfig {
     pub(crate) address: NetworkAddress,
-    #[config(rename = "ntp-version", default)]
+    #[config(default)]
     pub(crate) ntp_version: RequestedNtpVersion,
     #[config(default = 4)]
     pub(crate) count: usize,
     #[config(default)]
     pub(crate) ignore: Vec<IpAddr>,
-    #[config(rename = "minimum-poll-interval", default)]
+    #[config(default)]
     pub(crate) minimum_poll_interval: Option<Positive<ConfigurableDuration>>,
-    #[config(rename = "maximum-poll-interval", default)]
+    #[config(default)]
     pub(crate) maximum_poll_interval: Option<Positive<ConfigurableDuration>>,
     #[config(default)]
     pub(crate) iburst: bool,
-    #[config(rename = "desired-error", default)]
+    #[config(default)]
     pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
     // Experimental
-    #[config(rename = "delay-decay-rate", default)]
+    #[config(default)]
     pub(crate) delay_decay_rate: Option<Positive<f64>>,
 }
 
@@ -159,22 +159,22 @@ impl NtpPoolSourceConfig {
 #[derive(Debug, PartialEq, Clone, Configurable)]
 pub(crate) struct NtpNtsSourceConfig {
     pub(crate) address: NetworkAddress,
-    #[config(rename = "additional-certificates", default)]
+    #[config(default)]
     pub(crate) additional_certificates: Option<PathBuf>,
-    #[config(rename = "enable-srv-resolution", default = false)]
+    #[config(default = false)]
     pub(crate) enable_srv_resolution: bool,
-    #[config(rename = "ntp-version", default)]
+    #[config(default)]
     pub(crate) ntp_version: RequestedNtpVersion,
-    #[config(rename = "minimum-poll-interval", default)]
+    #[config(default)]
     pub(crate) minimum_poll_interval: Option<Positive<ConfigurableDuration>>,
-    #[config(rename = "maximum-poll-interval", default)]
+    #[config(default)]
     pub(crate) maximum_poll_interval: Option<Positive<ConfigurableDuration>>,
     #[config(default)]
     pub(crate) iburst: bool,
-    #[config(rename = "desired-error", default)]
+    #[config(default)]
     pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
     // Experimental
-    #[config(rename = "delay-decay-rate", default)]
+    #[config(default)]
     pub(crate) delay_decay_rate: Option<Positive<f64>>,
 }
 
@@ -239,22 +239,22 @@ pub(crate) struct NtpNtsPoolSourceConfig {
     pub(crate) address: NetworkAddress,
     #[config(default = 4)]
     pub(crate) count: usize,
-    #[config(rename = "additional-certificates", default)]
+    #[config(default)]
     pub(crate) additional_certificates: Option<PathBuf>,
-    #[config(rename = "enable-srv-resolution", default = false)]
+    #[config(default = false)]
     pub(crate) enable_srv_resolution: bool,
-    #[config(rename = "ntp-version", default)]
+    #[config(default)]
     pub(crate) ntp_version: RequestedNtpVersion,
-    #[config(rename = "minimum-poll-interval", default)]
+    #[config(default)]
     pub(crate) minimum_poll_interval: Option<Positive<ConfigurableDuration>>,
-    #[config(rename = "maximum-poll-interval", default)]
+    #[config(default)]
     pub(crate) maximum_poll_interval: Option<Positive<ConfigurableDuration>>,
     #[config(default)]
     pub(crate) iburst: bool,
-    #[config(rename = "desired-error", default)]
+    #[config(default)]
     pub(crate) desired_error: Option<Positive<ConfigurableDuration>>,
     // Experimental
-    #[config(rename = "delay-decay-rate", default)]
+    #[config(default)]
     pub(crate) delay_decay_rate: Option<Positive<f64>>,
 }
 
@@ -361,12 +361,12 @@ pub(crate) struct CsptpSourceConfig {
     pub(crate) address: String,
     #[config(default)]
     pub(crate) domain: Option<u8>,
-    #[config(rename = "poll-interval", default)]
+    #[config(default)]
     pub(crate) poll_interval: Option<Positive<ConfigurableDuration>>,
-    #[config(rename = "response-interval", default)]
+    #[config(default)]
     pub(crate) response_interval: Option<Positive<ConfigurableDuration>>,
     // Experimental
-    #[config(rename = "delay-decay-rate", default)]
+    #[config(default)]
     pub(crate) delay_decay_rate: Option<Positive<f64>>,
 }
 
