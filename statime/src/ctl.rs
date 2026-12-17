@@ -199,7 +199,7 @@ pub fn main() -> std::io::Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         NtpCtlAction::Validate => Ok(validate(options.config.as_deref())),
-        NtpCtlAction::ForceSync => Ok(force_sync::force_sync(options.config.as_deref())),
+        NtpCtlAction::ForceSync => force_sync::force_sync(options.config.as_deref()),
         NtpCtlAction::Status => {
             let config = Config::from_args(options.config.as_ref(), false, vec![], vec![]);
 

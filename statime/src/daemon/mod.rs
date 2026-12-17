@@ -1,7 +1,7 @@
 // TODO: Eliminate allow.
 #![allow(unused)]
 
-mod clock;
+pub(crate) mod clock;
 pub mod config;
 #[cfg(target_os = "linux")]
 mod csptp_server;
@@ -19,7 +19,7 @@ mod server;
 mod sock_source;
 pub mod sockets;
 pub mod spawn;
-mod system;
+pub(crate) mod system;
 pub mod tracing;
 mod util;
 
@@ -75,7 +75,6 @@ pub fn main() -> Result<(), Box<dyn Error>> {
 pub(crate) enum Application {
     Deamon,
     MetricsExporter,
-    #[expect(unused)]
     Ctl,
 }
 
