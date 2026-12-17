@@ -136,7 +136,7 @@ macro_rules! collect_links {
                 let mut labels = vec![
                     ("name", $ident.name.clone().into_owned()),
                     ("id", $ident.link_id.to_string()),
-                    ("spawner_id", spawner.id.to_string()),
+                    ("source_id", spawner.id.to_string()),
                 ];
                 if let Some(network_address) = $ident.network_address.clone() {
                     labels.push(("network_address", network_address.into_owned()));
@@ -287,8 +287,8 @@ pub fn format_state(w: &mut impl std::fmt::Write, state: &ObservableState) -> st
 
     format_metric(
         w,
-        "statime_spawner_links",
-        "How many links the spawner currently has",
+        "statime_source_links",
+        "How many links the source currently has",
         &MetricType::Gauge,
         None,
         collect_spawners!(state, |spawner| spawner.driven_links.len()),
@@ -296,8 +296,8 @@ pub fn format_state(w: &mut impl std::fmt::Write, state: &ObservableState) -> st
 
     format_metric(
         w,
-        "statime_spawner_desired_links",
-        "How many links the spawner wants to have",
+        "statime_source_desired_links",
+        "How many links the source wants to have",
         &MetricType::Gauge,
         None,
         collect_spawners!(state, |spawner| spawner.desired_links),
