@@ -1192,12 +1192,12 @@ disable NTPv3 support for example. An example configuration is shown below:</p>
 </span></code></pre></div>
 <p>If your server also supports Network Time Security (<abbr title="Network Time Security">NTS</abbr>), you will also have to
 update your key exchange server configuration. By default the key exchange
-server only accepts NTPv4. To change this to support NTPv5, update your ntske
+server only accepts NTPv4. To change this to support NTPv5, update your nts-ke
 <code>[[server]]</code> configuration and add <code>accept-ntp-versions = [4, 5]</code>. Note that
 NTPv3 is not supported with <abbr title="Network Time Security">NTS</abbr>, so you are not able to configure it as an
 accepted version in your key exchange server. An example config is:</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[[server]]</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ntske"</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"nts-ke"</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">listen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"[::]:4460"</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">certificate-chain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/to/certificate/chain.pem"</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">private-key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/to/private.key"</span>

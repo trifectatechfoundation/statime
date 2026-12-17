@@ -1422,7 +1422,7 @@ supported:</p>
 protected with <abbr title="Network Time Security">NTS</abbr>. Can be configured to support versions 3, 4, and drafts
 of version 5. Note that support for <abbr title="Network Time Protocol">NTP</abbr> version 5 drafts is experimental
 and may change in backwards incompatible ways.</dd>
-<dt><code>ntske</code></dt>
+<dt><code>nts-ke</code></dt>
 <dd>A server handling <abbr title="Network Time Security">NTS</abbr> key exchange requests for clients, providing the
 initial setup needed for protecting <abbr title="Network Time Protocol">NTP</abbr> exchanges with <abbr title="Network Time Security">NTS</abbr>.</dd>
 <dt><code>csptp</code></dt>
@@ -1434,23 +1434,23 @@ backwards incompatible ways.</dd>
 <dl>
 <dt><code>type</code> = <em>server type</em></dt>
 <dd>Specify one of the server types Statime supports. Must be one of <code>ntp</code>,
-<code>ntske</code>, or <code>csptp</code>. Note that <code>csptp</code> servers are experimental and may
+<code>nts-ke</code>, or <code>csptp</code>. Note that <code>csptp</code> servers are experimental and may
 change in backwards incompatible ways.</dd>
 <dt><code>listen</code> = <em>socket address</em></dt>
 <dd>Address of the socket on which the server should listen for incoming
 requests. Is interpreted as a <abbr title="User Datagram Protocol">UDP</abbr> socket address for <code>ntp</code> servers, and as
-a <abbr title="Transmission Control Protocol">TCP</abbr> socket address for <code>ntske</code> servers. Cannot be specified for <code>csptp</code>
+a <abbr title="Transmission Control Protocol">TCP</abbr> socket address for <code>nts-ke</code> servers. Cannot be specified for <code>csptp</code>
 servers. Specified as an interface IP address, a colon, and a port number.
 When the port number is not specified, <abbr title="User Datagram Protocol">UDP</abbr> port 123 will be used for <code>ntp</code>
-servers, and <abbr title="Transmission Control Protocol">TCP</abbr> port 4460 will be used for <code>ntske</code> servers. Both IPv4 and
+servers, and <abbr title="Transmission Control Protocol">TCP</abbr> port 4460 will be used for <code>nts-ke</code> servers. Both IPv4 and
 IPv6 are supported. It is possible to listen on all addresses associated
 with the local machine using <code>0.0.0.0:123</code> for IPv4, or <code>[::]:123</code> for
 IPv6.</dd>
 <dt><code>accept-ntp-versions</code> = <em>list of <abbr title="Network Time Protocol">NTP</abbr> versions</em> (see text)</dt>
 <dd>A list of <abbr title="Network Time Protocol">NTP</abbr> versions this server should support. Cannot be specified for
 <code>csptp</code> servers. By default, <code>ntp</code> servers will support <abbr title="Network Time Protocol">NTP</abbr> versions 3 and
-4 (corresponding to the configuration value<code>[3, 4]</code>), whilst <code>ntske</code>
-servers will only support <abbr title="Network Time Protocol">NTP</abbr> version 4. <code>ntske</code> servers cannot support <abbr title="Network Time Protocol">NTP</abbr>
+4 (corresponding to the configuration value<code>[3, 4]</code>), whilst <code>nts-ke</code>
+servers will only support <abbr title="Network Time Protocol">NTP</abbr> version 4. <code>nts-ke</code> servers cannot support <abbr title="Network Time Protocol">NTP</abbr>
 version 3 as <abbr title="Network Time Security">NTS</abbr> requires <abbr title="Network Time Protocol">NTP</abbr> version 4 or later. Support for a draft of
 <abbr title="Network Time Protocol">NTP</abbr> version 5 can be enabled by including 5 in the list of accepted <abbr title="Network Time Protocol">NTP</abbr>
 versions. Note that <abbr title="Network Time Protocol">NTP</abbr> version 5 support is experimental and may change in
@@ -1500,31 +1500,31 @@ with the <abbr title="Network Time Protocol">NTP</abbr> <code>RATE</code> kiss c
 to the client in that case. If set to zero, no rate limiting is applied,
 this is the default.</dd>
 <dt><code>certificate-chain</code> = <em>path</em></dt>
-<dd>For <code>ntske</code> servers only. Path to a certificate chain for the public
+<dd>For <code>nts-ke</code> servers only. Path to a certificate chain for the public
 certificate that the server offers to clients.</dd>
 <dt><code>private-key</code> = <em>path</em></dt>
-<dd>For <code>ntske</code> servers only. Path to the private key associated with the
+<dd>For <code>nts-ke</code> servers only. Path to the private key associated with the
 server certificate in the certificate chain.</dd>
 </dl>
 <p><code>ntp-port</code> = <em>port</em>
-    For <code>ntske</code> servers only. Port number the key exchange server should
+    For <code>nts-ke</code> servers only. Port number the key exchange server should
     instruct clients to use. Should be used when the port number of the <abbr title="Network Time Protocol">NTP</abbr>
     server is not the default.</p>
 <p><code>ntp-server</code> = <em>server-name</em>
-    For <code>ntske</code> servers only. Server address (either as ip or as domain name)
+    For <code>nts-ke</code> servers only. Server address (either as ip or as domain name)
     where clients can find the <abbr title="Network Time Protocol">NTP</abbr> server. Should be used when this name does
     not match the name of the <abbr title="Network Time Security">NTS</abbr> key exchange server.</p>
 <dl>
 <dt><code>key-exchange-timeout-ms</code> = <em>timeout</em> (<strong>1000</strong>)</dt>
-<dd>For <code>ntske</code> servers only. Timeout in milliseconds for how long a key
+<dd>For <code>nts-ke</code> servers only. Timeout in milliseconds for how long a key
 exchange may take. If the timeout is exceeded the connection will be
 dropped.</dd>
 <dt><code>concurrent-connections</code> = <em>number</em> (<strong>512</strong>)</dt>
-<dd>For <code>ntske</code> servers only. Maximum number of total concurrent connections
+<dd>For <code>nts-ke</code> servers only. Maximum number of total concurrent connections
 the key exchange server will handle. Any connections above the threshold
 will be held in an <abbr title="Operating System">OS</abbr> level queue.</dd>
 <dt><code>network-wait-period</code> = <em>duration</em> (<strong>"1s"</strong>)</dt>
-<dd>For <code>ntp</code> and <code>ntske</code> servers only. How long to wait before trying to
+<dd>For <code>ntp</code> and <code>nts-ke</code> servers only. How long to wait before trying to
 reopen the network socket should the network socket fail in some way. This
 setting is experimental and its implementation may change in backwards
 incompatible ways.</dd>
@@ -1533,7 +1533,7 @@ incompatible ways.</dd>
 server. Note that pool support is currently in beta and can still change in
 a backwards incompatible way.</dd>
 <dt><code>longlived-connections</code> = <em>number</em> (<strong><code>concurrent-connections</code>/10</strong>)</dt>
-<dd>For <code>ntske</code> servers only. Maximum number of concurrent longlived
+<dd>For <code>nts-ke</code> servers only. Maximum number of concurrent longlived
 connections from <abbr title="Network Time Security">NTS</abbr> pools the key exchange server will handle. Note that
 pool support is currently in beta and can still change in backwards
 incompatible ways.</dd>

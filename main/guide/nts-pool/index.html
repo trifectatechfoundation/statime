@@ -1189,7 +1189,7 @@ an authentication key the pool will use to authenticate itself to your <abbr tit
 server. This key will need to be added to the Statime configuration to allow
 the pool to handle <abbr title="Network Time Security">NTS</abbr> key exchange connections for your server.</p>
 <p>To add this key, modify the Statime configuration at <code>/etc/statime/statime.toml</code>,
-adding to the <code>[[server]]</code> section of your ntske server the following:
+adding to the <code>[[server]]</code> section of your nts-ke server the following:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">accepted-pool-authentication-tokens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"&lt;YOUR TOKEN HERE&gt;"</span><span class="p">]</span>
 </span></code></pre></div></p>
 <p>After restarting your server, it will start accepting requests from the pool,
