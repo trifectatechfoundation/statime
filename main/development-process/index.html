@@ -1107,8 +1107,8 @@ before starting the release process:</p>
       draft release and make it public, this should also create a tag on the
       repository.</li>
 <li>[ ] Go to the pull request page and find the pull request for the
-      documentation and merge it. If this is not a release that should be marked
-      as latest, update the latest alias with <code>mike alias -u &lt;latest version&gt; latest</code>,
+      documentation and merge it. If this is a release that should be marked
+      as latest, update the latest alias with <code>mike alias -u &lt;version&gt; latest</code>,
       and then pushing the resulting commit on the gh-pages branch.</li>
 <li>[ ] On your local computer, checkout the specific commit that was tagged by
       GitHub (i.e. <code>git fetch &amp;&amp; git switch --detach v[version]</code>)</li>
