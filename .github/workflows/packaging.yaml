@@ -119,7 +119,7 @@ jobs:
         run: echo "release_version=$(cargo read-manifest --manifest-path statime/Cargo.toml | jq -r .version)" >> "$GITHUB_ENV"
 
       - name: Generate docs
-        run: mike deploy ${release_version} latest
+        run: mike deploy ${release_version}
 
       - name: Generate patch for docs
         run: |
