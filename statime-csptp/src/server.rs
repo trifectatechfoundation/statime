@@ -1,7 +1,7 @@
 use core::{future::poll_fn, task::Poll};
 
 use log::{debug, trace};
-use statime_wire::Timestamp;
+use statime_wire_ptp::Timestamp;
 
 use crate::{
     CsptpManager,

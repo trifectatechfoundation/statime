@@ -1,7 +1,7 @@
 use core::ops::Deref;
 
 use statime_base::{LeapStatus, TimeSnapshot};
-use statime_wire::{
+use statime_wire_ptp::{
     ClockIdentity, FollowUpMessage, Header, Message, MessageBody, PortIdentity, PtpVersion, SdoId,
     SyncMessage, TimeInterval, Timestamp, TlvSetBuilder, TlvType,
 };
@@ -52,15 +52,15 @@ impl<'a> CsptpMessage<'a> {
     /// # Errors
     /// This returns an error when the provided buffer does not contain a valid
     /// PTP message, or when the provided message is incomplete.
-    pub(crate) fn deserialize(buffer: &'a [u8]) -> Result<Self, statime_wire::Error> {
+    pub(crate) fn deserialize(buffer: &'a [u8]) -> Result<Self, statime_wire_ptp::Error> {
         let message = Message::deserialize(buffer)?;
         if message.header.sdo_id != SdoId::try_from(0x300).unwrap()
             || message.header.version.major() != 2
         {
-            return Err(statime_wire::Error::Invalid);
+            return Err(statime_wire_ptp::Error::Invalid);
         }
         match message.body {
-            statime_wire::MessageBody::Sync(_) => {
+            statime_wire_ptp::MessageBody::Sync(_) => {
                 let num_request_tlvs = message
                     .suffix
                     .tlvs()
@@ -85,13 +85,13 @@ impl<'a> CsptpMessage<'a> {
                     || num_request_tlvs != num_valid_request_tlvs
                     || num_response_tlvs != num_valid_response_tlvs
                 {
-                    return Err(statime_wire::Error::Invalid);
+                    return Err(statime_wire_ptp::Error::Invalid);
                 }
             }
-            statime_wire::MessageBody::FollowUp(_) => {
+            statime_wire_ptp::MessageBody::FollowUp(_) => {
                 // No additional requirements on FollowUp messages
             }
-            _ => return Err(statime_wire::Error::Invalid),
+            _ => return Err(statime_wire_ptp::Error::Invalid),
         }
         Ok(CsptpMessage { message })
     }
@@ -119,7 +119,7 @@ impl<'a> CsptpMessage<'a> {
         buffer: &'a mut [u8],
         domain_number: u8,
         sequence_id: u16,
-    ) -> Result<Self, statime_wire::Error> {
+    ) -> Result<Self, statime_wire_ptp::Error> {
         let mut tlv_builder = TlvSetBuilder::new(buffer);
         CsptpRequestTlv {
             csptp_status: true,
@@ -146,10 +146,10 @@ impl<'a> CsptpMessage<'a> {
         send_timestamp: Option<Timestamp>,
         time_snapshot: &TimeSnapshot,
         csptp_state: &CsptpState,
-    ) -> Result<Self, statime_wire::Error> {
+    ) -> Result<Self, statime_wire_ptp::Error> {
         // Sanity check
         if !matches!(request.message.body, MessageBody::Sync(_)) {
-            return Err(statime_wire::Error::Invalid);
+            return Err(statime_wire_ptp::Error::Invalid);
         }
 
         let Some(request_tlv) = request
@@ -158,7 +158,7 @@ impl<'a> CsptpMessage<'a> {
             .tlvs()
             .find_map(|tlv| CsptpRequestTlv::try_from(&tlv))
         else {
-            return Err(statime_wire::Error::Invalid);
+            return Err(statime_wire_ptp::Error::Invalid);
         };
 
         let mut tlv_builder = TlvSetBuilder::new(buffer);
@@ -202,10 +202,10 @@ impl<'a> CsptpMessage<'a> {
     pub(crate) fn new_follow_up(
         response: &CsptpMessage<'_>,
         send_timestamp: Timestamp,
-    ) -> Result<Self, statime_wire::Error> {
+    ) -> Result<Self, statime_wire_ptp::Error> {
         // Sanity check
         if !response.is_response() || !response.message.header.two_step_flag {
-            return Err(statime_wire::Error::Invalid);
+            return Err(statime_wire_ptp::Error::Invalid);
         }
 
         Ok(CsptpMessage {

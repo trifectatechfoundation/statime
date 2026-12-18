@@ -1520,7 +1520,7 @@ dependencies = [
  "statime-netptp",
  "statime-ntp",
  "statime-seccomp",
- "statime-wire",
+ "statime-wire-ptp",
  "timestamped-socket",
  "tokio",
  "tokio-rustls",
@@ -1575,7 +1575,7 @@ dependencies = [
  "log",
  "rand 0.8.8",
  "statime-base",
- "statime-wire",
+ "statime-wire-ptp",
 ]
 
 [[package]]
@@ -1617,7 +1617,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "statime-wire"
+name = "statime-wire-ptp"
 version = "0.2.0"
 dependencies = [
  "serde",

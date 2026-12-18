@@ -1,5 +1,5 @@
 [package]
-name = "statime-wire"
+name = "statime-wire-ptp"
 description = "Wire format of ptp messages, for use in ptp and ptp-based protocol implementations."
 version = "0.2.0"
 edition.workspace = true

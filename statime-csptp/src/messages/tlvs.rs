@@ -1,4 +1,4 @@
-use statime_wire::{
+use statime_wire_ptp::{
     ClockIdentity, ClockQuality, TimeInterval, Timestamp, Tlv, TlvSetBuilder, TlvType,
 };
 
@@ -20,7 +20,10 @@ impl CsptpRequestTlv {
             .flatten()
     }
 
-    pub(crate) fn add_to(self, builder: &mut TlvSetBuilder<'_>) -> Result<(), statime_wire::Error> {
+    pub(crate) fn add_to(
+        self,
+        builder: &mut TlvSetBuilder<'_>,
+    ) -> Result<(), statime_wire_ptp::Error> {
         let mut content = [0u8; 4];
         if self.csptp_status {
             content[0] |= 1;
@@ -55,7 +58,10 @@ impl CsptpResponseTlv {
             .flatten()
     }
 
-    pub(crate) fn add_to(self, builder: &mut TlvSetBuilder<'_>) -> Result<(), statime_wire::Error> {
+    pub(crate) fn add_to(
+        self,
+        builder: &mut TlvSetBuilder<'_>,
+    ) -> Result<(), statime_wire_ptp::Error> {
         let mut content = [0u8; 18];
         self.req_ingress_timestamp.serialize(&mut content[0..10])?;
         self.req_correction_field.serialize(&mut content[10..18])?;
@@ -95,7 +101,10 @@ impl CsptpStatusTlv {
             .flatten()
     }
 
-    pub(crate) fn add_to(self, builder: &mut TlvSetBuilder<'_>) -> Result<(), statime_wire::Error> {
+    pub(crate) fn add_to(
+        self,
+        builder: &mut TlvSetBuilder<'_>,
+    ) -> Result<(), statime_wire_ptp::Error> {
         // The final four bytes are never written, but form dummy ipv4 address to ensure we
         // properly conform to the D0.6 draft.
         let mut content = [0u8; 22];
@@ -115,7 +124,7 @@ impl CsptpStatusTlv {
 
 #[cfg(test)]
 mod tests {
-    use statime_wire::{
+    use statime_wire_ptp::{
         ClockAccuracy, ClockIdentity, ClockQuality, TimeInterval, Timestamp, Tlv, TlvSetBuilder,
         TlvType,
     };

@@ -40,7 +40,7 @@ rustls-openssl = { workspace = true, optional = true }
 clap.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
-statime-wire = { workspace = true, features = ["serde"] }
+statime-wire-ptp = { workspace = true, features = ["serde"] }
 statime-netptp.workspace = true
 statime-csptp.workspace = true
 

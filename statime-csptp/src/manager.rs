@@ -1,5 +1,5 @@
 use statime_base::{LinkId, SourceType, TimeSnapshot};
-use statime_wire::{ClockIdentity, ClockQuality};
+use statime_wire_ptp::{ClockIdentity, ClockQuality};
 
 use crate::{
     CsptpState,

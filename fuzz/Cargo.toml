@@ -19,8 +19,8 @@ features = ["arbitrary-derive"]
 path = "../statime-ntp"
 features = ["__internal-fuzz"]
 
-[dependencies.statime-wire]
-path = "../statime-wire"
+[dependencies.statime-wire-ptp]
+path = "../statime-wire-ptp"
 
 [dependencies.statime-base]
 path = "../statime-base"

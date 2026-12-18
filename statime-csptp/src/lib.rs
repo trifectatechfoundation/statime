@@ -1,7 +1,7 @@
 //! General datastructures as defined by the ptp spec
 #![no_std]
 
-use statime_wire::{ClockIdentity, ClockQuality};
+use statime_wire_ptp::{ClockIdentity, ClockQuality};
 
 #[cfg(feature = "std")]
 extern crate std;

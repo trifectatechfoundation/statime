@@ -96,7 +96,7 @@ impl<A: PtpAddressFamily> ServerSocket for ServerSocketWrapper<A> {
         buf: &[u8],
         from: Self::Addr,
         to: Self::Addr,
-    ) -> Result<statime_wire::Timestamp, Self::Error> {
+    ) -> Result<statime_wire_ptp::Timestamp, Self::Error> {
         if let Some(ts) = self.0.send_event(buf, Some(from), to).await? {
             ts.as_tai(37).try_into().map_err(std::io::Error::other)
         } else {

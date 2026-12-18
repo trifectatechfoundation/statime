@@ -24,7 +24,7 @@ use statime_config::{
 };
 use statime_ntp::{NtpVersion, ProtocolVersion};
 #[cfg(target_os = "linux")]
-use statime_wire::{ClockAccuracy, ClockIdentity, ClockQuality};
+use statime_wire_ptp::{ClockAccuracy, ClockIdentity, ClockQuality};
 use std::io;
 use std::{
     fmt::Display,

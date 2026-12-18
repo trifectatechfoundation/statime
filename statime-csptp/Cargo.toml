@@ -13,10 +13,10 @@ workspace = true
 
 [features]
 default = ["std"]
-std = ["statime-wire/std"]
+std = ["statime-wire-ptp/std"]
 
 [dependencies]
 log.workspace = true
 rand = { workspace = true, default-features = false }
 statime-base = { workspace = true }
-statime-wire = { workspace = true }
+statime-wire-ptp = { workspace = true }

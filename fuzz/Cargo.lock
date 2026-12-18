@@ -426,7 +426,7 @@ dependencies = [
  "rand 0.8.8",
  "statime-base",
  "statime-ntp",
- "statime-wire",
+ "statime-wire-ptp",
  "tokio",
 ]
 
@@ -810,7 +810,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "statime-wire"
+name = "statime-wire-ptp"
 version = "0.2.0"
 dependencies = [
  "serde",

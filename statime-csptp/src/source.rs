@@ -235,7 +235,7 @@ impl<Mutex: StateMutex, Controller: Link> CsptpSource<'_, Mutex, Controller> {
             }
 
             let measurement = match message.body {
-                statime_wire::MessageBody::Sync(sync_message) => {
+                statime_wire_ptp::MessageBody::Sync(sync_message) => {
                     let Some(response_tlv) = message
                         .suffix
                         .tlvs()
@@ -322,7 +322,7 @@ impl<Mutex: StateMutex, Controller: Link> CsptpSource<'_, Mutex, Controller> {
                         }
                     }
                 }
-                statime_wire::MessageBody::FollowUp(follow_up_message) => {
+                statime_wire_ptp::MessageBody::FollowUp(follow_up_message) => {
                     match state {
                         RequestState::WaitingForResponse => {
                             // Need the response also, so wait for that.

@@ -10,7 +10,7 @@ members = [
     "statime-csptp",
     "statime-netptp",
     "statime-ntp",
-    "statime-wire",
+    "statime-wire-ptp",
     "timestamped-socket",
 ]
 exclude = [
@@ -225,7 +225,7 @@ statime-algo = { version = "0.2.0", path = "./statime-algo", default-features = 
 statime-csptp = { version = "0.2.0", path = "./statime-csptp" }
 statime-netptp = { version = "0.2.0", path = "./statime-netptp" }
 statime-ntp = { version = "0.1.0", path = "./statime-ntp", default-features = false, features = ["__internal-api"] }
-statime-wire = { version = "0.2.0", path = "./statime-wire", default-features = false }
+statime-wire-ptp = { version = "0.2.0", path = "./statime-wire-ptp", default-features = false }
 statime-seccomp = { version = "0.1.1", path = "./statime-seccomp" }
 statime-config = { version = "0.2.0", path = "./statime-config" }
 statime-config-derive = { version = "0.2.0", path = "./statime-config-derive" }

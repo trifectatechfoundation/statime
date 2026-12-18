@@ -11,7 +11,7 @@ CRATES=(
     statime-algo
     statime-csptp
     statime-netptp
-    statime-wire
+    statime-wire-ptp
     statime-seccomp
     statime-ntp
     clock-steering
