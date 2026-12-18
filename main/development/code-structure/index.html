@@ -682,34 +682,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/statime-daemon.8/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    statime-daemon(8)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../man/statime.toml.5/" class="md-nav__link">
         
   
@@ -1414,11 +1386,10 @@ system clock. Touching the system clock uses <code>libc</code> and is inherently
 device. To interact with <abbr title="Pulse Per Second">PPS</abbr> devices <abbr title="input/output control">ioctl</abbr> system calls are used, which uses 
 <code>libc</code> and is inherently unsafe.</p>
 <h3 id="statime">statime</h3>
-<p>The <code>statime</code> crate contains the code for all three end-user binaries that our
+<p>The <code>statime</code> crate contains the code for the two end-user binaries that our
 project produces. This includes</p>
 <ul>
-<li><code>statime-daemon</code> (in <code>statime/src/daemon</code>)</li>
-<li><code>statime</code> (in <code>statime/src/ctl.rs</code>)</li>
+<li><code>statime</code> (in <code>statime/src/cli/mod.rs</code>)</li>
 <li><code>statime-metrics</code> (in <code>statime/src/metrics</code>)</li>
 </ul>
 <p>Each of these should mostly contain the actual execution code that calls each

@@ -684,34 +684,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../statime-daemon.8/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    statime-daemon(8)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../statime.toml.5/" class="md-nav__link">
         
   
@@ -1045,7 +1017,7 @@ title: STATIME(8) Statime 2.0.0-alpha.20261204 | Statime
 --- -->
 
 <h1 id="name">NAME</h1>
-<p><code>statime</code> - management client for statime-daemon</p>
+<p><code>statime</code> - statime daemon and command line management interface</p>
 <h1 id="synopsis">SYNOPSIS</h1>
 <p><code>statime</code> validate [<code>-c</code> <em>path</em>] <br />
 <code>statime</code> status [<code>-f</code> <em>format</em>] [<code>-c</code> <em>path</em>] <br />
@@ -1078,7 +1050,7 @@ output in an OpenMetrics/Prometheus compatible format.</dd>
 <dd>Checks if the configuration specified (or <code>/etc/statime/statime.toml</code> by
 default) is valid.</dd>
 <dt><code>status</code></dt>
-<dd>Returns status information about the current state of the statime-daemon that
+<dd>Returns status information about the current state of the statime daemon that
 the client connects to.</dd>
 <dt><code>force-sync</code></dt>
 <dd>Interactively run a single synchronization of your clock. This command can
@@ -1087,8 +1059,7 @@ your configuration file. This command should never be used without any
 validation by a human operator.</dd>
 </dl>
 <h1 id="see-also">SEE ALSO</h1>
-<p><a href="../statime-daemon.8/">statime-daemon(8)</a>,
-<a href="../statime-metrics.8/">statime-metrics(8)</a>,
+<p><a href="../statime-metrics.8/">statime-metrics(8)</a>,
 <a href="../statime.toml.5/">statime.toml(5)</a></p>
 
 
