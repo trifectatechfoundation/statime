@@ -210,9 +210,9 @@ where
                                             address,
                                             config.poll_interval_limits,
                                             config.iburst,
-                                            config.ntp_version,
+                                            ke.protocol_version,
                                             controller,
-                                            None,
+                                            Some(ke.nts),
                                         );
 
                                     state.lock().unwrap().current_sources.push(PoolSource {
