@@ -1,0 +1,77 @@
+use clap::{ArgAction, Parser, Subcommand};
+use std::{path::PathBuf, process::ExitCode};
+
+use crate::{
+    cli::{link::LinkArgs, source::SourceArgs, status::StatusArgs},
+    force_sync::force_sync,
+};
+
+mod link;
+mod list;
+mod source;
+mod status;
+mod validate;
+
+pub fn main() -> std::io::Result<ExitCode> {
+    let args = StatimeCli::parse();
+
+    match args.command {
+        Some(StatimeCliCommand::Validate) => Ok(validate::run(args.config.as_deref())),
+        Some(StatimeCliCommand::ForceSync) => force_sync(args.config.as_deref()),
+        Some(StatimeCliCommand::Status(status_args)) => {
+            status::run(args.config.as_deref(), status_args.format)
+        }
+        Some(StatimeCliCommand::List) => list::run(args.config.as_deref()),
+        Some(StatimeCliCommand::Source(source_args)) => {
+            source::run(args.config.as_deref(), source_args)
+        }
+        Some(StatimeCliCommand::Link(link_args)) => link::run(args.config.as_deref(), link_args),
+        None => Ok(ExitCode::SUCCESS),
+    }
+}
+
+/// Management CLI for the statime time synchronization daemon.
+///
+/// Many of the commands require access to the control and/or observation
+/// socket. The paths for these will be read from the configuration file
+/// passed (or the default file if not given).
+#[derive(Debug, Parser)]
+#[command(version, disable_version_flag = true, disable_help_flag = true)]
+struct StatimeCli {
+    /// Which configuration file to use
+    #[arg(short, long, global = true)]
+    config: Option<PathBuf>,
+
+    /// Print version
+    #[arg(short = 'v', long, action = ArgAction::Version)]
+    version: Option<bool>,
+
+    /// Print help about the current command
+    #[arg(short, long, global = true, action = ArgAction::Help)]
+    help: Option<bool>,
+
+    #[command(subcommand)]
+    command: Option<StatimeCliCommand>,
+}
+
+#[derive(Debug, Subcommand)]
+enum StatimeCliCommand {
+    /// Validate the given configuration file
+    Validate,
+    /// Display current status of the statime daemon.
+    ///
+    /// This can display the current status of the daemon either in plain human
+    /// readable text or by outputting the current status of all metrics known
+    /// to the daemon. See the --format option to control this.
+    Status(StatusArgs),
+    /// List sources and links
+    List,
+    /// Force a manual synchronization of the clock
+    ForceSync,
+    /// Commands to manipulate sources
+    #[command(aliases = ["sources"])]
+    Source(SourceArgs),
+    /// Commands to manipulate links
+    #[command(aliases = ["links"])]
+    Link(LinkArgs),
+}

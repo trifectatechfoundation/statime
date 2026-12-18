@@ -100,7 +100,7 @@ fn test_version() {
     let result = test_ntp_ctl_output(&["-v"]);
 
     assert!(contains_bytes(
-        &result.stderr,
+        &result.stdout,
         env!("CARGO_PKG_VERSION").as_bytes()
     ));
     assert_eq!(result.status.code(), Some(0));
@@ -110,7 +110,7 @@ fn test_version() {
 fn test_help() {
     let result = test_ntp_ctl_output(&["-h"]);
 
-    assert!(contains_bytes(&result.stdout, b"usage"));
+    assert!(contains_bytes(&result.stdout, b"Usage"));
     assert_eq!(result.status.code(), Some(0));
 }
 

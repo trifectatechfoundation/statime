@@ -37,6 +37,8 @@ serde_json.workspace = true
 rustls23.workspace = true
 rustls-openssl = { workspace = true, optional = true }
 
+clap.workspace = true
+
 [target.'cfg(target_os = "linux")'.dependencies]
 statime-wire = { workspace = true, features = ["serde"] }
 statime-netptp.workspace = true
