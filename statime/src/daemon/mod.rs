@@ -36,8 +36,7 @@ use statime_ntp::NtpConfig;
 use tokio::runtime::Builder;
 use tracing_subscriber::util::SubscriberInitExt;
 
-use config::NtpDaemonOptions;
-
+use crate::cli::run::RunArgs;
 use crate::daemon::clock::NtpClockWrapper;
 #[cfg(target_os = "linux")]
 use crate::daemon::csptp_server::CsptpServerTask;
@@ -55,25 +54,9 @@ use self::tracing::LogLevel;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-pub fn main() -> Result<(), Box<dyn Error>> {
-    let options = NtpDaemonOptions::try_parse_from(std::env::args())?;
-
-    match options.action {
-        config::NtpDaemonAction::Help => {
-            println!("{}", config::long_help_message());
-        }
-        config::NtpDaemonAction::Version => {
-            eprintln!("statime-daemon {VERSION}");
-        }
-        config::NtpDaemonAction::Run => run(&options).map_err(|e| e as Box<dyn Error>)?,
-    }
-
-    Ok(())
-}
-
 #[derive(Debug, Copy, Clone)]
 pub(crate) enum Application {
-    Deamon,
+    Daemon,
     MetricsExporter,
     Ctl,
 }
@@ -108,7 +91,7 @@ pub(crate) fn initialize_logging_parse_config(
             }
 
             let log_path = match app {
-                Application::Deamon => config.observability.log_path.clone(),
+                Application::Daemon => config.observability.log_path.clone(),
                 Application::MetricsExporter => config.metrics_exporter.log_path.clone(),
                 Application::Ctl => None,
             };
@@ -132,12 +115,12 @@ pub(crate) fn initialize_logging_parse_config(
     clippy::too_many_lines,
     reason = "FIXME: Split out configuration handling once we start looking at reloading the configuration."
 )]
-fn run(options: &NtpDaemonOptions) -> Result<(), Box<dyn Error>> {
+pub fn run(config: Option<&Path>, args: &RunArgs) -> Result<(), Box<dyn Error>> {
     let (config, task_starter) = initialize_logging_parse_config(
-        options.log_level,
-        options.config.as_deref(),
-        options.no_clock_steering,
-        Application::Deamon,
+        args.log_level,
+        config,
+        !args.clock_steering,
+        Application::Daemon,
     );
 
     #[cfg(feature = "seccomp")]
@@ -163,7 +146,7 @@ fn run(options: &NtpDaemonOptions) -> Result<(), Box<dyn Error>> {
         }
 
         // give the user a warning that we use the command line option
-        if config.observability.log_level.is_some() && options.log_level.is_some() {
+        if config.observability.log_level.is_some() && args.log_level.is_some() {
             info!("Log level override from command line arguments is active");
         }
 

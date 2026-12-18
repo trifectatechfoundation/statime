@@ -248,6 +248,9 @@ jobs:
       - name: ./statime.toml
         run: cargo run --bin statime -- -c ./statime.toml validate
 
+      - name: ./statime.test.toml
+        run: cargo run --bin statime -- -c ./statime.test.toml validate
+
       - name: ./statime.server.toml
         run: cargo run --bin statime -- -c ./statime.server.toml validate
 

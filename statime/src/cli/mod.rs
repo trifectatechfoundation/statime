@@ -2,12 +2,13 @@ use clap::{ArgAction, Parser, Subcommand};
 use std::{path::PathBuf, process::ExitCode};
 
 use crate::{
-    cli::{link::LinkArgs, source::SourceArgs, status::StatusArgs},
+    cli::{link::LinkArgs, run::RunArgs, source::SourceArgs, status::StatusArgs},
     force_sync::force_sync,
 };
 
 mod link;
 mod list;
+pub(crate) mod run;
 mod source;
 mod status;
 mod validate;
@@ -16,6 +17,7 @@ pub fn main() -> std::io::Result<ExitCode> {
     let args = StatimeCli::parse();
 
     match args.command {
+        Some(StatimeCliCommand::Run(run_args)) => Ok(run::run(args.config.as_deref(), &run_args)),
         Some(StatimeCliCommand::Validate) => Ok(validate::run(args.config.as_deref())),
         Some(StatimeCliCommand::ForceSync) => force_sync(args.config.as_deref()),
         Some(StatimeCliCommand::Status(status_args)) => {
@@ -56,6 +58,9 @@ struct StatimeCli {
 
 #[derive(Debug, Subcommand)]
 enum StatimeCliCommand {
+    /// Run the statime daemon
+    Run(RunArgs),
+
     /// Validate the given configuration file
     Validate,
     /// Display current status of the statime daemon.

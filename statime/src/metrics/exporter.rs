@@ -1,3 +1,4 @@
+use clap::{ArgAction, Parser};
 use libc::{ECONNABORTED, EMFILE, ENFILE, ENOBUFS, ENOMEM};
 use timestamped_socket::interface::ChangeDetector;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -11,125 +12,32 @@ use std::{
     sync::Arc,
 };
 
-use crate::daemon::{ObservableState, config::CliArg, initialize_logging_parse_config};
+use crate::daemon::{ObservableState, initialize_logging_parse_config};
 use crate::notify::notify_ready;
 
-const VERSION: &str = env!("CARGO_PKG_VERSION");
-
-const USAGE_MSG: &str = "\
-usage: statime-metrics [-c PATH]
-       statime-metrics -h | statime-metrics -v";
-
-const DESCRIPTOR: &str = "statime-metrics - serve Statime openmetrics via http";
-
-const HELP_MSG: &str = "Options:
-  -c, --config=CONFIG                  Statime configuration file (default:
-                                       /etc/statime/statime.toml)
-  -h, --help                           display this help text
-  -v, --version                        display version information";
-
-pub fn long_help_message() -> String {
-    format!("{DESCRIPTOR}\n\n{USAGE_MSG}\n\n{HELP_MSG}")
-}
-
-#[derive(Debug, Default, PartialEq, Eq)]
-pub enum MetricsAction {
-    #[default]
-    Help,
-    Version,
-    Run,
-}
-
-#[derive(Debug, Default)]
-pub(crate) struct NtpMetricsExporterOptions {
+/// Serve Statime openmetrics via http
+#[derive(Debug, Parser)]
+#[command(version, disable_version_flag = true)]
+struct StatimeMetricsCli {
+    /// Which configuration file to use
+    #[arg(short, long, global = true)]
     config: Option<PathBuf>,
-    help: bool,
-    version: bool,
-    action: MetricsAction,
+
+    /// Print version
+    #[arg(short = 'v', long, action = ArgAction::Version)]
+    version: Option<bool>,
 }
 
-impl NtpMetricsExporterOptions {
-    const TAKES_ARGUMENT: &'static [&'static str] = &["--config"];
-    const TAKES_ARGUMENT_SHORT: &'static [char] = &['c'];
-
-    /// parse an iterator over command line arguments
-    pub fn try_parse_from<I, T>(iter: I) -> Result<Self, String>
-    where
-        I: IntoIterator<Item = T>,
-        T: AsRef<str> + Clone,
-    {
-        let mut options = NtpMetricsExporterOptions::default();
-
-        let arg_iter = CliArg::normalize_arguments(
-            Self::TAKES_ARGUMENT,
-            Self::TAKES_ARGUMENT_SHORT,
-            iter.into_iter().map(|x| x.as_ref().to_string()),
-        )?
-        .into_iter()
-        .peekable();
-
-        for arg in arg_iter {
-            match arg {
-                CliArg::Flag(flag) => match flag.as_str() {
-                    "-h" | "--help" => {
-                        options.help = true;
-                    }
-                    "-v" | "--version" => {
-                        options.version = true;
-                    }
-                    option => {
-                        Err(format!("invalid option provided: {option}"))?;
-                    }
-                },
-                CliArg::Argument(option, value) => match option.as_str() {
-                    "-c" | "--config" => {
-                        options.config = Some(PathBuf::from(value));
-                    }
-                    option => {
-                        Err(format!("invalid option provided: {option}"))?;
-                    }
-                },
-                CliArg::Rest(_rest) => { /* do nothing, drop remaining arguments */ }
-            }
-        }
-
-        options.resolve_action();
-        // nothing to validate at the moment
-
-        Ok(options)
-    }
-
-    /// from the arguments resolve which action should be performed
-    fn resolve_action(&mut self) {
-        if self.help {
-            self.action = MetricsAction::Help;
-        } else if self.version {
-            self.action = MetricsAction::Version;
-        } else {
-            self.action = MetricsAction::Run;
-        }
-    }
-}
-
+/// The main entrypoint for the metrics daemon
+///
+/// # Panics
+/// This is the main binary function, so panics are mostly irrelevant
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let options = NtpMetricsExporterOptions::try_parse_from(std::env::args())?;
-    match options.action {
-        MetricsAction::Help => {
-            println!("{}", long_help_message());
-            Ok(())
-        }
-        MetricsAction::Version => {
-            eprintln!("statime-metrics {VERSION}");
-            Ok(())
-        }
-        MetricsAction::Run => run(&options),
-    }
-}
+    let args = StatimeMetricsCli::parse();
 
-fn run(options: &NtpMetricsExporterOptions) -> Result<(), Box<dyn std::error::Error>> {
     let (config, task_starter) = initialize_logging_parse_config(
         None,
-        options.config.as_deref(),
+        args.config.as_deref(),
         false,
         crate::daemon::Application::MetricsExporter,
     );
@@ -314,18 +222,6 @@ mod tests {
     use std::io::Cursor;
 
     use super::*;
-
-    const BINARY: &str = "/usr/bin/statime-metrics";
-
-    #[test]
-    fn cli_config() {
-        let config_str = "/foo/bar/statime.toml";
-        let config = Path::new(config_str);
-        let arguments = &[BINARY, "-c", config_str];
-
-        let options = NtpMetricsExporterOptions::try_parse_from(arguments).unwrap();
-        assert_eq!(options.config.unwrap().as_path(), config);
-    }
 
     #[tokio::test]
     async fn deny_non_get_request() {

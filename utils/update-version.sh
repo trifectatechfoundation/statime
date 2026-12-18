@@ -35,7 +35,6 @@ sed -i 's/^version = .* #MARKER: RPM-VERSION/version = "'"$RPM_VERSION"'" #MARKE
 
 echo "Updating version in man pages"
 sed -i 's/^title: STATIME(8) Statime .*/title: STATIME(8) Statime '"$NEW_VERSION"' | Statime/' "$PROJECT_DIR"/docs/man/statime.8.md
-sed -i 's/^title: STATIME-DAEMON(8) Statime .*/title: STATIME-DAEMON(8) Statime '"$NEW_VERSION"' | Statime/' "$PROJECT_DIR"/docs/man/statime-daemon.8.md
 sed -i 's/^title: STATIME-METRICS(8) Statime .*/title: STATIME-METRICS(8) Statime '"$NEW_VERSION"' | Statime/' "$PROJECT_DIR"/docs/man/statime-metrics.8.md
 sed -i 's/^title: STATIME.TOML(5) Statime .*/title: STATIME.TOML(5) Statime '"$NEW_VERSION"' | Statime/' "$PROJECT_DIR"/docs/man/statime.toml.5.md
 

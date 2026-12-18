@@ -1,0 +1,19 @@
+[observability]
+# Other values include trace, debug, warn and error
+log-level = "debug"
+observation-path = "./target/observe"
+control-path = "./target/control"
+
+# Pool servers from ntppool.org. See http://www.pool.ntp.org/join.html
+# for more information
+[[source]]
+type = "ntp-pool"
+address = "ntpd-rs.pool.ntp.org"
+count = 4
+iburst = true
+
+# Alternative configuration for IPv6 only machines
+#[[source]]
+#type = "ntp-pool"
+#address = "2.pool.ntp.org"
+#count = 4

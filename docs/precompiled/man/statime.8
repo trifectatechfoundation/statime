@@ -18,7 +18,7 @@
 .hy
 .SH NAME
 .PP
-\f[V]statime\f[R] - management client for statime-daemon
+\f[V]statime\f[R] - statime daemon and command line management interface
 .SH SYNOPSIS
 .PP
 \f[V]statime\f[R] validate [\f[V]-c\f[R] \f[I]path\f[R]]
@@ -71,7 +71,7 @@ Checks if the configuration specified (or
 \f[V]/etc/statime/statime.toml\f[R] by default) is valid.
 .TP
 \f[V]status\f[R]
-Returns status information about the current state of the statime-daemon
+Returns status information about the current state of the statime daemon
 that the client connects to.
 .TP
 \f[V]force-sync\f[R]
@@ -82,4 +82,4 @@ This command should never be used without any validation by a human
 operator.
 .SH SEE ALSO
 .PP
-statime-daemon(8), statime-metrics(8), statime.toml(5)
+statime-metrics(8), statime.toml(5)

@@ -6,12 +6,10 @@
     )
 )]
 
-mod cli;
 mod primitives;
 mod server;
 mod source;
 
-pub use cli::*;
 use clock_steering::unix::UnixClock;
 pub use primitives::*;
 use serde::{Deserialize, Deserializer, Serialize};

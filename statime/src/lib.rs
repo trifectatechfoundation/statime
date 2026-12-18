@@ -19,7 +19,6 @@ mod metrics;
 mod notify;
 
 pub use cli::main as cli_main;
-pub use daemon::main as daemon_main;
 pub use metrics::exporter::main as metrics_exporter_main;
 
 #[cfg(test)]

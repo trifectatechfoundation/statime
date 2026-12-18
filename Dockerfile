@@ -40,7 +40,6 @@ RUN apt update \
     && rm -rf /var/lib/apt/lists/* /tmp/*
 
 # Copy compiled binaries from the builder stage
-COPY --from=builder /build/artifacts/statime-daemon /usr/local/bin/statime-daemon
 COPY --from=builder /build/artifacts/statime /usr/local/bin/statime
 COPY --from=builder /build/artifacts/statime-exporter /usr/local/bin/statime-exporter
 
@@ -61,4 +60,4 @@ RUN addgroup --system --gid "${GID}" "${USER}" \
         "${USER}"
 USER ${USER}
 
-CMD ["/usr/local/bin/statime-daemon"]
+CMD ["/usr/local/bin/statime", "run"]

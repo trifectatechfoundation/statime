@@ -12,7 +12,7 @@ case $1 in
       # Ensure daemon and ctl client are present
       # and configuration validates.
       echo -e "\nSTATIME HELP OUTPUT:"
-      /usr/bin/statime-daemon --help
+      /usr/bin/statime --help
       /usr/bin/statime-metrics --help
       /usr/bin/statime validate
 

@@ -5,7 +5,7 @@ supervisor=supervise-daemon
 
 name=statime
 description="Time Synchronization Daemon (Statime)"
-command=/usr/bin/statime-daemon
+command=/usr/bin/statime run
 command_args="-c $CONFIG"
 # log the stderror and stdout to /var/log/statime.log
 output_log=/var/log/${RC_SVCNAME}.log

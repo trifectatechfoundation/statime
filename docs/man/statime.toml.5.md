@@ -4,7 +4,7 @@ title: STATIME.TOML(5) Statime 2.0.0-alpha.20261204 | Statime
 
 # NAME
 
-`statime.toml` - configuration file for statime-daemon
+`statime.toml` - configuration file for statime
 
 # DESCRIPTION
 
@@ -732,5 +732,5 @@ its execution environment.
 
 # SEE ALSO
 
-[statime-daemon(8)](statime-daemon.8.md), [statime(8)](statime.8.md),
+[statime(8)](statime.8.md),
 [statime-metrics(8)](statime-metrics.8.md)

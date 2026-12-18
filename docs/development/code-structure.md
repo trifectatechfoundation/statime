@@ -52,11 +52,10 @@ device. To interact with PPS devices ioctl system calls are used, which uses
 
 ### statime
 
-The `statime` crate contains the code for all three end-user binaries that our
+The `statime` crate contains the code for the two end-user binaries that our
 project produces. This includes
 
-- `statime-daemon` (in `statime/src/daemon`)
-- `statime` (in `statime/src/ctl.rs`)
+- `statime` (in `statime/src/cli/mod.rs`)
 - `statime-metrics` (in `statime/src/metrics`)
 
 Each of these should mostly contain the actual execution code that calls each

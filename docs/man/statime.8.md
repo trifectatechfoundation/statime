@@ -4,7 +4,7 @@ title: STATIME(8) Statime 2.0.0-alpha.20261204 | Statime
 
 # NAME
 
-`statime` - management client for statime-daemon
+`statime` - statime daemon and command line management interface
 
 # SYNOPSIS
 
@@ -46,7 +46,7 @@ with the daemon.
     default) is valid.
 
 `status`
-:   Returns status information about the current state of the statime-daemon that
+:   Returns status information about the current state of the statime daemon that
     the client connects to.
 
 `force-sync`
@@ -57,6 +57,5 @@ with the daemon.
 
 # SEE ALSO
 
-[statime-daemon(8)](statime-daemon.8.md),
 [statime-metrics(8)](statime-metrics.8.md),
 [statime.toml(5)](statime.toml.5.md)

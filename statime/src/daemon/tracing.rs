@@ -4,12 +4,22 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 use statime_config::ConfigurableAtomic;
 use tracing::metadata::LevelFilter;
 
 #[derive(
-    Debug, Default, Copy, Clone, Deserialize, Serialize, PartialEq, Eq, ConfigurableAtomic,
+    Debug,
+    Default,
+    Copy,
+    Clone,
+    Deserialize,
+    Serialize,
+    PartialEq,
+    Eq,
+    ConfigurableAtomic,
+    ValueEnum,
 )]
 #[serde(rename_all = "lowercase")]
 pub enum LogLevel {

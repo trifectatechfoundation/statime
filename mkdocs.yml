@@ -70,7 +70,6 @@ nav:
     - guide/migrating-ntpsec.md
     - guide/security-guidance.md
   - Man Pages:
-    - statime-daemon(8): man/statime-daemon.8.md
     - statime.toml(5): man/statime.toml.5.md
     - statime(8): man/statime.8.md
     - statime-metrics(8): man/statime-metrics.8.md
