@@ -340,13 +340,32 @@ impl KeyExchangeClient {
             config.certificates.iter().cloned(),
             builder.crypto_provider().clone(),
         )?;
+        Ok(Self::from_builder(config, builder, Arc::new(verifier)))
+    }
+
+    /// Like [`KeyExchangeClient::new`], but the server's certificate is checked by
+    /// `verifier` instead of the platform verifier, so `config.certificates` is not used.
+    /// TLS 1.3 and the `ntske/1` ALPN protocol are still enforced.
+    pub fn new_with_verifier(
+        config: &NtsClientConfig,
+        verifier: Arc<dyn tls_utils::ServerCertVerifier>,
+    ) -> Self {
+        let builder = tls_utils::client_config_builder_with_protocol_versions(&[&TLS13]);
+        Self::from_builder(config, builder, verifier)
+    }
+
+    fn from_builder(
+        config: &NtsClientConfig,
+        builder: tls_utils::ConfigBuilder<tls_utils::ClientConfig, tls_utils::WantsVerifier>,
+        verifier: Arc<dyn tls_utils::ServerCertVerifier>,
+    ) -> Self {
         let mut tls_config = builder
             .dangerous()
-            .with_custom_certificate_verifier(Arc::new(verifier))
+            .with_custom_certificate_verifier(verifier)
             .with_no_client_auth();
         tls_config.alpn_protocols = vec![b"ntske/1".to_vec()];
 
-        Ok(KeyExchangeClient {
+        KeyExchangeClient {
             connector: TlsConnector::from(Arc::new(tls_config)),
             protocols: match config.protocol_version {
                 ProtocolVersion::V4 => [NextProtocol::NTPv4].into(),
@@ -358,7 +377,7 @@ impl KeyExchangeClient {
                 AeadAlgorithm::AeadAesSivCmac256,
             ]
             .into(),
-        })
+        }
     }
 
     pub async fn exchange_keys(
@@ -1224,6 +1243,170 @@ mod tests {
 
         let (kexresult, ()) = tokio::join!(client, server);
         assert!(matches!(kexresult, Err(NtsError::NoCookie)));
+    }
+
+    /// A certificate verifier that counts its calls and accepts or refuses everything.
+    #[derive(Debug)]
+    struct RecordingVerifier {
+        accept: bool,
+        calls: std::sync::atomic::AtomicUsize,
+    }
+
+    impl RecordingVerifier {
+        fn new(accept: bool) -> Arc<Self> {
+            Arc::new(Self {
+                accept,
+                calls: std::sync::atomic::AtomicUsize::new(0),
+            })
+        }
+
+        fn calls(&self) -> usize {
+            self.calls.load(std::sync::atomic::Ordering::SeqCst)
+        }
+    }
+
+    impl rustls23::client::danger::ServerCertVerifier for RecordingVerifier {
+        fn verify_server_cert(
+            &self,
+            _end_entity: &rustls23::pki_types::CertificateDer<'_>,
+            _intermediates: &[rustls23::pki_types::CertificateDer<'_>],
+            _server_name: &rustls23::pki_types::ServerName<'_>,
+            _ocsp_response: &[u8],
+            _now: rustls23::pki_types::UnixTime,
+        ) -> Result<rustls23::client::danger::ServerCertVerified, tls_utils::Error> {
+            self.calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            if self.accept {
+                Ok(rustls23::client::danger::ServerCertVerified::assertion())
+            } else {
+                Err(tls_utils::Error::General("refused by test".into()))
+            }
+        }
+
+        fn verify_tls12_signature(
+            &self,
+            _message: &[u8],
+            _cert: &rustls23::pki_types::CertificateDer<'_>,
+            _dss: &rustls23::DigitallySignedStruct,
+        ) -> Result<rustls23::client::danger::HandshakeSignatureValid, tls_utils::Error> {
+            Ok(rustls23::client::danger::HandshakeSignatureValid::assertion())
+        }
+
+        fn verify_tls13_signature(
+            &self,
+            _message: &[u8],
+            _cert: &rustls23::pki_types::CertificateDer<'_>,
+            _dss: &rustls23::DigitallySignedStruct,
+        ) -> Result<rustls23::client::danger::HandshakeSignatureValid, tls_utils::Error> {
+            Ok(rustls23::client::danger::HandshakeSignatureValid::assertion())
+        }
+
+        fn supported_verify_schemes(&self) -> Vec<rustls23::SignatureScheme> {
+            vec![
+                rustls23::SignatureScheme::ECDSA_NISTP256_SHA256,
+                rustls23::SignatureScheme::ECDSA_NISTP384_SHA384,
+                rustls23::SignatureScheme::ED25519,
+                rustls23::SignatureScheme::RSA_PSS_SHA256,
+                rustls23::SignatureScheme::RSA_PSS_SHA384,
+                rustls23::SignatureScheme::RSA_PSS_SHA512,
+            ]
+        }
+    }
+
+    fn test_server() -> KeyExchangeServer {
+        let certificate_chain = tls_utils::pemfile::certs(
+            &mut include_bytes!("../../test-keys/end.fullchain.pem").as_slice(),
+        )
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+        let private_key = tls_utils::pemfile::private_key(
+            &mut include_bytes!("../../test-keys/end.key").as_slice(),
+        )
+        .unwrap();
+        KeyExchangeServer::new(NtsServerConfig {
+            certificate_chain,
+            private_key,
+            accepted_versions: vec![NtpVersion::V4],
+            server: None,
+            port: None,
+            pool_authentication_tokens: vec![],
+        })
+        .unwrap()
+    }
+
+    #[tokio::test]
+    async fn test_new_with_verifier_calls_verifier() {
+        let (client, server) = tokio::io::duplex(2048);
+        let verifier = RecordingVerifier::new(false);
+
+        let client = {
+            let verifier = verifier.clone();
+            async move {
+                let kex = KeyExchangeClient::new_with_verifier(
+                    &NtsClientConfig {
+                        certificates: Arc::new([]),
+                        protocol_version: ProtocolVersion::V4,
+                    },
+                    verifier,
+                );
+                kex.exchange_keys(client, "localhost".into(), []).await
+            }
+        };
+
+        let server = async move {
+            // The client aborts the handshake, so the server side fails too.
+            let _ = test_server().acceptor.accept(server).await;
+        };
+
+        let (kexresult, ()) = tokio::join!(client, server);
+        assert!(kexresult.is_err());
+        assert_eq!(verifier.calls(), 1);
+    }
+
+    #[tokio::test]
+    async fn test_new_with_verifier_uses_tls13_and_alpn() {
+        let (client, server) = tokio::io::duplex(2048);
+        let verifier = RecordingVerifier::new(true);
+
+        let client = {
+            let verifier = verifier.clone();
+            async move {
+                let kex = KeyExchangeClient::new_with_verifier(
+                    &NtsClientConfig {
+                        certificates: Arc::new([]),
+                        protocol_version: ProtocolVersion::V4,
+                    },
+                    verifier,
+                );
+                kex.exchange_keys(client, "localhost".into(), []).await
+            }
+        };
+
+        let server = async move {
+            let mut server = test_server().acceptor.accept(server).await.unwrap();
+            let (_, connection) = server.get_ref();
+            assert_eq!(
+                connection.protocol_version(),
+                Some(rustls23::ProtocolVersion::TLSv1_3)
+            );
+            assert_eq!(connection.alpn_protocol(), Some(b"ntske/1".as_slice()));
+            Request::parse(&mut server).await.unwrap();
+            KeyExchangeResponse {
+                protocol: NextProtocol::NTPv4,
+                algorithm: AeadAlgorithm::AeadAesSivCmac256,
+                cookies: [].as_slice().into(),
+                server: None,
+                port: None,
+                keep_alive: false,
+            }
+            .serialize(&mut server)
+            .await
+            .unwrap();
+            server.shutdown().await.unwrap();
+        };
+
+        let (kexresult, ()) = tokio::join!(client, server);
+        assert!(matches!(kexresult, Err(NtsError::NoCookie)));
+        assert_eq!(verifier.calls(), 1);
     }
 
     #[tokio::test]

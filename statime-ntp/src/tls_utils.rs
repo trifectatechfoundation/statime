@@ -3,11 +3,14 @@ mod rustls23_shim {
 
     pub use rustls23::ClientConfig;
     pub use rustls23::ClientConnection;
+    pub use rustls23::ConfigBuilder;
     pub use rustls23::ConnectionCommon;
     pub use rustls23::Error;
     pub use rustls23::RootCertStore;
     pub use rustls23::ServerConfig;
     pub use rustls23::ServerConnection;
+    pub use rustls23::WantsVerifier;
+    pub use rustls23::client::danger::ServerCertVerifier;
     use rustls23::crypto::CryptoProvider;
     pub use rustls23::pki_types::InvalidDnsNameError;
     pub use rustls23::pki_types::ServerName;
