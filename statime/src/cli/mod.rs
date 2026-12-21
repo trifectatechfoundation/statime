@@ -11,6 +11,7 @@ mod list;
 pub(crate) mod run;
 mod source;
 mod status;
+mod util;
 mod validate;
 
 pub fn main() -> std::io::Result<ExitCode> {

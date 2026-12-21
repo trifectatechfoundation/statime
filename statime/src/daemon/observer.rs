@@ -194,6 +194,11 @@ pub enum ControlRequest {
     CreateNtpNtsSpawner { address: NetworkAddress },
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ControlResponse {
+    Ok,
+}
+
 #[instrument(level = tracing::Level::ERROR, skip_all, name = "Observer", fields(path = debug(config.observability.observation_path.clone())))]
 pub fn spawn<
     C: 'static + Clock<TAI> + Send,
@@ -385,7 +390,9 @@ where
         }
     }
 
-    stream.write_all(b"OK");
+    stream
+        .write_all(&serde_json::to_vec(&ControlResponse::Ok)?)
+        .await;
 
     Ok(())
 }
