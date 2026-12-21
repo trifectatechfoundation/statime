@@ -62,9 +62,11 @@ pub fn main() -> ExitCode {
                 .err()
                 .unwrap_or(ExitCode::SUCCESS)
         }
-        Some(StatimeCliCommand::Link(link_args)) => link::run(args.config.as_deref(), link_args)
-            .err()
-            .unwrap_or(ExitCode::SUCCESS),
+        Some(StatimeCliCommand::Link(link_args)) => {
+            run_on_current_thread(link::run(args.config.as_deref(), link_args))
+                .err()
+                .unwrap_or(ExitCode::SUCCESS)
+        }
         None => ExitCode::SUCCESS,
     }
 }

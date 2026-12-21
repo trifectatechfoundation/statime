@@ -88,6 +88,12 @@ impl LinkId {
     pub fn reverse(self) -> DirectedLinkId {
         DirectedLinkId(self, Direction::Reverse)
     }
+
+    /// Retrieve the unique identifier value for this link.
+    #[must_use]
+    pub fn inner_unique_identifier(self) -> usize {
+        self.2
+    }
 }
 
 /// An identifier for a link with a specific direction.

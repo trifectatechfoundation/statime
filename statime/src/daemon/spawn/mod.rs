@@ -5,7 +5,9 @@ use std::{
     fmt::{self, Display},
     future::Future,
     net::SocketAddr,
+    num::ParseIntError,
     ops::Deref,
+    str::FromStr,
     sync::{Arc, atomic::AtomicU64},
 };
 
@@ -62,6 +64,14 @@ impl Default for SpawnerId {
 impl fmt::Display for SpawnerId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.0.fmt(f)
+    }
+}
+
+impl FromStr for SpawnerId {
+    type Err = ParseIntError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Ok(SpawnerId(s.parse()?))
     }
 }
 

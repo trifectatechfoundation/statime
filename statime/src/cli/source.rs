@@ -89,7 +89,7 @@ async fn run_add(config: Option<&Path>, args: AddArgs) -> Result<(), ExitCode> {
         }
     };
 
-    let _response = control(config, &request).await?;
+    let _response = control(&config, &request).await?;
 
     Ok(())
 }

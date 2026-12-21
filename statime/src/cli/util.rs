@@ -68,14 +68,26 @@ async fn observe_from_socket(observe_socket: PathBuf) -> Result<ObservableState,
     )
 }
 
+pub(crate) async fn observe_from_control(config: &Config) -> Result<ObservableState, ExitCode> {
+    if let ControlResponse::Observed(observable_state) =
+        control(config, &ControlRequest::Observe).await?
+    {
+        Ok(*observable_state)
+    } else {
+        eprintln!("Could not retrieve observable state");
+        Err(ExitCode::FAILURE)
+    }
+}
+
 pub(crate) async fn control(
-    config: Config,
+    config: &Config,
     command: &ControlRequest,
 ) -> Result<ControlResponse, ExitCode> {
     let control_socket = config
         .observability
         .control_path
-        .unwrap_or_else(|| PathBuf::from("/var/run/statime/control"));
+        .as_deref()
+        .unwrap_or_else(|| Path::new("/var/run/statime/control"));
 
     let mut stream = match tokio::net::UnixStream::connect(&control_socket).await {
         Ok(stream) => stream,
