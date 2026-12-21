@@ -4,12 +4,14 @@ use tokio::runtime::Builder;
 
 use crate::{
     cli::{
-        link::LinkArgs, run::RunArgs, server::ServerArgs, source::SourceArgs, status::StatusArgs,
+        link::LinkArgs, metrics::MetricsArgs, run::RunArgs, server::ServerArgs, source::SourceArgs,
+        status::StatusArgs,
     },
     force_sync::force_sync,
 };
 
 mod link;
+mod metrics;
 pub(crate) mod run;
 mod server;
 mod source;
@@ -41,7 +43,12 @@ pub fn main() -> ExitCode {
                 .unwrap_or(ExitCode::SUCCESS)
         }
         Some(StatimeCliCommand::Status(status_args)) => {
-            run_on_current_thread(status::run(args.config.as_deref(), status_args.format))
+            run_on_current_thread(status::run(args.config.as_deref(), status_args))
+                .err()
+                .unwrap_or(ExitCode::SUCCESS)
+        }
+        Some(StatimeCliCommand::Metrics(metrics_args)) => {
+            run_on_current_thread(metrics::run(args.config.as_deref(), metrics_args))
                 .err()
                 .unwrap_or(ExitCode::SUCCESS)
         }
@@ -99,6 +106,8 @@ enum StatimeCliCommand {
     /// readable text or by outputting the current status of all metrics known
     /// to the daemon. See the --format option to control this.
     Status(StatusArgs),
+    /// Commands for working with the metrics of the statime daemon.
+    Metrics(MetricsArgs),
     /// Force a manual synchronization of the clock
     ForceSync,
     /// Commands to manipulate sources

@@ -27,7 +27,13 @@ pub async fn run(config: Option<&Path>, args: ServerArgs) -> Result<(), ExitCode
 }
 
 async fn run_list(config: Option<&Path>, _args: ListArgs) -> Result<(), ExitCode> {
-    let output = observe(config).await?;
+    let mut output = observe(config).await?;
+    output.servers.sort_by_cached_key(|s| match s {
+        crate::daemon::observer::ObservableServerState::Ntp { address, .. }
+        | crate::daemon::observer::ObservableServerState::Ntske { address, .. } => Some(*address),
+        crate::daemon::observer::ObservableServerState::Csptp { .. }
+        | crate::daemon::observer::ObservableServerState::None => None,
+    });
 
     let mut first = true;
 
