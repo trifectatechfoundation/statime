@@ -308,9 +308,8 @@ where
     TimeController::Link<Arc<TimeController>>: Send + Sync + 'static,
 {
     let mut request = vec![];
-    stream.take(REQUEST_LIMIT).read_to_end(&mut request).await?;
-
-    let request: ControlRequest = serde_json::from_slice(&request)?;
+    let request: ControlRequest =
+        crate::daemon::sockets::read_json(&mut stream.take(REQUEST_LIMIT), &mut request).await?;
 
     match request {
         ControlRequest::DeleteLink(id) => {
@@ -390,9 +389,7 @@ where
         }
     }
 
-    stream
-        .write_all(&serde_json::to_vec(&ControlResponse::Ok)?)
-        .await;
+    crate::daemon::sockets::write_json(stream, &ControlResponse::Ok).await?;
 
     Ok(())
 }
