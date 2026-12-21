@@ -9,7 +9,7 @@ use crate::daemon::{
 };
 
 pub(crate) fn load_config_with_fallback(config: Option<&Path>) -> Config {
-    let config = Config::from_args(config.as_ref(), false, vec![], vec![]);
+    let config = Config::from_args(config.as_ref(), None, vec![], vec![]);
 
     if let Err(ref e) = config {
         println!("Warning: Unable to load configuration file: {e}");

@@ -1,6 +1,6 @@
 [observability]
 # Other values include trace, debug, warn and error
-log-level = "debug"
+log-level = "info"
 
 # Pool servers from ntppool.org. See http://www.pool.ntp.org/join.html
 # for more information

@@ -4,6 +4,10 @@ log-level = "debug"
 observation-path = "./target/observe"
 control-path = "./target/control"
 
+# In our debug/test setups we often don't want to steer our clock
+[system-clock]
+steered = false
+
 # Pool servers from ntppool.org. See http://www.pool.ntp.org/join.html
 # for more information
 [[source]]

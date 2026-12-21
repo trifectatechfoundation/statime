@@ -9,7 +9,7 @@ pub fn run(config: Option<&Path>) -> ExitCode {
     crate::daemon::tracing::tracing_init(LogLevel::Info, None, true)
         .0
         .init();
-    match Config::from_args(config.as_ref(), false, vec![], vec![]) {
+    match Config::from_args(config.as_ref(), None, vec![], vec![]) {
         Ok(config) => {
             if config.check() {
                 eprintln!("Config looks good");

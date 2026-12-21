@@ -66,7 +66,7 @@ pub(crate) enum Application {
 pub(crate) fn initialize_logging_parse_config(
     initial_log_level: Option<LogLevel>,
     config_path: Option<&Path>,
-    no_clock_steering: bool,
+    clock_steering: Option<bool>,
     app: Application,
 ) -> (Config, Option<LogReloadTaskStarter>) {
     let mut log_level = initial_log_level.unwrap_or_default();
@@ -75,7 +75,7 @@ pub(crate) fn initialize_logging_parse_config(
     let (config, tracing_inst, task_starter) =
         ::tracing::subscriber::with_default(config_tracing, || {
             let config =
-                match Config::from_args(config_path.as_ref(), no_clock_steering, vec![], vec![]) {
+                match Config::from_args(config_path.as_ref(), clock_steering, vec![], vec![]) {
                     Ok(c) => c,
                     Err(e) => {
                         // print to stderr because tracing is not yet setup
@@ -119,7 +119,7 @@ pub fn run(config: Option<&Path>, args: &RunArgs) -> Result<(), Box<dyn Error>> 
     let (config, task_starter) = initialize_logging_parse_config(
         args.log_level,
         config,
-        !args.clock_steering,
+        args.clock_steering.get(),
         Application::Daemon,
     );
 

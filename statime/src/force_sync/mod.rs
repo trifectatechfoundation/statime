@@ -128,7 +128,7 @@ pub(crate) async fn force_sync(config: Option<&Path>) -> Result<(), ExitCode> {
     let (config, _) = initialize_logging_parse_config(
         Some(LogLevel::Warn),
         config,
-        false,
+        None,
         crate::daemon::Application::Ctl,
     );
 

@@ -444,14 +444,14 @@ impl Config {
 
     pub fn from_args(
         file: Option<&impl AsRef<Path>>,
-        no_clock_steering: bool,
+        clock_steering: Option<bool>,
         sources: Vec<SourceConfig>,
         servers: Vec<ServerConfig>,
     ) -> Result<Config, ConfigError> {
         let mut config = Config::from_first_file(file.as_ref())?;
 
-        if no_clock_steering {
-            config.system_clock.steered = false;
+        if let Some(steered) = clock_steering {
+            config.system_clock.steered = steered;
         }
 
         if !sources.is_empty() {

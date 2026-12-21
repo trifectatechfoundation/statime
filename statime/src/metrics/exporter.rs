@@ -38,7 +38,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (config, task_starter) = initialize_logging_parse_config(
         None,
         args.config.as_deref(),
-        false,
+        None,
         crate::daemon::Application::MetricsExporter,
     );
 
