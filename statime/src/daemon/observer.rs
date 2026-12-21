@@ -188,15 +188,17 @@ pub struct ObservableDrivenLink {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ControlRequest {
+    Observe,
     DeleteLink(LinkId),
     DeleteSpawner(SpawnerId),
     CreateNtpSpawner { address: NetworkAddress },
     CreateNtpNtsSpawner { address: NetworkAddress },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub enum ControlResponse {
     Ok,
+    Observed(Box<ObservableState>),
 }
 
 #[instrument(level = tracing::Level::ERROR, skip_all, name = "Observer", fields(path = debug(config.observability.observation_path.clone())))]
@@ -215,9 +217,11 @@ pub fn spawn<
 {
     let config_clone = config.observability.clone();
     let system_clone = system.clone();
+    let start_time = Instant::now();
+    let observe_clock = clock.clone();
     tokio::spawn(
         (async move {
-            let result = observer(config_clone, system_clone, clock).await;
+            let result = observer(config_clone, system_clone, observe_clock, start_time).await;
             if let Err(ref e) = result {
                 warn!("Abnormal termination of the state observer: {e}");
                 warn!("The state observer will not be available");
@@ -228,7 +232,7 @@ pub fn spawn<
     );
     tokio::spawn(
         (async move {
-            let result = controller(config, system).await;
+            let result = controller(config, system, clock, start_time).await;
             if let Err(ref e) = result {
                 warn!("Abnormal termination of control socket: {e}");
                 warn!("Control socket will not be availabe");
@@ -239,9 +243,14 @@ pub fn spawn<
     );
 }
 
-async fn controller<TimeController: StdController + Send + Sync + 'static>(
+async fn controller<
+    C: 'static + Clock<TAI> + Send,
+    TimeController: StdController + Send + Sync + 'static,
+>(
     config: Config,
     system: Arc<System<TimeController>>,
+    clock: C,
+    start_time: Instant,
 ) -> std::io::Result<()>
 where
     Arc<System<TimeController>>: Send,
@@ -283,7 +292,9 @@ where
 
         let config = config.clone();
         let system = system.clone();
-        let fut = async move { handle_request(&mut stream, system, config).await };
+        let clock = clock.clone();
+        let fut =
+            async move { handle_request(&mut stream, system, config, clock, start_time).await };
 
         tokio::spawn(async move {
             match tokio::time::timeout(timeout, fut).await {
@@ -297,10 +308,15 @@ where
     Ok(())
 }
 
-async fn handle_request<TimeController: StdController + Send + Sync>(
+async fn handle_request<
+    C: 'static + Clock<TAI> + Send,
+    TimeController: StdController + Send + Sync,
+>(
     stream: &mut (impl tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin),
     system: Arc<System<TimeController>>,
     config: Arc<Config>,
+    clock: C,
+    start_time: Instant,
 ) -> std::io::Result<()>
 where
     TimeController::LinkConfig: From<LinkConfig>,
@@ -311,14 +327,26 @@ where
     let request: ControlRequest =
         crate::daemon::sockets::read_json(&mut stream.take(REQUEST_LIMIT), &mut request).await?;
 
-    match request {
+    let response = match request {
+        ControlRequest::Observe => ControlResponse::Observed(Box::new(ObservableState {
+            program: ProgramData::with_dynamics(
+                start_time.elapsed().as_secs_f64(),
+                clock.now().expect("Unable to get current time"),
+            ),
+            servers: system.servers(),
+            spawners: system.spawners(),
+            clocks: system.clocks(),
+            global_ntp: system.ntp_state(),
+        })),
         ControlRequest::DeleteLink(id) => {
             system.remove_link(id);
             trace!("Handled request to delete link {:?}", id);
+            ControlResponse::Ok
         }
         ControlRequest::DeleteSpawner(id) => {
             system.remove_spawner(id);
             trace!("Handled request to delete spawner {:?}", id);
+            ControlResponse::Ok
         }
         #[expect(
             clippy::field_reassign_with_default,
@@ -342,6 +370,7 @@ where
             system.add_spawner(Box::new(NtpSpawner::new(
                 source_config.generate_spawner_config(&config),
             )));
+            ControlResponse::Ok
         }
         #[expect(
             clippy::field_reassign_with_default,
@@ -386,10 +415,11 @@ where
             };
 
             system.add_spawner(spawner);
+            ControlResponse::Ok
         }
-    }
+    };
 
-    crate::daemon::sockets::write_json(stream, &ControlResponse::Ok).await?;
+    crate::daemon::sockets::write_json(stream, &response).await?;
 
     Ok(())
 }
@@ -401,11 +431,11 @@ async fn observer<
     config: ObservabilityConfig,
     system: Arc<System<TimeController>>,
     clock: C,
+    start_time: Instant,
 ) -> std::io::Result<()>
 where
     Arc<System<TimeController>>: Send,
 {
-    let start_time = Instant::now();
     let timeout = std::time::Duration::from_millis(500);
 
     let Some(path) = config.observation_path else {
