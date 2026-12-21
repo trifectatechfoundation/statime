@@ -413,12 +413,12 @@ Controls for how the system clock is steered:
     is experimental and may change in backwards incompatible ways. It is
     primarily intended for experts trying to tune the algorithm.
 
-`jump-threshold` = *duration* (**"10s"**)
+`jump-threshold` = *duration* (**"1s"**)
 :   How large the clock offset needs to be before we make a jump. This setting
     is experimental and may change in backwards incompatible ways. It is
     primarily intended for experts trying to tune the algorithm.
 
-`slew-time-constant` = *duration* (**"8s"**)
+`slew-time-constant` = *duration* (**"5m"**)
 :   The amount of time to spread slewing over. This gives a typical time scale
     to reduce the offset error by about two thirds using slews. This setting is
     experimental and may change in backwards incompatible ways. It is primarily
@@ -429,7 +429,7 @@ Controls for how the system clock is steered:
     setting is experimental and may change in backwards incompatible ways. It
     is primarily intended for experts trying to tune the algorithm.
 
-`initial-wander` = *amount* (**1e-8**)
+`initial-wander` = *amount* (**2e-9**)
 :   Initial estimate of how much the frequency of the clock wanders, as
     fractions of a second per second. This setting is experimental and may
     change in backwards incompatible ways. It is primarily intended for experts

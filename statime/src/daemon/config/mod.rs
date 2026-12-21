@@ -107,7 +107,7 @@ pub struct SystemClockConfig {
     #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub startup_end_threshold: Positive<ConfigurableDuration>,
     /// How large does the offset need to be before we do a jump? (experimental)
-    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 10.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub jump_threshold: Positive<ConfigurableDuration>,
     /// How large does a jump need to be to happen, relative to the uncertainty
     /// of currently observed offset. (experimental)
@@ -115,13 +115,13 @@ pub struct SystemClockConfig {
     pub jump_certainty_threshold: NonNegative<f64>,
     /// Amount of time to spread slewing over. This gives a typical time scale
     /// to reduce the offset error by about two thirds using slews. (experimental)
-    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 8.0 }))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Minute, duration: 5.0 }))]
     pub slew_time_constant: Positive<ConfigurableDuration>,
     /// Offset and offset uncertainty below which we consider the clock synchronized. (experimental)
     #[config(default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
     pub synchronized_threshold: Positive<ConfigurableDuration>,
     /// Initial estimate of the wander of the clock, as fractions of a second per second. (experimental)
-    #[config(default = Positive::unchecked_new(1e-8))]
+    #[config(default = Positive::unchecked_new(2e-9))]
     pub initial_wander: Positive<f64>,
 }
 

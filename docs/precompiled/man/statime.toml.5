@@ -498,13 +498,13 @@ This setting is experimental and may change in backwards incompatible
 ways.
 It is primarily intended for experts trying to tune the algorithm.
 .TP
-\f[V]jump-threshold\f[R] = \f[I]duration\f[R] (\f[B]\[lq]10s\[rq]\f[R])
+\f[V]jump-threshold\f[R] = \f[I]duration\f[R] (\f[B]\[lq]1s\[rq]\f[R])
 How large the clock offset needs to be before we make a jump.
 This setting is experimental and may change in backwards incompatible
 ways.
 It is primarily intended for experts trying to tune the algorithm.
 .TP
-\f[V]slew-time-constant\f[R] = \f[I]duration\f[R] (\f[B]\[lq]8s\[rq]\f[R])
+\f[V]slew-time-constant\f[R] = \f[I]duration\f[R] (\f[B]\[lq]5m\[rq]\f[R])
 The amount of time to spread slewing over.
 This gives a typical time scale to reduce the offset error by about two
 thirds using slews.
@@ -518,7 +518,7 @@ This setting is experimental and may change in backwards incompatible
 ways.
 It is primarily intended for experts trying to tune the algorithm.
 .TP
-\f[V]initial-wander\f[R] = \f[I]amount\f[R] (\f[B]1e-8\f[R])
+\f[V]initial-wander\f[R] = \f[I]amount\f[R] (\f[B]2e-9\f[R])
 Initial estimate of how much the frequency of the clock wanders, as
 fractions of a second per second.
 This setting is experimental and may change in backwards incompatible
