@@ -3,13 +3,16 @@ use std::{path::PathBuf, process::ExitCode};
 use tokio::runtime::Builder;
 
 use crate::{
-    cli::{link::LinkArgs, run::RunArgs, source::SourceArgs, status::StatusArgs},
+    cli::{
+        link::LinkArgs, run::RunArgs, server::ServerArgs, source::SourceArgs, status::StatusArgs,
+    },
     force_sync::force_sync,
 };
 
 mod link;
 mod list;
 pub(crate) mod run;
+mod server;
 mod source;
 mod status;
 mod util;
@@ -48,6 +51,11 @@ pub fn main() -> ExitCode {
             .unwrap_or(ExitCode::SUCCESS),
         Some(StatimeCliCommand::Source(source_args)) => {
             run_on_current_thread(source::run(args.config.as_deref(), source_args))
+                .err()
+                .unwrap_or(ExitCode::SUCCESS)
+        }
+        Some(StatimeCliCommand::Server(server_args)) => {
+            run_on_current_thread(server::run(args.config.as_deref(), server_args))
                 .err()
                 .unwrap_or(ExitCode::SUCCESS)
         }
@@ -102,6 +110,9 @@ enum StatimeCliCommand {
     /// Commands to manipulate sources
     #[command(aliases = ["sources"])]
     Source(SourceArgs),
+    /// Commands for listing servers
+    #[command(aliases = ["servers"])]
+    Server(ServerArgs),
     /// Commands to manipulate links
     #[command(aliases = ["links"])]
     Link(LinkArgs),
