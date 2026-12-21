@@ -10,7 +10,6 @@ use crate::{
 };
 
 mod link;
-mod list;
 pub(crate) mod run;
 mod server;
 mod source;
@@ -46,9 +45,6 @@ pub fn main() -> ExitCode {
                 .err()
                 .unwrap_or(ExitCode::SUCCESS)
         }
-        Some(StatimeCliCommand::List) => run_on_current_thread(list::run(args.config.as_deref()))
-            .err()
-            .unwrap_or(ExitCode::SUCCESS),
         Some(StatimeCliCommand::Source(source_args)) => {
             run_on_current_thread(source::run(args.config.as_deref(), source_args))
                 .err()
@@ -103,8 +99,6 @@ enum StatimeCliCommand {
     /// readable text or by outputting the current status of all metrics known
     /// to the daemon. See the --format option to control this.
     Status(StatusArgs),
-    /// List sources and links
-    List,
     /// Force a manual synchronization of the clock
     ForceSync,
     /// Commands to manipulate sources

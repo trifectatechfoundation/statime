@@ -35,7 +35,7 @@ pub struct LinkId(ClockId, ClockId, usize);
 
 impl core::fmt::Display for LinkId {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        write!(f, "({}, {}, {})", self.0, self.1, self.2)
+        write!(f, "{}", self.2)
     }
 }
 

@@ -16,6 +16,11 @@ address = "ntpd-rs.pool.ntp.org"
 count = 4
 iburst = true
 
+[[source]]
+type = "ntp"
+address = "ntppool.time.nl"
+iburst = true
+
 # Alternative configuration for IPv6 only machines
 #[[source]]
 #type = "ntp-pool"

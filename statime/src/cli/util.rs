@@ -10,6 +10,17 @@ use crate::daemon::{
     observer::{ControlRequest, ControlResponse},
 };
 
+pub(crate) struct Optional<T>(pub Option<T>);
+
+impl<T: core::fmt::Display> core::fmt::Display for Optional<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self.0.as_ref() {
+            Some(v) => v.fmt(f),
+            None => f.pad(""),
+        }
+    }
+}
+
 pub(crate) fn load_config_with_fallback(config: Option<&Path>) -> Config {
     let config = Config::from_args(config.as_ref(), None, vec![], vec![]);
 

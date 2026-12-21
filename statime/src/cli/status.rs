@@ -80,40 +80,6 @@ fn print_state_plain(output: &ObservableState) {
         println!();
         println!();
     }
-    println!("Sources:");
-    for link in output
-        .spawners
-        .iter()
-        .flat_map(|spawner| spawner.driven_links.iter())
-    {
-        println!();
-        if let Some(network_address) = &link.network_address {
-            println!(
-                "{}: {} {} ({})",
-                link.source_type, link.name, network_address, link.link_id
-            );
-        } else {
-            println!("{}: {} ({})", link.source_type, link.name, link.link_id);
-        }
-        println!("\tOffset:\t\t\t{:+.6}", link.offset.as_seconds());
-        if let Some(delay) = link.delay {
-            println!("\tDelay:\t\t\t{:.6}", delay.as_seconds());
-        }
-
-        if let Some(request_interval) = link.request_interval {
-            println!(
-                "\tRequest interval:\t\t{:.0}s",
-                request_interval.as_secs_f64(),
-            );
-        }
-
-        if let Some(last_measurement) = link.last_measurement {
-            println!(
-                "\tTime since last measurement: {:.0}s",
-                (output.program.now - last_measurement).as_seconds()
-            );
-        }
-    }
 }
 
 #[cfg(test)]

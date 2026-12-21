@@ -6,6 +6,7 @@
 //! representing offsets between clocks.
 
 use core::{
+    fmt::Alignment,
     marker::PhantomData,
     ops::{Add, AddAssign, Div, Mul, MulAssign, Neg, Sub, SubAssign},
 };
@@ -318,16 +319,107 @@ impl core::fmt::Debug for Duration {
     }
 }
 
+#[cfg(not(feature = "std"))]
 impl core::fmt::Display for Duration {
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "Loss of precision isn't important for debug printing."
-    )]
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        f.write_fmt(format_args!(
-            "{}s",
-            ((self.0 as f64) / ((1u128 << 64) as f64))
-        ))
+        let seconds = self.as_seconds();
+
+        let (value, unit) = if seconds.abs() > 3600.0 {
+            (seconds / 3600.0, "h")
+        } else if seconds.abs() > 60.0 {
+            (seconds / 60.0, "m")
+        } else if seconds.abs() > 0.5 {
+            (seconds, "s")
+        } else if seconds.abs() > 0.0005 {
+            (seconds * 1e3, "ms")
+        } else if seconds.abs() > 0.0000005 {
+            (seconds * 1e6, "us")
+        } else {
+            (seconds * 1e9, "ns")
+        };
+
+        match (f.precision(), f.sign_plus()) {
+            (None, true) => write!(f, "{value:+}{unit}"),
+            (None, false) => write!(f, "{value}{unit}"),
+            (Some(precision), true) => {
+                write!(f, "{value:+.precision$}{unit}", precision = precision)
+            }
+            (Some(precision), false) => {
+                write!(f, "{value:.precision$}{unit}", precision = precision)
+            }
+        }
+    }
+}
+
+#[cfg(feature = "std")]
+impl core::fmt::Display for Duration {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        use core::fmt::Write;
+
+        let seconds = self.as_seconds();
+
+        let (value, unit) = if seconds.abs() > 3600.0 {
+            (seconds / 3600.0, "h")
+        } else if seconds.abs() > 60.0 {
+            (seconds / 60.0, "m")
+        } else if seconds.abs() > 0.5 {
+            (seconds, "s")
+        } else if seconds.abs() > 0.000_5 {
+            (seconds * 1e3, "ms")
+        } else if seconds.abs() > 0.000_000_5 {
+            (seconds * 1e6, "us")
+        } else {
+            (seconds * 1e9, "ns")
+        };
+
+        let inner = match (f.precision(), f.sign_plus()) {
+            (None, true) => std::format!("{value:+}{unit}"),
+            (None, false) => std::format!("{value}{unit}"),
+            (Some(precision), true) => {
+                std::format!("{value:+.precision$}{unit}", precision = precision)
+            }
+            (Some(precision), false) => {
+                std::format!("{value:.precision$}{unit}", precision = precision)
+            }
+        };
+
+        match (f.width(), f.align()) {
+            (None, _) => f.write_str(&inner),
+            (Some(width), Some(Alignment::Right)) => {
+                // Save one character of padding for the end if the unit is
+                // only 1 character. this results in better alignment when
+                // aligning right.
+                let total = width.saturating_sub(inner.len());
+                for _ in 0..total.saturating_sub(2 - unit.len()) {
+                    f.write_char(f.fill())?;
+                }
+                f.write_str(&inner)?;
+                if unit.len() != 2 && total != 0 {
+                    f.write_char(f.fill())?;
+                }
+                Ok(())
+            }
+            (Some(width), Some(Alignment::Center)) => {
+                let total = width.saturating_sub(inner.len());
+                // round down
+                for _ in 0..total / 2 {
+                    f.write_char(f.fill())?;
+                }
+                f.write_str(&inner)?;
+                // round up to ensure total amount of padding is correct
+                for _ in 0..total.div_ceil(2) {
+                    f.write_char(f.fill())?;
+                }
+                Ok(())
+            }
+            (Some(width), Some(Alignment::Left) | None) => {
+                f.write_str(&inner)?;
+                for _ in 0..width.saturating_sub(inner.len()) {
+                    f.write_char(f.fill())?;
+                }
+                Ok(())
+            }
+        }
     }
 }
 
@@ -591,7 +683,7 @@ impl Default for PollIntervalLimits {
 #[allow(clippy::cast_sign_loss, reason = "Test code")]
 mod tests {
     use core::hash::Hasher;
-    use std::hash::DefaultHasher;
+    use std::{format, hash::DefaultHasher};
 
     use crate::{TAI, UniversalTimestamp};
 
@@ -951,5 +1043,26 @@ mod tests {
             );
             interval = interval.dec(PollIntervalLimits::default());
         }
+    }
+
+    #[test]
+    #[cfg(feature = "std")]
+    fn test_duration_print() {
+        assert_eq!(
+            format!("{:.3}", Duration::from_seconds_nanos(1, 0)),
+            "1.000s"
+        );
+        assert_eq!(
+            format!("{:>5}", Duration::from_seconds_nanos(1, 0)),
+            "  1s "
+        );
+        assert_eq!(
+            format!("{:^8.1}", Duration::from_seconds_nanos(-1, 0)),
+            " -1.0s  "
+        );
+        assert_eq!(
+            format!("{:<+5}", Duration::from_seconds_nanos(1, 0)),
+            "+1s  "
+        );
     }
 }
