@@ -3,6 +3,8 @@ use std::{
     process::ExitCode,
 };
 
+use tokio::io::AsyncWriteExt;
+
 use crate::daemon::{
     Config, ObservableState,
     observer::{ControlRequest, ControlResponse},
@@ -82,6 +84,12 @@ pub(crate) async fn control(
 
             return Err(ExitCode::FAILURE);
         }
+    }
+
+    // shut down from our side to send EOF
+    if let Err(e) = stream.shutdown().await {
+        eprintln!("Failed to close control socket: {e}");
+        return Err(ExitCode::FAILURE);
     }
 
     let mut msg = Vec::with_capacity(16 * 1024);
