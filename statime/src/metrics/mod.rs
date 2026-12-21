@@ -249,6 +249,15 @@ pub fn format_state(w: &mut impl std::fmt::Write, state: &ObservableState) -> st
 
     format_metric(
         w,
+        "statime_offset",
+        "Estimated offset of the current clock",
+        &MetricType::Gauge,
+        Some(Unit::Seconds),
+        collect_clocks!(state, |clock| clock.offset.as_seconds()),
+    )?;
+
+    format_metric(
+        w,
         "statime_precision",
         "Estimated precision of the current clock",
         &MetricType::Gauge,

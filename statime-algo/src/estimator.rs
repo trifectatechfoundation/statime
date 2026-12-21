@@ -638,6 +638,7 @@ impl<Storage: KalmanStorageBase> EstimatorState<Storage> {
     pub fn clock_snapshot(&self, id: ClockId) -> Result<TimeSnapshot, AlgoError> {
         let clock_info = self.get_clock_info(id)?;
         Ok(TimeSnapshot {
+            offset: Duration::from_f64_seconds(self.state[(clock_info.offset_index(), 0)]),
             precision: Duration::from_seconds_nanos(0, 1),
             root_delay: Duration::ZERO,
             variance_base_time: self.time,

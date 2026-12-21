@@ -1,5 +1,6 @@
 #![warn(clippy::missing_const_for_fn)]
 use crate::{
+    NTP_ROOT_DISPERSION_SD,
     io::NonBlockingWrite,
     packet::NtpLeapIndicator,
     system::NtpServerInfo,
@@ -215,10 +216,10 @@ impl NtpHeaderV5 {
                 authnak: false,
             },
             root_delay: server_info.time_snapshot.root_delay.into(),
-            root_dispersion: server_info
-                .time_snapshot
-                .uncertainty(recv_timestamp.into())
-                .into(),
+            root_dispersion: (server_info.time_snapshot.uncertainty(recv_timestamp.into())
+                * NTP_ROOT_DISPERSION_SD
+                + server_info.time_snapshot.offset.abs())
+            .into(),
             server_cookie: NtpServerCookie::new_random(),
             client_cookie: input.client_cookie,
             receive_timestamp: recv_timestamp,

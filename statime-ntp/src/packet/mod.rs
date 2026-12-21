@@ -273,8 +273,9 @@ impl NtpHeaderV3V4 {
             precision: server_info.time_snapshot.precision.log2(),
             root_delay: server_info.time_snapshot.root_delay.into(),
             root_dispersion: (server_info.time_snapshot.uncertainty(recv_timestamp.into())
-                * NTP_ROOT_DISPERSION_SD)
-                .into(),
+                * NTP_ROOT_DISPERSION_SD
+                + server_info.time_snapshot.offset.abs())
+            .into(),
             // Timestamp must be last to make it as accurate as possible.
             transmit_timestamp: clock.now().expect("Failed to read time").into(),
             leap: if server_info.ntp_snapshot.stratum < 16 {

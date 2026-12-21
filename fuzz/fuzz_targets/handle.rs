@@ -111,6 +111,7 @@ fuzz_target!(|parts: (
                 bloom_filter: BloomFilter::new(),
             },
             time_snapshot: TimeSnapshot {
+                offset: statime_base::Duration::ZERO,
                 precision: statime_base::Duration::from_f64_seconds(0.00001),
                 root_delay: statime_base::Duration::from_f64_seconds(0.01),
                 variance_base_time: statime_base::Timestamp::UNIX_EPOCH

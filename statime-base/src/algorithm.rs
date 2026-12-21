@@ -350,6 +350,8 @@ pub struct Measurement {
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct TimeSnapshot {
+    /// Offset of the local clock
+    pub offset: Duration,
     /// Precision of the local clock
     pub precision: Duration,
     /// Current root delay
@@ -391,6 +393,7 @@ impl TimeSnapshot {
 impl Default for TimeSnapshot {
     fn default() -> Self {
         Self {
+            offset: Duration::ZERO,
             precision: Duration::from_seconds_nanos(0, 1),
             root_delay: Duration::ZERO,
             variance_base_time: Timestamp::UNIX_EPOCH,
