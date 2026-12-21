@@ -3,6 +3,8 @@ use std::{
     fmt::{self, Display},
     marker::PhantomData,
     net::{AddrParseError, IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+    num::ParseIntError,
+    str::FromStr,
 };
 
 use serde::{
@@ -21,6 +23,25 @@ pub(crate) struct NetworkAddress {
     pub(crate) server: String,
     pub(crate) port: Option<u16>,
 }
+
+#[derive(Debug)]
+pub(crate) enum NetworkAddressParseError {
+    InvalidPort(ParseIntError),
+    InvalidSocketAddr(AddrParseError),
+}
+
+impl std::fmt::Display for NetworkAddressParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            NetworkAddressParseError::InvalidPort(p) => write!(f, "Invalid port: {}", p),
+            NetworkAddressParseError::InvalidSocketAddr(s) => {
+                write!(f, "Invalid socket address: {}", s)
+            }
+        }
+    }
+}
+
+impl std::error::Error for NetworkAddressParseError {}
 
 impl Serialize for NetworkAddress {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -44,6 +65,16 @@ impl<'de> Deserialize<'de> for NetworkAddress {
     {
         let raw_address = String::deserialize(deserializer)?;
 
+        raw_address
+            .parse::<NetworkAddress>()
+            .map_err(serde::de::Error::custom)
+    }
+}
+
+impl FromStr for NetworkAddress {
+    type Err = NetworkAddressParseError;
+
+    fn from_str(raw_address: &str) -> Result<Self, Self::Err> {
         if raw_address.split(':').count() > 2 {
             // Ipv6, parse it
             match raw_address.parse::<SocketAddr>() {
@@ -60,18 +91,21 @@ impl<'de> Deserialize<'de> for NetworkAddress {
                             port: None,
                         })
                     } else {
-                        Err(serde::de::Error::custom(e))
+                        Err(NetworkAddressParseError::InvalidSocketAddr(e))
                     }
                 }
             }
         } else if let Some((server_name, port)) = raw_address.split_once(':') {
             Ok(NetworkAddress {
                 server: server_name.into(),
-                port: Some(port.parse().map_err(serde::de::Error::custom)?),
+                port: Some(
+                    port.parse()
+                        .map_err(NetworkAddressParseError::InvalidPort)?,
+                ),
             })
         } else {
             Ok(NetworkAddress {
-                server: raw_address,
+                server: raw_address.into(),
                 port: None,
             })
         }

@@ -55,7 +55,6 @@ async fn observe_from_socket(observe_socket: PathBuf) -> Result<ObservableState,
     )
 }
 
-#[expect(unused)]
 pub(crate) async fn control(
     config: Config,
     command: &ControlRequest,
