@@ -1,5 +1,6 @@
 use clap::{ArgAction, Parser, Subcommand};
 use std::{path::PathBuf, process::ExitCode};
+use tokio::runtime::Builder;
 
 use crate::{
     cli::{link::LinkArgs, run::RunArgs, source::SourceArgs, status::StatusArgs},
@@ -14,22 +15,46 @@ mod status;
 mod util;
 mod validate;
 
-pub fn main() -> std::io::Result<ExitCode> {
+pub fn run_on_current_thread(
+    fut: impl Future<Output = Result<(), ExitCode>>,
+) -> Result<(), ExitCode> {
+    match Builder::new_current_thread().enable_all().build() {
+        Ok(rt) => rt.block_on(fut),
+        Err(e) => {
+            eprintln!("Internal error: could not start runtime: {e}");
+            Err(ExitCode::FAILURE)
+        }
+    }
+}
+
+pub fn main() -> ExitCode {
     let args = StatimeCli::parse();
 
     match args.command {
-        Some(StatimeCliCommand::Run(run_args)) => Ok(run::run(args.config.as_deref(), &run_args)),
-        Some(StatimeCliCommand::Validate) => Ok(validate::run(args.config.as_deref())),
-        Some(StatimeCliCommand::ForceSync) => force_sync(args.config.as_deref()),
+        Some(StatimeCliCommand::Run(run_args)) => run::run(args.config.as_deref(), &run_args),
+        Some(StatimeCliCommand::Validate) => validate::run(args.config.as_deref()),
+        Some(StatimeCliCommand::ForceSync) => {
+            run_on_current_thread(force_sync(args.config.as_deref()))
+                .err()
+                .unwrap_or(ExitCode::SUCCESS)
+        }
         Some(StatimeCliCommand::Status(status_args)) => {
-            status::run(args.config.as_deref(), status_args.format)
+            run_on_current_thread(status::run(args.config.as_deref(), status_args.format))
+                .err()
+                .unwrap_or(ExitCode::SUCCESS)
         }
-        Some(StatimeCliCommand::List) => list::run(args.config.as_deref()),
+        Some(StatimeCliCommand::List) => run_on_current_thread(list::run(args.config.as_deref()))
+            .err()
+            .unwrap_or(ExitCode::SUCCESS),
         Some(StatimeCliCommand::Source(source_args)) => {
-            source::run(args.config.as_deref(), source_args)
+            run_on_current_thread(source::run(args.config.as_deref(), source_args))
+                .err()
+                .unwrap_or(ExitCode::SUCCESS)
         }
-        Some(StatimeCliCommand::Link(link_args)) => link::run(args.config.as_deref(), link_args),
-        None => Ok(ExitCode::SUCCESS),
+        Some(StatimeCliCommand::Link(link_args)) => link::run(args.config.as_deref(), link_args)
+            .err()
+            .unwrap_or(ExitCode::SUCCESS),
+        None => ExitCode::SUCCESS,
     }
 }
 

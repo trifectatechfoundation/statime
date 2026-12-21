@@ -17,13 +17,13 @@ enum LinkCommand {
     Remove(RemoveArgs),
 }
 
-pub fn run(config: Option<&Path>, args: LinkArgs) -> std::io::Result<ExitCode> {
+pub fn run(config: Option<&Path>, args: LinkArgs) -> Result<(), ExitCode> {
     match args.command {
         Some(LinkCommand::Remove(rm_args)) => run_remove(config, rm_args),
-        None => Ok(ExitCode::SUCCESS),
+        None => Ok(()),
     }
 }
 
-fn run_remove(_config: Option<&Path>, _args: RemoveArgs) -> std::io::Result<ExitCode> {
+fn run_remove(_config: Option<&Path>, _args: RemoveArgs) -> Result<(), ExitCode> {
     todo!()
 }

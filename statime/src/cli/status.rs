@@ -1,13 +1,8 @@
-use std::{
-    fmt,
-    path::{Path, PathBuf},
-    process::ExitCode,
-};
+use std::{fmt, path::Path, process::ExitCode};
 
 use clap::{Args, ValueEnum};
-use tokio::runtime::Builder;
 
-use crate::daemon::{Config, ObservableState};
+use crate::{cli::util::observe, daemon::ObservableState};
 
 #[derive(Debug, Args)]
 pub struct StatusArgs {
@@ -35,46 +30,11 @@ impl fmt::Display for Format {
     }
 }
 
-pub fn run(config: Option<&Path>, format: Format) -> std::io::Result<ExitCode> {
-    let config = Config::from_args(config.as_ref(), false, vec![], vec![]);
-
-    if let Err(ref e) = config {
-        println!("Warning: Unable to load configuration file: {e}");
-    }
-
-    let config = config.unwrap_or_default();
-
-    let observation = config
-        .observability
-        .observation_path
-        .unwrap_or_else(|| PathBuf::from("/var/run/statime/observe"));
-
-    Builder::new_current_thread()
-        .enable_all()
-        .build()?
-        .block_on(async { print_state(format, observation).await })
+pub async fn run(config: Option<&Path>, format: Format) -> Result<(), ExitCode> {
+    print_state(format, observe(config).await?)
 }
 
-async fn print_state(print: Format, observe_socket: PathBuf) -> Result<ExitCode, std::io::Error> {
-    let mut stream = match tokio::net::UnixStream::connect(&observe_socket).await {
-        Ok(stream) => stream,
-        Err(e) => {
-            eprintln!("Could not open socket at {}: {e}", observe_socket.display(),);
-            return Ok(ExitCode::FAILURE);
-        }
-    };
-
-    let mut msg = Vec::with_capacity(16 * 1024);
-    let mut output =
-        match crate::daemon::sockets::read_json::<ObservableState>(&mut stream, &mut msg).await {
-            Ok(output) => output,
-            Err(e) => {
-                eprintln!("Failed to read state from observation socket: {e}");
-
-                return Ok(ExitCode::FAILURE);
-            }
-        };
-
+fn print_state(print: Format, mut output: ObservableState) -> Result<(), ExitCode> {
     match print {
         Format::Plain => {
             // Sort sources by address and then id (to deal with pools), servers just by address
@@ -98,14 +58,14 @@ async fn print_state(print: Format, observe_socket: PathBuf) -> Result<ExitCode,
             if let Err(e) = crate::metrics::format_state(&mut buf, &output) {
                 eprintln!("Failed to encode prometheus data: {e}");
 
-                return Ok(ExitCode::FAILURE);
+                return Err(ExitCode::FAILURE);
             }
 
             println!("{buf}");
         }
     }
 
-    Ok(ExitCode::SUCCESS)
+    Ok(())
 }
 
 #[expect(
@@ -232,51 +192,16 @@ fn print_state_plain(output: &ObservableState) {
 
 #[cfg(test)]
 mod tests {
-    use std::{collections::HashMap, os::unix::prelude::PermissionsExt};
+    use std::collections::HashMap;
 
     use statime_ntp::NtpSnapshot;
 
-    use crate::{
-        daemon::{
-            config::ObservabilityConfig,
-            observer::ProgramData,
-            sockets::{create_unix_socket_with_permissions, write_json},
-        },
-        test::alloc_port,
-    };
+    use crate::daemon::observer::ProgramData;
 
     use super::*;
 
-    async fn write_socket_helper<T: serde::Serialize>(
-        command: Format,
-        value: T,
-    ) -> std::io::Result<Result<ExitCode, std::io::Error>> {
-        let config: ObservabilityConfig = ObservabilityConfig::default();
-
-        // be careful with copying: tests run concurrently and should use a unique socket name!
-        let path = std::env::temp_dir().join(format!("ntp-test-stream-{}", alloc_port()));
-        if path.exists() {
-            std::fs::remove_file(&path).unwrap();
-        }
-
-        let permissions: std::fs::Permissions =
-            PermissionsExt::from_mode(config.observation_permissions);
-
-        let sources_listener = create_unix_socket_with_permissions(&path, permissions)?;
-
-        let fut = super::print_state(command, path);
-        let handle = tokio::spawn(fut);
-
-        let (mut stream, _addr) = sources_listener.accept().await?;
-        write_json(&mut stream, &value).await?;
-
-        let result = handle.await.unwrap();
-
-        Ok(result)
-    }
-
     #[tokio::test]
-    async fn test_control_socket_source() -> std::io::Result<()> {
+    async fn test_print_plain() -> std::io::Result<()> {
         let value = ObservableState {
             program: ProgramData::default(),
             servers: vec![],
@@ -284,18 +209,15 @@ mod tests {
             clocks: HashMap::new(),
             global_ntp: NtpSnapshot::default(),
         };
-        let result = write_socket_helper(Format::Plain, value).await?;
+        let result = print_state(Format::Plain, value);
 
-        assert_eq!(
-            format!("{:?}", result.unwrap()),
-            format!("{:?}", ExitCode::SUCCESS)
-        );
+        assert!(result.is_ok());
 
         Ok(())
     }
 
     #[tokio::test]
-    async fn test_control_socket_prometheus() -> std::io::Result<()> {
+    async fn test_print_prometheus() -> std::io::Result<()> {
         let value = ObservableState {
             program: ProgramData::default(),
             servers: vec![],
@@ -303,25 +225,9 @@ mod tests {
             clocks: HashMap::new(),
             global_ntp: NtpSnapshot::default(),
         };
-        let result = write_socket_helper(Format::Prometheus, value).await?;
+        let result = print_state(Format::Prometheus, value);
 
-        assert_eq!(
-            format!("{:?}", result.unwrap()),
-            format!("{:?}", ExitCode::SUCCESS)
-        );
-
-        Ok(())
-    }
-
-    #[tokio::test]
-    async fn test_control_socket_source_invalid_input() -> std::io::Result<()> {
-        let value = 42u32;
-        let result = write_socket_helper(Format::Plain, value).await?;
-
-        assert_eq!(
-            format!("{:?}", result.unwrap()),
-            format!("{:?}", ExitCode::FAILURE)
-        );
+        assert!(result.is_ok());
 
         Ok(())
     }

@@ -22,18 +22,19 @@ enum SourceCommand {
     Remove(RemoveArgs),
 }
 
-pub fn run(config: Option<&Path>, args: SourceArgs) -> std::io::Result<ExitCode> {
+#[expect(clippy::unused_async)]
+pub async fn run(config: Option<&Path>, args: SourceArgs) -> Result<(), ExitCode> {
     match args.command {
         Some(SourceCommand::Add(add_args)) => run_add(config, add_args),
         Some(SourceCommand::Remove(rm_args)) => run_remove(config, rm_args),
-        None => Ok(ExitCode::SUCCESS),
+        None => Ok(()),
     }
 }
 
-fn run_add(_config: Option<&Path>, _args: AddArgs) -> std::io::Result<ExitCode> {
+fn run_add(_config: Option<&Path>, _args: AddArgs) -> Result<(), ExitCode> {
     todo!()
 }
 
-fn run_remove(_config: Option<&Path>, _args: RemoveArgs) -> std::io::Result<ExitCode> {
+fn run_remove(_config: Option<&Path>, _args: RemoveArgs) -> Result<(), ExitCode> {
     todo!()
 }

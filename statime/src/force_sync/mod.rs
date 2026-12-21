@@ -10,7 +10,6 @@ use algorithm::SingleShotController;
 use clock_steering::unix::UnixClock;
 use statime_base::{Clock, ClockId, Duration, TAI};
 use statime_config::Positive;
-use tokio::runtime::Builder;
 
 use crate::daemon::{
     clock::NtpClockWrapper,
@@ -125,7 +124,7 @@ impl<C: Clock<TAI>> SingleShotController<C> {
     clippy::too_many_lines,
     reason = "function is relatively straightforward and has no easy extractions"
 )]
-pub(crate) fn force_sync(config: Option<&Path>) -> std::io::Result<ExitCode> {
+pub(crate) async fn force_sync(config: Option<&Path>) -> Result<(), ExitCode> {
     let (config, _) = initialize_logging_parse_config(
         Some(LogLevel::Warn),
         config,
@@ -139,119 +138,120 @@ pub(crate) fn force_sync(config: Option<&Path>) -> std::io::Result<ExitCode> {
 
     if !std::io::stdin().is_terminal() {
         eprintln!("This command must be run interactively");
-        return Ok(ExitCode::FAILURE);
+        return Err(ExitCode::FAILURE);
     }
 
     println!("Determining current time...");
 
-    Builder::new_current_thread()
-        .enable_all()
-        .build()?
-        .block_on(async {
-            // Count number of sources
-            let mut total_sources = 0;
-            for source in &config.sources {
-                match source {
-                    SourceConfig::ChronySock(_)
-                    | SourceConfig::NtpServer(_)
-                    | SourceConfig::NtpNtsServer(_) => total_sources += 1,
-                    #[cfg(target_os = "linux")]
-                    SourceConfig::Csptp(_) => total_sources += 1,
-                    #[cfg(feature = "pps")]
-                    SourceConfig::Pps(_) => {} // PPS sources don't count
-                    SourceConfig::NtpPool(cfg) => total_sources += cfg.count,
-                    SourceConfig::NtpNtsPool(cfg) => total_sources += cfg.count,
-                }
+    // Count number of sources
+    let mut total_sources = 0;
+    for source in &config.sources {
+        match source {
+            SourceConfig::ChronySock(_)
+            | SourceConfig::NtpServer(_)
+            | SourceConfig::NtpNtsServer(_) => total_sources += 1,
+            #[cfg(target_os = "linux")]
+            SourceConfig::Csptp(_) => total_sources += 1,
+            #[cfg(feature = "pps")]
+            SourceConfig::Pps(_) => {} // PPS sources don't count
+            SourceConfig::NtpPool(cfg) => total_sources += cfg.count,
+            SourceConfig::NtpNtsPool(cfg) => total_sources += cfg.count,
+        }
+    }
+
+    let clock = NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME);
+    let controller = SingleShotController::new(
+        clock.clone(),
+        config
+            .filter
+            .minimum_agreeing_sources
+            .map_or(1, Positive::into_inner),
+        total_sources,
+    );
+
+    let system = System::new(
+        clock,
+        controller,
+        ClockId::new(),
+        SystemConfig {
+            minimum_retry_timeout: std::time::Duration::from_secs(1),
+            maximum_retry_timeout: std::time::Duration::from_mins(10),
+        },
+        config.generate_ntp_config(),
+        config.generate_keyset_config(),
+        #[cfg(target_os = "linux")]
+        config.generate_csptp_config(),
+    );
+
+    for source in &config.sources {
+        match source {
+            config::SourceConfig::NtpServer(source_config) => {
+                system.add_spawner(Box::new(NtpSpawner::new(
+                    source_config.generate_spawner_config(&config),
+                )));
             }
-
-            let clock = NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME);
-            let controller = SingleShotController::new(
-                clock.clone(),
-                config
-                    .filter
-                    .minimum_agreeing_sources
-                    .map_or(1, Positive::into_inner),
-                total_sources,
-            );
-
-            let system = System::new(
-                clock,
-                controller,
-                ClockId::new(),
-                SystemConfig {
-                    minimum_retry_timeout: std::time::Duration::from_secs(1),
-                    maximum_retry_timeout: std::time::Duration::from_mins(10),
-                },
-                config.generate_ntp_config(),
-                config.generate_keyset_config(),
-                #[cfg(target_os = "linux")]
-                config.generate_csptp_config(),
-            );
-
-            for source in &config.sources {
-                match source {
-                    config::SourceConfig::NtpServer(source_config) => {
-                        system.add_spawner(Box::new(NtpSpawner::new(
-                            source_config.generate_spawner_config(&config),
-                        )));
+            config::SourceConfig::NtpNtsServer(source_config) => {
+                let config = match source_config.generate_spawner_config(&config) {
+                    Ok(config) => config,
+                    Err(e) => {
+                        tracing::error!("Could not spawn ntp source with nts security: {e}");
+                        return Err(ExitCode::FAILURE);
                     }
-                    config::SourceConfig::NtpNtsServer(source_config) => {
-                        let spawner = match NtpNtsSpawner::new(
-                            source_config.generate_spawner_config(&config)?,
-                        ) {
-                            Ok(spawner) => Box::new(spawner),
-                            Err(e) => {
-                                tracing::error!(
-                                    "Could not spawn ntp source with nts security: {e}"
-                                );
-                                return Ok(ExitCode::FAILURE);
-                            }
-                        };
-                        system.add_spawner(spawner);
+                };
+                let spawner = match NtpNtsSpawner::new(config) {
+                    Ok(spawner) => Box::new(spawner),
+                    Err(e) => {
+                        tracing::error!("Could not spawn ntp source with nts security: {e}");
+                        return Err(ExitCode::FAILURE);
                     }
-                    config::SourceConfig::NtpPool(source_config) => {
-                        system.add_spawner(Box::new(NtpPoolSpawner::new(
-                            source_config.generate_spawner_config(&config),
-                        )));
-                    }
-                    config::SourceConfig::NtpNtsPool(source_config) => {
-                        let spawner = match NtpNtsPoolSpawner::new(
-                            source_config.generate_spawner_config(&config)?,
-                        ) {
-                            Ok(spawner) => Box::new(spawner),
-                            Err(e) => {
-                                tracing::error!(
-                                    "Could not spawn ntp pool source with nts security: {e}"
-                                );
-                                return Ok(ExitCode::FAILURE);
-                            }
-                        };
-                        system.add_spawner(spawner);
-                    }
-                    config::SourceConfig::ChronySock(source_config) => system.add_spawner(
-                        Box::new(SockSpawner::new(source_config.generate_spawner_config())),
-                    ),
-                    #[cfg(feature = "pps")]
-                    config::SourceConfig::Pps(source_config) => {
-                        use crate::daemon::spawn::pps::PpsSpawner;
-
-                        system.add_spawner(Box::new(PpsSpawner::new(
-                            source_config.generate_spawner_config(),
-                        )));
-                    }
-                    #[cfg(target_os = "linux")]
-                    config::SourceConfig::Csptp(source_config) => {
-                        use crate::daemon::spawn::csptp::CsptpSpawner;
-                        system.add_spawner(Box::new(CsptpSpawner::new(
-                            source_config.generate_spawner_config(&config),
-                        )));
-                    }
-                }
+                };
+                system.add_spawner(spawner);
             }
+            config::SourceConfig::NtpPool(source_config) => {
+                system.add_spawner(Box::new(NtpPoolSpawner::new(
+                    source_config.generate_spawner_config(&config),
+                )));
+            }
+            config::SourceConfig::NtpNtsPool(source_config) => {
+                let config = match source_config.generate_spawner_config(&config) {
+                    Ok(config) => config,
+                    Err(e) => {
+                        tracing::error!("Could not spawn ntp source with nts security: {e}");
+                        return Err(ExitCode::FAILURE);
+                    }
+                };
+                let spawner = match NtpNtsPoolSpawner::new(config) {
+                    Ok(spawner) => Box::new(spawner),
+                    Err(e) => {
+                        tracing::error!("Could not spawn ntp pool source with nts security: {e}");
+                        return Err(ExitCode::FAILURE);
+                    }
+                };
+                system.add_spawner(spawner);
+            }
+            config::SourceConfig::ChronySock(source_config) => system.add_spawner(Box::new(
+                SockSpawner::new(source_config.generate_spawner_config()),
+            )),
+            #[cfg(feature = "pps")]
+            config::SourceConfig::Pps(source_config) => {
+                use crate::daemon::spawn::pps::PpsSpawner;
 
-            ::tracing::debug!("Configuration loaded, spawning daemon jobs");
-            let _ = system.run().await;
+                system.add_spawner(Box::new(PpsSpawner::new(
+                    source_config.generate_spawner_config(),
+                )));
+            }
+            #[cfg(target_os = "linux")]
+            config::SourceConfig::Csptp(source_config) => {
+                use crate::daemon::spawn::csptp::CsptpSpawner;
+                system.add_spawner(Box::new(CsptpSpawner::new(
+                    source_config.generate_spawner_config(&config),
+                )));
+            }
+        }
+    }
 
-            Ok(ExitCode::SUCCESS)
-        })
+    ::tracing::debug!("Configuration loaded, spawning daemon jobs");
+    let _ = system.run().await;
+
+    Ok(())
 }
