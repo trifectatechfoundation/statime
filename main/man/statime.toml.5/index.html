@@ -1363,11 +1363,11 @@ have transitioned out of startup. If the clock later goes to a larger
 uncertainty again, it will still be considered out of startup. This setting
 is experimental and may change in backwards incompatible ways. It is
 primarily intended for experts trying to tune the algorithm.</dd>
-<dt><code>jump-threshold</code> = <em>duration</em> (<strong>"10s"</strong>)</dt>
+<dt><code>jump-threshold</code> = <em>duration</em> (<strong>"1s"</strong>)</dt>
 <dd>How large the clock offset needs to be before we make a jump. This setting
 is experimental and may change in backwards incompatible ways. It is
 primarily intended for experts trying to tune the algorithm.</dd>
-<dt><code>slew-time-constant</code> = <em>duration</em> (<strong>"8s"</strong>)</dt>
+<dt><code>slew-time-constant</code> = <em>duration</em> (<strong>"5m"</strong>)</dt>
 <dd>The amount of time to spread slewing over. This gives a typical time scale
 to reduce the offset error by about two thirds using slews. This setting is
 experimental and may change in backwards incompatible ways. It is primarily
@@ -1376,7 +1376,7 @@ intended for experts trying to tune the algorithm.</dd>
 <dd>Offset and uncertainty below which we consider the clock synchronized. This
 setting is experimental and may change in backwards incompatible ways. It
 is primarily intended for experts trying to tune the algorithm.</dd>
-<dt><code>initial-wander</code> = <em>amount</em> (<strong>1e-8</strong>)</dt>
+<dt><code>initial-wander</code> = <em>amount</em> (<strong>2e-9</strong>)</dt>
 <dd>Initial estimate of how much the frequency of the clock wanders, as
 fractions of a second per second. This setting is experimental and may
 change in backwards incompatible ways. It is primarily intended for experts
