@@ -181,7 +181,7 @@ zero_sized_map_values = "warn"
 [workspace.dependencies]
 arbitrary = { version = "1.0" }
 arrayvec = { version = "0.7.8", default-features = false }
-clap = { version = "4.6.10", default-features = false, features = ["std", "help", "usage", "derive"] }
+clap = { version = "4.6.10", default-features = false, features = ["std", "help", "usage", "derive", "error-context"] }
 hickory-resolver = { version = "0.26.0", features = ["dnssec-aws-lc-rs"] }
 libc = "0.2.183"
 libm = "0.2.16"

@@ -4,9 +4,11 @@ use clap::{Args, Subcommand};
 use serde::Serialize;
 use statime_base::Duration;
 
-use crate::cli::util::{Optional, observe};
+use crate::cli::util::{Optional, observe, observe_from_control};
 
 use crate::daemon::ObservableState;
+use crate::daemon::observer::ObservableSpawnerState;
+use crate::daemon::spawn::SpawnerId;
 use crate::{
     cli::util::{control, load_config_with_fallback},
     daemon::{config::NetworkAddress, observer::ControlRequest},
@@ -56,7 +58,34 @@ impl NtsFlag {
 }
 
 #[derive(Debug, Args)]
-pub struct RemoveArgs {}
+pub struct RemoveArgs {
+    #[command(flatten)]
+    target: TargetFlag,
+}
+
+#[derive(Debug, Args)]
+#[group(required = true, multiple = false)]
+struct TargetFlag {
+    /// Remove the source with the given identifier
+    #[arg(short = 'i', long)]
+    id: Option<SpawnerId>,
+
+    /// Remove the source with the given name
+    #[arg(short = 'n', long)]
+    name: Option<String>,
+}
+
+impl TargetFlag {
+    fn matches_spawner(&self, spawner: &ObservableSpawnerState) -> bool {
+        if let Some(sid) = self.id {
+            spawner.id == sid
+        } else if let Some(name) = &self.name {
+            spawner.name.as_ref() == name
+        } else {
+            false
+        }
+    }
+}
 
 #[derive(Debug, Subcommand)]
 enum SourceCommand {
@@ -65,6 +94,7 @@ enum SourceCommand {
     /// Add a new source to the running daemon
     Add(AddArgs),
     /// Remove an existing source from the running daemon
+    #[command(aliases = ["rm"])]
     Remove(RemoveArgs),
 }
 
@@ -72,7 +102,7 @@ pub async fn run(config: Option<&Path>, args: SourceArgs) -> Result<(), ExitCode
     match args.command {
         Some(SourceCommand::List(list_args)) => run_list(config, list_args).await,
         Some(SourceCommand::Add(add_args)) => run_add(config, add_args).await,
-        Some(SourceCommand::Remove(rm_args)) => run_remove(config, rm_args),
+        Some(SourceCommand::Remove(rm_args)) => run_remove(config, rm_args).await,
         None => Ok(()),
     }
 }
@@ -94,8 +124,29 @@ async fn run_add(config: Option<&Path>, args: AddArgs) -> Result<(), ExitCode> {
     Ok(())
 }
 
-fn run_remove(_config: Option<&Path>, _args: RemoveArgs) -> Result<(), ExitCode> {
-    todo!()
+async fn run_remove(config: Option<&Path>, args: RemoveArgs) -> Result<(), ExitCode> {
+    let config = load_config_with_fallback(config);
+
+    let observable_state = observe_from_control(&config).await?;
+    let res = observable_state
+        .spawners
+        .into_iter()
+        .filter(|s| args.target.matches_spawner(s))
+        .collect::<Vec<_>>();
+
+    if let Some(spawner) = res.first()
+        && res.len() == 1
+    {
+        control(&config, &ControlRequest::DeleteSpawner(spawner.id)).await?;
+    } else if res.len() > 1 {
+        eprintln!(
+            "Warning: found multiple sources that matched, have you tried using the source id to remove the source?"
+        );
+    } else if res.is_empty() {
+        eprintln!("Warning: no source matched");
+    }
+
+    Ok(())
 }
 
 async fn run_list(config: Option<&Path>, args: ListArgs) -> Result<(), ExitCode> {
