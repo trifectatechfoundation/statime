@@ -33,6 +33,10 @@ pub struct AddArgs {
     #[command(flatten)]
     nts: NtsFlag,
 
+    /// Whether to use bursting for the new source
+    #[arg(long)]
+    iburst: bool,
+
     /// Address of the new source
     address: NetworkAddress,
 }
@@ -112,10 +116,12 @@ async fn run_add(config: Option<&Path>, args: AddArgs) -> Result<(), ExitCode> {
     let request = if args.nts.get() {
         ControlRequest::CreateNtpNtsSpawner {
             address: args.address,
+            iburst: args.iburst,
         }
     } else {
         ControlRequest::CreateNtpSpawner {
             address: args.address,
+            iburst: args.iburst,
         }
     };
 

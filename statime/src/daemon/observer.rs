@@ -191,8 +191,14 @@ pub enum ControlRequest {
     Observe,
     DeleteLink(LinkId),
     DeleteSpawner(SpawnerId),
-    CreateNtpSpawner { address: NetworkAddress },
-    CreateNtpNtsSpawner { address: NetworkAddress },
+    CreateNtpSpawner {
+        address: NetworkAddress,
+        iburst: bool,
+    },
+    CreateNtpNtsSpawner {
+        address: NetworkAddress,
+        iburst: bool,
+    },
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -352,9 +358,10 @@ where
             clippy::field_reassign_with_default,
             reason = "Field-by-field initialization is not yet possible because we can't name the type in that context. See also https://github.com/rust-lang/rust/issues/86935"
         )]
-        ControlRequest::CreateNtpSpawner { address } => {
+        ControlRequest::CreateNtpSpawner { address, iburst } => {
             let mut source_config = <NtpSourceConfig as Configurable>::Partial::default();
             source_config.address = Setting::value(address);
+            source_config.iburst = Setting::value(iburst);
             source_config.apply_defaults();
             let source_config = match source_config.resolve(&mut ConfigPath::root()) {
                 Ok(v) => v,
@@ -376,9 +383,10 @@ where
             clippy::field_reassign_with_default,
             reason = "Field-by-field initialization is not yet possible because we can't name the type in that context. See also https://github.com/rust-lang/rust/issues/86935"
         )]
-        ControlRequest::CreateNtpNtsSpawner { address } => {
+        ControlRequest::CreateNtpNtsSpawner { address, iburst } => {
             let mut source_config = <NtpNtsSourceConfig as Configurable>::Partial::default();
             source_config.address = Setting::value(address);
+            source_config.iburst = Setting::value(iburst);
             source_config.apply_defaults();
             let source_config = match source_config.resolve(&mut ConfigPath::root()) {
                 Ok(v) => v,
