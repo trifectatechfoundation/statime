@@ -513,6 +513,10 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
     pub fn remove_spawner(&self, id: SpawnerId) {
         let mut state = self.state.lock().unwrap();
         state.spawners.remove(&id);
+        state
+            .driven_links
+            .extract_if(|_, link| link.spawner == id)
+            .for_each(|(_, link)| link.task.abort());
     }
 
     pub fn remove_link(&self, id: LinkId) {
