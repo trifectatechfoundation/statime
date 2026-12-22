@@ -1198,7 +1198,7 @@ and can still change in a backwards incompatible way.</dd>
 <dd>Can only be set on <code>ntp</code> and <code>ntp-pool</code> sources. The minimum amount of time
 between two requests to the server. The value is given as a duration. The
 default value is taken from the <code>minimum-poll-interval</code> setting in
-<code>[defaults.ntp]]</code>, which defaults to 16 seconds.  This is rounded up
+<code>[defaults.ntp]]</code>, which defaults to 64 seconds.  This is rounded up
 to the nearest power of 2 number of seconds.</dd>
 <dt><code>maximum-poll-interval</code> = <em>duration</em> (see text)</dt>
 <dd>Can only be set on <code>ntp</code> and <code>ntp-pool</code> sources. The maximum amount of time
@@ -1519,7 +1519,7 @@ experimental and cna still change in backwards incompatible ways.</dd>
 <p>Some of the behavior of <abbr title="Network Time Protocol">NTP</abbr> sources is configurable. The defaults for these
 settings can be set here:</p>
 <dl>
-<dt><code>minimum-poll-interval</code> = <em>duration</em> (<strong>"16s"</strong>)</dt>
+<dt><code>minimum-poll-interval</code> = <em>duration</em> (<strong>"64s"</strong>)</dt>
 <dd>The minimum amount of time between two requests to the <abbr title="Network Time Protocol">NTP</abbr> server. The
 value is given as a duration. This is rounded up to the nearest power of 2
 number of seconds.</dd>
