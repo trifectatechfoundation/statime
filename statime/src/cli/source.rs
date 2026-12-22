@@ -211,10 +211,11 @@ fn print_list_plain(mut output: ObservableState) {
                 id,
                 link.network_address.unwrap_or(link.name),
                 link.offset,
-                link.delay.unwrap_or(Duration::ZERO),
-                link.last_measurement
-                    .map_or(Duration::ZERO, |last_measurement| output.program.now
-                        - last_measurement),
+                Optional(link.delay),
+                Optional(
+                    link.last_measurement
+                        .map(|last_measurement| output.program.now - last_measurement)
+                ),
                 Optional(
                     link.request_interval
                         .map(|v| Duration::from_f64_seconds(v.as_secs_f64()))
