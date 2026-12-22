@@ -17,7 +17,7 @@ use crate::{
 #[derive(Debug, Args)]
 pub struct SourceArgs {
     #[command(subcommand)]
-    command: Option<SourceCommand>,
+    command: SourceCommand,
 }
 
 #[derive(Debug, Args)]
@@ -104,10 +104,9 @@ enum SourceCommand {
 
 pub async fn run(config: Option<&Path>, args: SourceArgs) -> Result<(), ExitCode> {
     match args.command {
-        Some(SourceCommand::List(list_args)) => run_list(config, list_args).await,
-        Some(SourceCommand::Add(add_args)) => run_add(config, add_args).await,
-        Some(SourceCommand::Remove(rm_args)) => run_remove(config, rm_args).await,
-        None => Ok(()),
+        SourceCommand::List(list_args) => run_list(config, list_args).await,
+        SourceCommand::Add(add_args) => run_add(config, add_args).await,
+        SourceCommand::Remove(rm_args) => run_remove(config, rm_args).await,
     }
 }
 

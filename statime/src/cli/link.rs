@@ -13,7 +13,7 @@ use crate::{
 #[derive(Debug, Args)]
 pub struct LinkArgs {
     #[command(subcommand)]
-    command: Option<LinkCommand>,
+    command: LinkCommand,
 }
 
 #[derive(Debug, Args)]
@@ -114,8 +114,7 @@ enum LinkCommand {
 
 pub async fn run(config: Option<&Path>, args: LinkArgs) -> Result<(), ExitCode> {
     match args.command {
-        Some(LinkCommand::Remove(rm_args)) => run_remove(config, rm_args).await,
-        None => Ok(()),
+        LinkCommand::Remove(rm_args) => run_remove(config, rm_args).await,
     }
 }
 

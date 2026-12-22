@@ -35,39 +35,36 @@ pub fn main() -> ExitCode {
     let args = StatimeCli::parse();
 
     match args.command {
-        Some(StatimeCliCommand::Run(run_args)) => run::run(args.config.as_deref(), &run_args),
-        Some(StatimeCliCommand::Validate) => validate::run(args.config.as_deref()),
-        Some(StatimeCliCommand::ForceSync) => {
-            run_on_current_thread(force_sync(args.config.as_deref()))
-                .err()
-                .unwrap_or(ExitCode::SUCCESS)
-        }
-        Some(StatimeCliCommand::Status(status_args)) => {
+        StatimeCliCommand::Run(run_args) => run::run(args.config.as_deref(), &run_args),
+        StatimeCliCommand::Validate => validate::run(args.config.as_deref()),
+        StatimeCliCommand::ForceSync => run_on_current_thread(force_sync(args.config.as_deref()))
+            .err()
+            .unwrap_or(ExitCode::SUCCESS),
+        StatimeCliCommand::Status(status_args) => {
             run_on_current_thread(status::run(args.config.as_deref(), status_args))
                 .err()
                 .unwrap_or(ExitCode::SUCCESS)
         }
-        Some(StatimeCliCommand::Metrics(metrics_args)) => {
+        StatimeCliCommand::Metrics(metrics_args) => {
             run_on_current_thread(metrics::run(args.config.as_deref(), metrics_args))
                 .err()
                 .unwrap_or(ExitCode::SUCCESS)
         }
-        Some(StatimeCliCommand::Source(source_args)) => {
+        StatimeCliCommand::Source(source_args) => {
             run_on_current_thread(source::run(args.config.as_deref(), source_args))
                 .err()
                 .unwrap_or(ExitCode::SUCCESS)
         }
-        Some(StatimeCliCommand::Server(server_args)) => {
+        StatimeCliCommand::Server(server_args) => {
             run_on_current_thread(server::run(args.config.as_deref(), server_args))
                 .err()
                 .unwrap_or(ExitCode::SUCCESS)
         }
-        Some(StatimeCliCommand::Link(link_args)) => {
+        StatimeCliCommand::Link(link_args) => {
             run_on_current_thread(link::run(args.config.as_deref(), link_args))
                 .err()
                 .unwrap_or(ExitCode::SUCCESS)
         }
-        None => ExitCode::SUCCESS,
     }
 }
 
@@ -77,7 +74,13 @@ pub fn main() -> ExitCode {
 /// socket. The paths for these will be read from the configuration file
 /// passed (or the default file if not given).
 #[derive(Debug, Parser)]
-#[command(version, disable_version_flag = true, disable_help_flag = true)]
+#[command(
+    version,
+    disable_version_flag = true,
+    disable_help_flag = true,
+    subcommand_required = true,
+    arg_required_else_help = true
+)]
 struct StatimeCli {
     /// Which configuration file to use
     #[arg(short, long, global = true)]
@@ -92,7 +95,7 @@ struct StatimeCli {
     help: Option<bool>,
 
     #[command(subcommand)]
-    command: Option<StatimeCliCommand>,
+    command: StatimeCliCommand,
 }
 
 #[derive(Debug, Subcommand)]

@@ -7,7 +7,7 @@ use crate::cli::util::observe;
 #[derive(Debug, Args)]
 pub struct MetricsArgs {
     #[command(subcommand)]
-    command: Option<MetricsCommand>,
+    command: MetricsCommand,
 }
 
 #[derive(Debug, Args)]
@@ -21,8 +21,7 @@ enum MetricsCommand {
 
 pub async fn run(config: Option<&Path>, args: MetricsArgs) -> Result<(), ExitCode> {
     match args.command {
-        Some(MetricsCommand::Show(args)) => run_show(config, args).await,
-        None => Ok(()),
+        MetricsCommand::Show(args) => run_show(config, args).await,
     }
 }
 
