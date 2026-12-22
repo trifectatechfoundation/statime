@@ -227,7 +227,7 @@ A source has the following configuration options:
 :   Can only be set on `ntp` and `ntp-pool` sources. The maximum amount of time
     between two requests to the server. The value is given as a duration. The
     default value is taken from the `minimum-poll-interval` setting in
-    `[defaults.ntp]]`, which defaults to 1024 seconds.  This is rounded
+    `[defaults.ntp]]`, which defaults to 4096 seconds.  This is rounded
     down to the nearest power of 2 number of seconds. If the rounded value of
     `minimum-poll-interval` is larger than the `maximum-poll-interval`,
     `maximum-poll-interval` is taken equal to `minimum-poll-interval` instead.
@@ -596,7 +596,7 @@ settings can be set here:
     value is given as a duration. This is rounded up to the nearest power of 2
     number of seconds.
 
-`maximum-poll-interval` = *duration* (**"1024s"**)
+`maximum-poll-interval` = *duration* (**"4096s"**)
 :   The maximum amount of time between two requests to the NTP server. The
     value is given as a duration. This is rounded down to the nearest power of
     2 number of seconds. If the rounded value of `minimum-poll-interval` is
