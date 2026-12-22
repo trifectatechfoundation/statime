@@ -16,6 +16,7 @@ CRATES=(
     statime-ntp
     clock-steering
     timestamped-socket
+    pps-time
 )
 
 for crate in "${CRATES[@]}"; do
@@ -33,5 +34,5 @@ for crate in "${CRATES[@]}"; do
     else
         tar -xf "target/package/$crate-$version.crate" -C "published/$crate/local"
     fi
-    diff -qr --exclude ".cargo_vcs_info.json" "published/$crate/ref" "published/$crate/local"
+    diff -qr --exclude ".cargo_vcs_info.json" --exclude "Cargo.lock" "published/$crate/ref" "published/$crate/local"
 done
