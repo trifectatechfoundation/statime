@@ -1158,10 +1158,10 @@ CSPTP sources are still experimental, and only available on linux.</dd>
 <dt><code>type</code> = <em>type</em></dt>
 <dd>Specify one of the source types that Statime supports: <code>ntp</code>, <code>ntp-pool</code>,
 <code>sock</code>, <code>pps</code>, or <code>csptp</code>. Note that <code>csptp</code> sources are experimental.</dd>
-<dt><code>nts</code> = <em>bool</em> (<strong>false</strong>)</dt>
+<dt><code>nts</code> = <em>bool</em></dt>
 <dd>Whether to secure communication with the source using <abbr title="Network Time Security">NTS</abbr>. Only supported
-for <code>ntp</code> and <code>ntp-pool</code> sources. Note that using <abbr title="Network Time Security">NTS</abbr> with <code>ntp-pool</code>
-sources is experimental.</dd>
+for <code>ntp</code> and <code>ntp-pool</code> sources, for which it is required. Note that using
+<abbr title="Network Time Security">NTS</abbr> with <code>ntp-pool</code> sources is experimental.</dd>
 <dt><code>address</code> = <em>address</em></dt>
 <dd>The address of the time source. Only applicable to <code>ntp</code>, <code>ntp-pool</code>, and
 <code>csptp</code> sources. For non-<abbr title="Network Time Security">NTS</abbr> <abbr title="Network Time Protocol">NTP</abbr> sources, this should be the address of the
