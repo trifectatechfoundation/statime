@@ -30,6 +30,7 @@ impl NtpClockWrapper {
         })
     }
 
+    #[expect(unused, reason = "Hardware clock support is still incomplete")]
     pub fn new_tai(inner: UnixClock<TAI>) -> Self {
         Self {
             inner: NtpClockWrapperInner::Tai(inner),
@@ -37,6 +38,7 @@ impl NtpClockWrapper {
         }
     }
 
+    #[expect(unused, reason = "Hardware clock support is still incomplete")]
     pub fn new_unsteered_tai(inner: UnixClock<TAI>) -> Result<Self, ClockError> {
         let inner = NtpClockWrapperInner::Tai(inner);
         let now = inner.now()?;

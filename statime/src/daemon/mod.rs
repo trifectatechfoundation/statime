@@ -1,6 +1,3 @@
-// TODO: Eliminate allow.
-#![allow(unused)]
-
 pub(crate) mod clock;
 pub mod config;
 #[cfg(target_os = "linux")]
@@ -26,13 +23,11 @@ mod util;
 use std::sync::Arc;
 use std::{error::Error, io::IsTerminal, path::Path};
 
-use ::tracing::{info, warn};
+use ::tracing::info;
 use clock_steering::unix::UnixClock;
 pub use config::Config;
 pub use observer::ObservableState;
-use statime_algo::{ClockConfig, ControllerConfig, StdKalmanStorage};
-use statime_base::Duration;
-use statime_ntp::NtpConfig;
+use statime_algo::StdKalmanStorage;
 use tokio::runtime::Builder;
 use tracing_subscriber::util::SubscriberInitExt;
 
@@ -40,19 +35,16 @@ use crate::cli::run::RunArgs;
 use crate::daemon::clock::NtpClockWrapper;
 #[cfg(target_os = "linux")]
 use crate::daemon::csptp_server::CsptpServerTask;
-use crate::daemon::nts_key_provider::KeysetConfig;
-use crate::daemon::spawn::ntp::{NtpSpawner, NtpSpawnerConfig};
+use crate::daemon::spawn::ntp::NtpSpawner;
 use crate::daemon::spawn::ntp_nts::NtpNtsSpawner;
 use crate::daemon::spawn::ntp_nts_pool::NtpNtsPoolSpawner;
-use crate::daemon::spawn::ntp_pool::{NtpPoolSpawner, NtpPoolSpawnerConfig};
+use crate::daemon::spawn::ntp_pool::NtpPoolSpawner;
 use crate::daemon::spawn::sock::SockSpawner;
 use crate::daemon::system::{System, SystemConfig};
 use crate::daemon::tracing::LogReloadTaskStarter;
 use crate::notify::notify_ready;
 
 use self::tracing::LogLevel;
-
-const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Debug, Copy, Clone)]
 pub(crate) enum Application {
@@ -271,7 +263,7 @@ pub fn run(config: Option<&Path>, args: &RunArgs) -> Result<(), Box<dyn Error>> 
                                     Err(e) => {
                                         use crate::daemon::system::DummyServerHandle;
 
-                                        warn!("Could not start CSPTP server because network is not openable: {e}");
+                                        ::tracing::warn!("Could not start CSPTP server because network is not openable: {e}");
                                         (Box::new(DummyServerHandle) as Box<_>, tokio::spawn(async {}))
                                     }
                                 }
@@ -282,7 +274,7 @@ pub fn run(config: Option<&Path>, args: &RunArgs) -> Result<(), Box<dyn Error>> 
                                     Err(e) => {
                                         use crate::daemon::system::DummyServerHandle;
 
-                                        warn!("Could not start CSPTP server because network is not openable: {e}");
+                                        ::tracing::warn!("Could not start CSPTP server because network is not openable: {e}");
                                         (Box::new(DummyServerHandle) as Box<_>, tokio::spawn(async {}))
                                     }
                                 }
@@ -309,11 +301,6 @@ pub fn run(config: Option<&Path>, args: &RunArgs) -> Result<(), Box<dyn Error>> 
 }
 
 pub(crate) mod exitcode {
-    /// An internal software error has been detected.  This
-    /// should be limited to non-operating system related
-    /// errors as possible.
-    pub const SOFTWARE: i32 = 70;
-
     /// You did not have sufficient permission to perform
     /// the operation.  This is not intended for file system
     /// problems, which should use `NOINPUT` or `CANTCREAT`,

@@ -2,7 +2,7 @@
 use std::sync::Mutex;
 use std::{
     borrow::Cow,
-    fmt::{self, Display},
+    fmt::{self},
     future::Future,
     net::SocketAddr,
     num::ParseIntError,
@@ -13,18 +13,9 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use statime_base::{LinkId, SourceType, StdController};
-use statime_ntp::{ClockId, ProtocolVersion, SourceNtsData};
-use tokio::{
-    sync::mpsc,
-    task::JoinHandle,
-    time::{Instant, timeout},
-};
+use tokio::task::JoinHandle;
 use tracing::warn;
 
-#[cfg(target_os = "linux")]
-use crate::daemon::config::CsptpSourceConfig;
-#[cfg(feature = "pps")]
-use crate::daemon::config::PpsSourceConfig;
 use crate::daemon::{
     clock::NtpClockWrapper,
     config::NetworkAddress,
@@ -268,65 +259,6 @@ impl Deref for NtpAddress {
 }
 
 impl NormalizedAddress {
-    const NTP_DEFAULT_PORT: u16 = 123;
-    const NTS_KE_DEFAULT_PORT: u16 = 4460;
-
-    /// Specifically, this adds the `:123` port if no port is specified
-    pub(crate) fn from_string_ntp(address: String) -> std::io::Result<Self> {
-        let (server_name, port) = Self::from_string_help(address, Self::NTP_DEFAULT_PORT)?;
-
-        Ok(Self {
-            server_name,
-            port,
-
-            #[cfg(test)]
-            hardcoded_dns_resolve: None,
-        })
-    }
-
-    /// Specifically, this adds the `:4460` port if no port is specified
-    fn from_string_nts_ke(address: String) -> std::io::Result<Self> {
-        let (server_name, port) = Self::from_string_help(address, Self::NTS_KE_DEFAULT_PORT)?;
-
-        Ok(Self {
-            server_name,
-            port,
-
-            #[cfg(test)]
-            hardcoded_dns_resolve: None,
-        })
-    }
-
-    fn from_string_help(address: String, default_port: u16) -> std::io::Result<(String, u16)> {
-        if address.split(':').count() > 2 {
-            // IPv6, try to parse it as such
-            match address.parse::<SocketAddr>() {
-                Ok(socket_addr) => Ok((socket_addr.ip().to_string(), socket_addr.port())),
-                Err(e) => {
-                    // Could be because of no port, add one and see
-                    let address_with_port = format!("[{address}]:{default_port}");
-                    if let Ok(socket_addr) = address_with_port.parse::<SocketAddr>() {
-                        Ok((socket_addr.ip().to_string(), socket_addr.port()))
-                    } else {
-                        Err(std::io::Error::other(e))
-                    }
-                }
-            }
-        } else if let Some((server_name, port)) = address.split_once(':') {
-            // Not ipv6, and we seem to have a port. We cant reasonably
-            // check whether the host is valid, but at least check that
-            // the port is.
-            match port.parse::<u16>() {
-                Ok(port) => Ok((server_name.to_string(), port)),
-                Err(e) => Err(std::io::Error::other(e)),
-            }
-        } else {
-            // Not ipv6 and no port. As we cant reasonably check host
-            // so just append a port
-            Ok((address, default_port))
-        }
-    }
-
     pub(crate) fn new_from_parts(server_name: &str, port: u16) -> Self {
         Self {
             server_name: server_name.to_string(),
@@ -399,7 +331,7 @@ mod tests {
 
     use statime_base::{ClockId, Controller, Link, LinkId, StdController};
 
-    use crate::daemon::{clock::NtpClockWrapper, system::SystemManagers};
+    use crate::daemon::clock::NtpClockWrapper;
 
     #[derive(Default, Debug, Clone, Copy)]
     pub struct ConfigSentinel;
@@ -499,17 +431,17 @@ mod tests {
 
         fn measurement(
             &self,
-            measurement: statime_base::Measurement,
-            direction: statime_base::Direction,
+            _measurement: statime_base::Measurement,
+            _direction: statime_base::Direction,
         ) -> Result<(), Self::Error> {
             Ok(())
         }
 
         fn external_data_update(
             &self,
-            root_delay: statime_base::Duration,
-            leap_status: Option<statime_base::LeapStatus>,
-            usable: bool,
+            _root_delay: statime_base::Duration,
+            _leap_status: Option<statime_base::LeapStatus>,
+            _usable: bool,
         ) -> Result<(), Self::Error> {
             Ok(())
         }

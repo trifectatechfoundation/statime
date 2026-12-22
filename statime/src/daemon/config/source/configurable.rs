@@ -6,14 +6,11 @@
 use std::marker::PhantomData;
 
 use serde::{
-    Deserialize, Deserializer, Serialize, Serializer,
-    de::{
-        self, DeserializeSeed, EnumAccess, MapAccess, SeqAccess, Unexpected, VariantAccess, Visitor,
-    },
-    forward_to_deserialize_any,
+    Deserialize, Serialize, Serializer,
+    de::{self, MapAccess, Visitor},
     ser::{self, SerializeMap, SerializeStruct},
 };
-use statime_config::{Configurable, Merge, PartialValue, Setting, serde_util::Content};
+use statime_config::{Configurable, PartialValue, Setting, serde_util::Content};
 
 #[cfg(target_os = "linux")]
 use super::CsptpSourceConfig;
@@ -373,14 +370,14 @@ impl<S: Serializer> Serializer for PartialSourceConfigSerializer<S> {
         )))
     }
 
-    fn serialize_str(self, v: &str) -> Result<Self::Ok, Self::Error> {
+    fn serialize_str(self, _v: &str) -> Result<Self::Ok, Self::Error> {
         Err(ser::Error::custom(format!(
             "Serializing a str as source configuration for a {} is not possible.",
             self.kind
         )))
     }
 
-    fn serialize_bytes(self, v: &[u8]) -> Result<Self::Ok, Self::Error> {
+    fn serialize_bytes(self, _v: &[u8]) -> Result<Self::Ok, Self::Error> {
         Err(ser::Error::custom(format!(
             "Serializing a [u8] as source configuration for a {} is not possible.",
             self.kind
@@ -526,10 +523,10 @@ impl<S: Serializer> Serializer for PartialSourceConfigSerializer<S> {
 
     fn serialize_struct_variant(
         self,
-        name: &'static str,
-        variant_index: u32,
-        variant: &'static str,
-        len: usize,
+        _name: &'static str,
+        _variant_index: u32,
+        _variant: &'static str,
+        _len: usize,
     ) -> Result<Self::SerializeStructVariant, Self::Error> {
         Err(ser::Error::custom(format!(
             "Serializing an enum as source configuration for a {} is not possible.",

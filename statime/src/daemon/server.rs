@@ -1,6 +1,5 @@
 use std::{net::SocketAddr, sync::Arc, time::Duration};
 
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use statime_base::{Clock, TAI};
 use statime_ntp::{
     FilterAction, FilterList, KeySet, NtpVersion, Server, ServerReason, ServerResponse,

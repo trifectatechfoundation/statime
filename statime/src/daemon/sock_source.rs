@@ -2,7 +2,6 @@ use std::path::PathBuf;
 use std::{fmt::Display, path::Path};
 
 use statime_base::{Clock, Direction, Duration, LeapStatus, Link, Measurement, TAI};
-use statime_ntp::ClockId;
 use tracing::debug;
 use tracing::{Instrument, Span, error, instrument};
 
@@ -240,15 +239,9 @@ impl LinkDriverHandle for SockDriverHandle {
 #[cfg(test)]
 #[allow(clippy::float_cmp, reason = "Test code")]
 mod tests {
-    use std::{
-        collections::HashMap,
-        os::unix::net::UnixDatagram,
-        sync::{Arc, RwLock},
-    };
+    use std::os::unix::net::UnixDatagram;
 
     use statime_base::{Clock, Duration, Link, LinkId, TAI, Timestamp};
-    use statime_ntp::ClockId;
-    use tokio::sync::mpsc;
 
     use crate::{
         daemon::{

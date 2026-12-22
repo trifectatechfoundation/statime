@@ -1,10 +1,7 @@
 use std::{net::SocketAddr, path::PathBuf};
 
-use serde::{
-    Deserialize, Deserializer, Serialize,
-    de::{self, Visitor},
-};
-use statime_config::{Configurable, ConfigurableAtomic, Positive, serde_util::Content};
+use serde::{Deserialize, Serialize};
+use statime_config::{Configurable, ConfigurableAtomic, Positive};
 
 use crate::daemon::{
     config::{ConfigurableDuration, IpSubnet, NtsNtpVersion, Unit, primitives::NtpVersion},

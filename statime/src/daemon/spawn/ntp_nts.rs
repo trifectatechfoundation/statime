@@ -1,5 +1,3 @@
-use std::fmt::Display;
-use std::ops::Deref;
 use std::sync::{Arc, Mutex};
 
 use statime_algo::LinkConfig;
@@ -7,7 +5,6 @@ use statime_base::{Link, PollIntervalLimits, SourceType, StdController};
 use statime_ntp::ProtocolVersion;
 use statime_ntp::{KeyExchangeClient, NtsClientConfig, NtsError, tls_utils::Certificate};
 use tokio::net::TcpStream;
-use tokio::sync::mpsc;
 use tracing::warn;
 
 use crate::daemon::dns::resolve_ke;
@@ -17,7 +14,7 @@ use crate::daemon::spawn::{
     SpawnFailureReason, SpawnerDescription, resolve_single_ntp_server,
 };
 
-use super::{ClockId, Spawner, SpawnerId};
+use super::Spawner;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct NtpNtsSpawnerConfig {
@@ -204,7 +201,7 @@ where
 
     fn source_terminated(
         &mut self,
-        id: statime_base::LinkId,
+        _id: statime_base::LinkId,
         reason: super::LinkTerminationReason,
     ) {
         if reason != LinkTerminationReason::MustDemobilize {

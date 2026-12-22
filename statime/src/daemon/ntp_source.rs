@@ -1,5 +1,4 @@
 use std::{
-    collections::HashMap,
     future::Future,
     marker::PhantomData,
     net::SocketAddr,
@@ -8,19 +7,16 @@ use std::{
 };
 
 use statime_base::{Clock, Link, LinkId, TAI, Timestamp};
-use statime_ntp::{ClockId, NtpSource, NtpSourceActionIterator};
-#[cfg(target_os = "linux")]
-use timestamped_socket::socket::open_interface_udp;
-use timestamped_socket::{
-    interface::InterfaceName,
-    socket::{Connected, GeneralTimestampMode, RecvResult, Socket, connect_address},
+use statime_ntp::{NtpSource, NtpSourceActionIterator};
+use timestamped_socket::socket::{
+    Connected, GeneralTimestampMode, RecvResult, Socket, connect_address,
 };
 use tracing::{Instrument, Span, debug, error, instrument, warn};
 
 use tokio::time::{Instant, Sleep};
 
 use crate::daemon::{
-    clock::{ConvertingClock, NtpClockWrapper},
+    clock::ConvertingClock,
     spawn::LinkTerminationReason,
     system::{LinkDriverDescription, LinkDriverHandle},
 };
@@ -38,21 +34,9 @@ impl Wait for Sleep {
     }
 }
 
-#[derive(Debug, Clone)]
-pub enum MsgForSystem {
-    /// Received a Kiss-o'-Death and must demobilize
-    MustDemobilize(LinkId),
-    /// Experienced a network issue and must be restarted
-    NetworkIssue(LinkId),
-    /// Source is unreachable, and should be restarted with new resolved addr.
-    Unreachable(LinkId),
-}
-
 pub(crate) struct SourceTask<C: 'static + Clock<TAI> + Send, Controller: Link, T: Wait> {
     _wait: PhantomData<T>,
-    link_id: LinkId,
     clock: C,
-    name: String,
     source_addr: SocketAddr,
     socket: Option<Socket<SocketAddr, Connected>>,
 
@@ -225,7 +209,7 @@ where
         let state: Arc<Mutex<NtpDriverState>> = Arc::default();
         let handle = Box::new(NtpDriverHandle {
             state: state.clone(),
-            name: name.clone(),
+            name,
             network_address: source_addr.to_string(),
         });
         (
@@ -256,8 +240,6 @@ where
                     let mut process = SourceTask {
                         _wait: PhantomData,
                         state,
-                        link_id,
-                        name,
                         clock,
                         source_addr,
                         socket: None,
@@ -355,17 +337,11 @@ impl LinkDriverHandle for NtpDriverHandle {
 
 #[cfg(test)]
 mod tests {
-    use std::{
-        io::Cursor,
-        net::Ipv4Addr,
-        sync::{Arc, RwLock},
-        time::Duration,
-    };
+    use std::{io::Cursor, net::Ipv4Addr, sync::Arc, time::Duration};
 
     use statime_base::{ClockError, LeapStatus, PollIntervalLimits, TimeSnapshot};
     use statime_ntp::{NoCipher, NtpConfig, NtpManager, NtpPacket, NtpServerInfo, ProtocolVersion};
     use timestamped_socket::socket::{GeneralTimestampMode, Open, open_ip};
-    use tokio::sync::mpsc;
 
     use crate::test::alloc_port;
 
@@ -567,7 +543,6 @@ mod tests {
         )
         .unwrap();
 
-        let index = ClockId::new();
         let ntp_manager = NtpManager::new(NtpConfig::default(), Arc::new([]));
 
         let link_id =
@@ -585,8 +560,6 @@ mod tests {
         let process = SourceTask {
             _wait: PhantomData,
             state: Arc::default(),
-            link_id,
-            name: "test".into(),
             clock: TestClock {},
             source_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, port_base)),
             socket: None,

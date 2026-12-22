@@ -5,15 +5,13 @@ use std::{
 
 use statime_algo::LinkConfig;
 use statime_base::{Duration, SourceType, StdController};
-use tokio::sync::mpsc;
 
 use crate::daemon::{
-    config::SockSourceConfig,
     sock_source::SockSourceTask,
     spawn::{CreationParameters, LinkTerminationReason},
 };
 
-use super::{ClockId, Spawner, SpawnerDescription, SpawnerId};
+use super::{Spawner, SpawnerDescription};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct SockSpawnerConfig {
@@ -54,7 +52,7 @@ where
             Ok(CreationParameters {
                 stype: SourceType::Sock,
                 link_config: LinkConfig {
-                    /// Not relevant as sock sources have fixed measurement periods.
+                    // Not relevant as sock sources have fixed measurement periods.
                     target_uncertainty: Duration::from_seconds_nanos(0, 1_000),
                     period: None,
                 }
@@ -63,7 +61,7 @@ where
                 creator: Box::new(
                     move |controller: Arc<TimeController::Link<Arc<TimeController>>>,
                           clock,
-                          managers| {
+                          _managers| {
                         state.lock().unwrap().has_spawned = true;
                         SockSourceTask::spawn(
                             clock,
@@ -86,7 +84,7 @@ where
 
     fn source_terminated(
         &mut self,
-        id: statime_base::LinkId,
+        _id: statime_base::LinkId,
         reason: super::LinkTerminationReason,
     ) {
         if reason != LinkTerminationReason::MustDemobilize {

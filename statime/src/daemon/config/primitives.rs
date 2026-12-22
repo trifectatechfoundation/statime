@@ -1,7 +1,6 @@
 use std::{
     array,
     fmt::{self, Display},
-    marker::PhantomData,
     net::{AddrParseError, IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
     num::ParseIntError,
     str::FromStr,
@@ -12,11 +11,7 @@ use serde::{
     de::{self, Visitor},
 };
 use statime_algo::JumpThreshold;
-use statime_base::{Duration, PollInterval};
-use statime_config::{
-    ConfigurableAtomic, ConfigurableDuration, InfiniteOr, IsNonNegative, IsPositive, NonNegative,
-    Positive,
-};
+use statime_config::{ConfigurableAtomic, ConfigurableDuration, InfiniteOr, NonNegative};
 
 #[derive(Debug, Clone, PartialEq, Eq, ConfigurableAtomic)]
 pub(crate) struct NetworkAddress {
@@ -395,7 +390,7 @@ impl<'de> Deserialize<'de> for ReferenceId {
             where
                 E: de::Error,
             {
-                let mut chars: Vec<char> = v.chars().collect();
+                let chars: Vec<char> = v.chars().collect();
                 if chars.len() > 4 {
                     return Err(E::invalid_length(chars.len(), &self));
                 }

@@ -13,7 +13,7 @@ use tracing::{Instrument, Span, debug, error, instrument};
 
 use crate::daemon::{system::ServerHandle, util::Counter};
 
-use super::{exitcode, observer::ObservableServerState};
+use super::observer::ObservableServerState;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct NtsKeConfig {

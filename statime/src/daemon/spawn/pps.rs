@@ -5,15 +5,13 @@ use std::{
 
 use statime_algo::LinkConfig;
 use statime_base::{Duration, SourceType, StdController};
-use tokio::sync::mpsc;
 
 use crate::daemon::{
-    config::PpsSourceConfig,
     pps_source::{self, PpsSourceTask},
     spawn::{CreationParameters, LinkTerminationReason},
 };
 
-use super::{ClockId, Spawner, SpawnerDescription, SpawnerId};
+use super::{Spawner, SpawnerDescription};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PpsSpawnerConfig {
@@ -55,7 +53,7 @@ where
             Ok(CreationParameters {
                 stype: SourceType::Ntp,
                 link_config: LinkConfig {
-                    /// Not relevant as pps sources have fixed measurement periods.
+                    // Not relevant as pps sources have fixed measurement periods.
                     target_uncertainty: Duration::from_seconds_nanos(0, 1_000),
                     period: Some(config.period),
                 }
@@ -64,7 +62,7 @@ where
                 creator: Box::new(
                     move |controller: Arc<TimeController::Link<Arc<TimeController>>>,
                           clock,
-                          managers| {
+                          _managers| {
                         state.lock().unwrap().has_spawned = true;
                         PpsSourceTask::spawn(
                             controller,
@@ -87,7 +85,7 @@ where
 
     fn source_terminated(
         &mut self,
-        id: statime_base::LinkId,
+        _id: statime_base::LinkId,
         reason: super::LinkTerminationReason,
     ) {
         if reason != LinkTerminationReason::MustDemobilize {

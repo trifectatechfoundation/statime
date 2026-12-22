@@ -1,19 +1,17 @@
-use std::fmt::Display;
 use std::net::IpAddr;
+use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
-use std::{net::SocketAddr, ops::Deref};
 
 use statime_algo::LinkConfig;
 use statime_base::{Link, LinkId, PollIntervalLimits, SourceType, StdController};
 use statime_ntp::ProtocolVersion;
-use tokio::sync::mpsc;
 use tracing::warn;
 
 use crate::daemon::ntp_source::SourceTask;
 use crate::daemon::spawn::SpawnFailureReason::{self, RetryableFailure};
 use crate::daemon::spawn::{CreationParameters, NtpAddress};
 
-use super::{Spawner, SpawnerDescription, SpawnerId};
+use super::{Spawner, SpawnerDescription};
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct NtpPoolSpawnerConfig {
@@ -42,18 +40,6 @@ struct NtpPoolSpawnerState {
     current_sources: Vec<NtpPoolSource>,
     known_ips: Vec<SocketAddr>,
 }
-
-#[expect(clippy::empty_enums, reason = "MSRV does not support never type")]
-#[derive(Debug)]
-pub enum NtpPoolSpawnError {}
-
-impl Display for NtpPoolSpawnError {
-    fn fmt(&self, _f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        unreachable!()
-    }
-}
-
-impl std::error::Error for NtpPoolSpawnError {}
 
 impl NtpPoolSpawner {
     pub fn new(config: NtpPoolSpawnerConfig) -> NtpPoolSpawner {
@@ -167,7 +153,7 @@ where
         state.current_sources.len() < self.config.count
     }
 
-    fn source_terminated(&mut self, id: LinkId, reason: super::LinkTerminationReason) {
+    fn source_terminated(&mut self, id: LinkId, _reason: super::LinkTerminationReason) {
         let mut state = self.state.lock().unwrap();
         state.current_sources.retain(|p| p.id != id);
     }
@@ -191,7 +177,6 @@ mod tests {
     use statime_base::ClockId;
     use statime_base::Controller;
     use statime_base::Link;
-    use tokio::sync::mpsc::{self, error::TryRecvError};
 
     use crate::daemon::clock::NtpClockWrapper;
     use crate::daemon::spawn::CreationParameters;
@@ -201,8 +186,6 @@ mod tests {
     use crate::daemon::spawn::ntp_pool::NtpPoolSpawnerConfig;
     use crate::daemon::spawn::{Spawner, ntp_pool::NtpPoolSpawner};
     use crate::daemon::system::SystemManagers;
-
-    const MESSAGE_BUFFER_SIZE: usize = 2;
 
     #[tokio::test]
     async fn creates_multiple_sources() {

@@ -1,15 +1,12 @@
+#[cfg(target_os = "linux")]
+use std::net::{Ipv4Addr, Ipv6Addr};
 use std::{
     borrow::Cow,
     collections::HashMap,
     net::IpAddr,
     pin::Pin,
-    sync::{Arc, Mutex, RwLock, atomic::AtomicU64},
+    sync::{Arc, Mutex, atomic::AtomicU64},
     task::{Context, Poll, Waker},
-};
-#[cfg(target_os = "linux")]
-use std::{
-    cell::OnceCell,
-    net::{Ipv4Addr, Ipv6Addr},
 };
 
 use statime_base::{
@@ -18,10 +15,7 @@ use statime_base::{
 #[cfg(target_os = "linux")]
 use statime_csptp::CsptpConfig;
 use statime_ntp::{KeySet, NtpConfig, NtpManager, NtpSnapshot};
-use tokio::{
-    task::JoinHandle,
-    time::{Instant, Sleep},
-};
+use tokio::{task::JoinHandle, time::Sleep};
 
 use crate::daemon::{
     clock::NtpClockWrapper,
@@ -45,6 +39,7 @@ pub trait LinkDriverHandle: Send + 'static {
     fn description(&self) -> LinkDriverDescription;
 }
 
+#[cfg_attr(not(target_os = "linux"), expect(unused))]
 pub struct DummyDriverHandle;
 
 impl LinkDriverHandle for DummyDriverHandle {
@@ -62,6 +57,7 @@ pub trait ServerHandle: Send + 'static {
     fn observe(&self) -> ObservableServerState;
 }
 
+#[cfg_attr(not(target_os = "linux"), expect(unused))]
 pub struct DummyServerHandle;
 
 impl ServerHandle for DummyServerHandle {
@@ -471,8 +467,7 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
                         self.managers
                             .csptp_manager
                             .update_used_sources(used_sources.iter().copied());
-                        let ntp_snapshot = self
-                            .managers
+                        self.managers
                             .ntp_manager
                             .update_used_sources(used_sources.into_iter());
                     }

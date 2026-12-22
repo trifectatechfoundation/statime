@@ -1,27 +1,22 @@
-use std::borrow::Cow;
 use std::collections::VecDeque;
-use std::fmt::Display;
-use std::ops::Deref;
 use std::sync::{Arc, Mutex};
 
 use statime_algo::LinkConfig;
 use statime_base::{Link, LinkId, PollIntervalLimits, SourceType, StdController};
 use statime_ntp::tls_utils::Certificate;
 use tokio::net::TcpStream;
-use tokio::sync::mpsc;
 use tracing::warn;
 
 use statime_ntp::{KeyExchangeClient, NtsClientConfig, NtsError, ProtocolVersion};
 
 use crate::daemon::dns::{KeResolutionResult, resolve_ke};
 use crate::daemon::ntp_source::SourceTask;
-use crate::daemon::spawn::SpawnFailureReason::RetryableFailure;
 use crate::daemon::spawn::{
     CreationParameters, NormalizedAddress, NtpAddress, NtsKeAddress, SpawnFailureReason,
     SpawnerDescription, resolve_single_ntp_server,
 };
 
-use super::{ClockId, Spawner, SpawnerId};
+use super::Spawner;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct NtpNtsPoolSpawnerConfig {

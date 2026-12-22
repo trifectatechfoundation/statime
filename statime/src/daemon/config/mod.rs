@@ -10,34 +10,26 @@ mod primitives;
 mod server;
 mod source;
 
-use clock_steering::unix::UnixClock;
 pub use primitives::*;
-use serde::{Deserialize, Deserializer, Serialize};
-pub use server::*;
-pub use source::*;
-use statime_algo::LinkConfig;
+use serde::{Deserialize, Serialize};
+pub(crate) use server::*;
+pub(crate) use source::*;
 use statime_config::{
     ConfigError, ConfigPath, Configurable, ConfigurableAtomic, ConfigurableDuration, InfiniteOr,
     NonNegative, PartialValue, Positive, RootConfig, SystemConfigSetting, Unit,
 };
-use statime_ntp::{NtpVersion, ProtocolVersion};
 #[cfg(target_os = "linux")]
 use statime_wire_ptp::{ClockAccuracy, ClockIdentity, ClockQuality};
-use std::io;
 use std::{
-    fmt::Display,
     io::ErrorKind,
     net::SocketAddr,
-    os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
-    str::FromStr,
 };
 use tracing::{info, warn};
-use tracing_subscriber::layer::Filter;
 
 use crate::daemon::nts_key_provider::KeysetConfig;
 
-use super::{clock::NtpClockWrapper, tracing::LogLevel};
+use super::tracing::LogLevel;
 
 #[derive(Debug, Clone, Configurable)]
 pub struct ObservabilityConfig {
@@ -304,7 +296,7 @@ pub struct ConfigurableClockIdentity(ClockIdentity);
 impl<'de> Deserialize<'de> for ConfigurableClockIdentity {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
-        D: Deserializer<'de>,
+        D: serde::de::Deserializer<'de>,
     {
         Ok(ConfigurableClockIdentity(<ClockIdentity as Deserialize<
             'de,
@@ -385,7 +377,12 @@ pub struct DefaultsConfig {
 pub struct Config {
     #[config(default)]
     #[allow(clippy::struct_field_names)]
+    #[expect(
+        unused,
+        reason = "Incorrectly detected as unused by our current compiler version."
+    )]
     pub use_system_config: UseSystemConfig,
+    #[cfg_attr(not(feature = "seccomp"), expect(unused))]
     pub hardening: HardeningConfig,
     #[config(rename = "source", default)]
     pub sources: Vec<SourceConfig>,

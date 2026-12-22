@@ -103,7 +103,7 @@ impl CsptpSourceTask {
                     controller,
                 );
 
-                if let Err(e) = source
+                if source
                     .run(
                         pending(),
                         move || {
@@ -117,6 +117,7 @@ impl CsptpSourceTask {
                         rand::thread_rng,
                     )
                     .await
+                    .is_err()
                 {
                     LinkTerminationReason::Failed
                 } else {

@@ -1,14 +1,10 @@
-use std::fmt::Display;
 use std::net::IpAddr;
 use std::sync::{Arc, Mutex};
 
 use statime_algo::{LinkConfig, TrackedLinkConfig};
 use statime_base::{SourceType, StdController};
-use statime_csptp::CsptpSource;
-use tokio::sync::mpsc;
 use tracing::warn;
 
-use crate::daemon::config::CsptpSourceConfig;
 use crate::daemon::csptp_source::{self, CsptpSourceTask};
 use crate::daemon::spawn::{
     CreationParameters, LinkTerminationReason, NormalizedAddress, NtpAddress, SpawnFailureReason,
@@ -16,7 +12,7 @@ use crate::daemon::spawn::{
 };
 use crate::daemon::system::DummyDriverHandle;
 
-use super::{ClockId, Spawner, SpawnerId};
+use super::Spawner;
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct CsptpSpawnerConfig {
@@ -185,7 +181,7 @@ where
 
     fn source_terminated(
         &mut self,
-        id: statime_base::LinkId,
+        _id: statime_base::LinkId,
         reason: super::LinkTerminationReason,
     ) {
         let mut state = self.state.lock().unwrap();

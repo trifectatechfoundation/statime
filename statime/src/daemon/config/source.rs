@@ -1,11 +1,4 @@
-use std::{
-    fmt,
-    net::{IpAddr, SocketAddr},
-    path::PathBuf,
-    sync::Arc,
-    task::Poll,
-    time::Duration,
-};
+use std::{fmt, net::IpAddr, path::PathBuf, sync::Arc};
 
 use serde::{
     Deserialize, Serialize,

@@ -1,12 +1,9 @@
-use std::fmt::Display;
+use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
-use std::{net::SocketAddr, ops::Deref};
 
-use rustls23::pki_types::ServerName::IpAddress;
-use statime_algo::{LinkConfig, TrackedLinkConfig};
+use statime_algo::LinkConfig;
 use statime_base::{Link, PollIntervalLimits, SourceType, StdController};
 use statime_ntp::ProtocolVersion;
-use tokio::sync::mpsc;
 
 use crate::daemon::ntp_source::SourceTask;
 use crate::daemon::spawn::{CreationParameters, NtpAddress};
@@ -23,7 +20,7 @@ pub struct NtpSpawnerConfig {
 }
 
 use super::{
-    ClockId, LinkTerminationReason, SpawnFailureReason, Spawner, SpawnerDescription, SpawnerId,
+    LinkTerminationReason, SpawnFailureReason, Spawner, SpawnerDescription,
     resolve_single_ntp_server,
 };
 
@@ -138,7 +135,7 @@ where
         !state.has_spawned
     }
 
-    fn source_terminated(&mut self, id: statime_base::LinkId, reason: LinkTerminationReason) {
+    fn source_terminated(&mut self, _id: statime_base::LinkId, reason: LinkTerminationReason) {
         let mut state = self.state.lock().unwrap();
         if reason == LinkTerminationReason::Unreachable {
             // force new resolution
@@ -168,7 +165,6 @@ mod tests {
     use statime_base::ClockId;
     use statime_base::Controller;
     use statime_base::Link;
-    use tokio::sync::mpsc::{self, error::TryRecvError};
 
     use crate::daemon::clock::NtpClockWrapper;
     use crate::daemon::spawn::CreationParameters;
@@ -178,8 +174,6 @@ mod tests {
     use crate::daemon::spawn::ntp::NtpSpawnerConfig;
     use crate::daemon::spawn::{Spawner, ntp::NtpSpawner};
     use crate::daemon::system::SystemManagers;
-
-    const MESSAGE_BUFFER_SIZE: usize = 2;
 
     #[tokio::test]
     async fn creates_a_source() {

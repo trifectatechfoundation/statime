@@ -2,9 +2,9 @@ use crate::daemon::Config;
 use crate::daemon::config::{
     NetworkAddress, NtpNtsSourceConfig, NtpSourceConfig, ObservabilityConfig,
 };
-use crate::daemon::spawn::ntp::{NtpSpawner, NtpSpawnerConfig};
+use crate::daemon::spawn::SpawnerId;
+use crate::daemon::spawn::ntp::NtpSpawner;
 use crate::daemon::spawn::ntp_nts::NtpNtsSpawner;
-use crate::daemon::spawn::{Spawner, SpawnerId};
 use crate::daemon::system::System;
 
 use super::sockets::create_unix_socket_with_permissions;
@@ -12,22 +12,17 @@ use libc::{ECONNABORTED, EMFILE, ENFILE, ENOBUFS, ENOMEM};
 use statime_algo::{LinkConfig, TrackedLinkConfig};
 use statime_base::{Clock, LinkId, StdController, TAI, TimeSnapshot, Timestamp};
 use statime_config::{ConfigPath, Configurable, PartialValue, Setting};
-use statime_ntp::{ClockId, NtpSnapshot, SystemSnapshot};
+use statime_ntp::NtpSnapshot;
 use std::borrow::Cow;
 use std::collections::HashMap;
-use std::convert::Into;
-use std::net::Ipv4Addr;
 use std::os::unix::fs::PermissionsExt;
-use std::result;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 use std::{net::SocketAddr, time::Instant};
-use tokio::io::AsyncWriteExt;
-use tokio::{io::AsyncReadExt, task::JoinHandle};
+use tokio::io::AsyncReadExt;
 use tracing::{Instrument, Span, debug, error, instrument, trace, warn};
 
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ObservableState {
@@ -70,59 +65,6 @@ impl Default for ProgramData {
 }
 
 const REQUEST_LIMIT: u64 = 4096;
-
-///FIXME: Remove when the new system is in place and observability is being build up
-#[derive(Debug, Clone, Copy)]
-pub struct ServerData {}
-
-#[derive(Default, Debug, Clone, Serialize, Deserialize)]
-pub struct ServerStats {
-    pub received_packets: Counter,
-    pub accepted_packets: Counter,
-    pub denied_packets: Counter,
-    pub ignored_packets: Counter,
-    pub rate_limited_packets: Counter,
-    pub response_send_errors: Counter,
-    pub nts_received_packets: Counter,
-    pub nts_accepted_packets: Counter,
-    pub nts_denied_packets: Counter,
-    pub nts_rate_limited_packets: Counter,
-    pub nts_nak_packets: Counter,
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct Counter {
-    value: Arc<AtomicU64>,
-}
-
-impl Counter {
-    fn inc(&self) {
-        self.value.fetch_add(1, Ordering::Relaxed);
-    }
-
-    pub fn get(&self) -> u64 {
-        self.value.as_ref().load(Ordering::Relaxed)
-    }
-}
-
-impl Serialize for Counter {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: Serializer,
-    {
-        serializer.serialize_u64(self.get())
-    }
-}
-
-impl<'de> Deserialize<'de> for Counter {
-    fn deserialize<D>(deserializer: D) -> Result<Counter, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let value = Arc::new(Deserialize::deserialize(deserializer)?);
-        Ok(Counter { value })
-    }
-}
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "type")]
@@ -310,8 +252,6 @@ where
             }
         });
     }
-
-    Ok(())
 }
 
 async fn handle_request<
@@ -521,66 +461,4 @@ async fn handle_connection<
     super::sockets::write_json(stream, &observe).await?;
 
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use std::borrow::BorrowMut;
-    use std::time::Duration;
-
-    use statime_base::{LeapStatus, TimeSnapshot, Timestamp};
-    use statime_ntp::v5::BloomFilter;
-    use statime_ntp::{NtpSnapshot, Reach, ReferenceId};
-    use tokio::{io::AsyncReadExt, net::UnixStream};
-
-    use crate::test::alloc_port;
-
-    use super::*;
-
-    #[derive(Debug, Clone, Copy)]
-    struct TestClock;
-
-    impl Clock<TAI> for TestClock {
-        fn now(&self) -> Result<Timestamp<TAI>, statime_base::ClockError> {
-            Ok(Timestamp::from_seconds_nanos_since_unix_epoch(0, 0))
-        }
-
-        fn set_frequency(&self, _freq: f64) -> Result<Timestamp<TAI>, statime_base::ClockError> {
-            unimplemented!()
-        }
-
-        fn get_frequency(&self) -> Result<f64, statime_base::ClockError> {
-            Ok(0.0)
-        }
-
-        fn max_frequency(&self) -> Result<f64, statime_base::ClockError> {
-            Ok(500e-6)
-        }
-
-        fn step_clock(
-            &self,
-            _offset: statime_base::Duration,
-        ) -> Result<Timestamp<TAI>, statime_base::ClockError> {
-            unimplemented!()
-        }
-
-        fn error_estimate_update(
-            &self,
-            _est_error: statime_base::Duration,
-            _max_error: statime_base::Duration,
-        ) -> Result<(), statime_base::ClockError> {
-            unimplemented!()
-        }
-
-        fn leap_update(&self, _leap_status: LeapStatus) -> Result<(), statime_base::ClockError> {
-            unimplemented!()
-        }
-
-        fn synchronization_update(
-            &self,
-            _synchronized: bool,
-        ) -> Result<(), statime_base::ClockError> {
-            unimplemented!()
-        }
-    }
 }
