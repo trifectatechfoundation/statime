@@ -1,6 +1,7 @@
 use std::{
     borrow::Cow,
     collections::HashMap,
+    net::IpAddr,
     pin::Pin,
     sync::{Arc, Mutex, RwLock, atomic::AtomicU64},
     task::{Context, Poll, Waker},
@@ -24,6 +25,7 @@ use tokio::{
 
 use crate::daemon::{
     clock::NtpClockWrapper,
+    local_ip_provider,
     nts_key_provider::{self, KeysetConfig},
     observer::{ObservableDrivenLink, ObservableServerState, ObservableSpawnerState},
     spawn::{
@@ -75,6 +77,7 @@ pub struct SystemConfig {
 
 pub struct System<TimeController: StdController> {
     state: Mutex<SystemState<TimeController>>,
+    local_ips: tokio::sync::watch::Receiver<Arc<[IpAddr]>>,
     managers: SystemManagers,
     controller: Arc<TimeController>,
     #[expect(
@@ -311,13 +314,17 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
         keyset_config: KeysetConfig,
         #[cfg(target_os = "linux")] csptp_config: CsptpConfig,
     ) -> Self {
-        let ntp_manager = Arc::new(NtpManager::new(ntp_config, Arc::default()));
+        let local_ips = local_ip_provider::spawn()
+            .expect("Internal error: Could not get list of local ip addresses.");
+
+        let ntp_manager = Arc::new(NtpManager::new(ntp_config, local_ips.borrow().clone()));
 
         #[cfg(target_os = "linux")]
         let csptp_manager = Box::leak(Box::new(statime_csptp::CsptpManager::new(csptp_config)));
 
         Self {
             state: Mutex::default(),
+            local_ips,
             managers: SystemManagers {
                 ntp_manager,
                 keyset_provider: tokio::sync::Mutex::new(LazyKeysetProvider::Config(keyset_config)),
@@ -469,6 +476,10 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
                             .ntp_manager
                             .update_used_sources(used_sources.into_iter());
                     }
+
+                    self.managers
+                        .ntp_manager
+                        .update_ip_list(self.local_ips.borrow().clone());
                 }
 
                 tokio::time::sleep(std::time::Duration::from_millis(1000)).await;
