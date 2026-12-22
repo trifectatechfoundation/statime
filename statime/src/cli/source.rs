@@ -1,10 +1,12 @@
 use std::{path::Path, process::ExitCode};
 
 use clap::{Args, Subcommand};
+use serde::Serialize;
 use statime_base::Duration;
 
 use crate::cli::util::{Optional, observe};
 
+use crate::daemon::ObservableState;
 use crate::{
     cli::util::{control, load_config_with_fallback},
     daemon::{config::NetworkAddress, observer::ControlRequest},
@@ -17,7 +19,11 @@ pub struct SourceArgs {
 }
 
 #[derive(Debug, Args)]
-pub struct ListArgs {}
+pub struct ListArgs {
+    /// Output as json
+    #[arg(long)]
+    json: bool,
+}
 
 #[derive(Debug, Args)]
 pub struct AddArgs {
@@ -92,9 +98,84 @@ fn run_remove(_config: Option<&Path>, _args: RemoveArgs) -> Result<(), ExitCode>
     todo!()
 }
 
-async fn run_list(config: Option<&Path>, _args: ListArgs) -> Result<(), ExitCode> {
-    let mut output = observe(config).await?;
+async fn run_list(config: Option<&Path>, args: ListArgs) -> Result<(), ExitCode> {
+    let output = observe(config).await?;
 
+    if args.json {
+        print_list_json(&output)
+    } else {
+        print_list_plain(output);
+        Ok(())
+    }
+}
+
+fn print_list_json(output: &ObservableState) -> Result<(), ExitCode> {
+    #[derive(Serialize)]
+    struct LinkJson {
+        id: String,
+        name: String,
+        active: bool,
+        offset_s: f64,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        delay_s: Option<f64>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        age_last_measurement_s: Option<f64>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        request_interval_s: Option<f64>,
+    }
+
+    #[derive(Serialize)]
+    struct SpawnerJson {
+        id: String,
+        name: String,
+        kind: String,
+        desired_count: usize,
+        links: Vec<LinkJson>,
+    }
+
+    let spawners: Vec<_> = output
+        .spawners
+        .iter()
+        .map(|spawner| SpawnerJson {
+            id: spawner.id.to_string(),
+            name: spawner.name.clone().into_owned(),
+            kind: spawner.kind.clone().into_owned(),
+            desired_count: spawner.desired_links,
+            links: spawner
+                .driven_links
+                .iter()
+                .map(|link| LinkJson {
+                    id: format!("{}/{}", spawner.id, link.link_id),
+                    active: link.active,
+                    name: link
+                        .network_address
+                        .clone()
+                        .unwrap_or_else(|| link.name.clone())
+                        .into_owned(),
+                    offset_s: link.offset.as_seconds(),
+                    delay_s: link.delay.map(Duration::as_seconds),
+                    age_last_measurement_s: link
+                        .last_measurement
+                        .map(|m| (output.program.now - m).as_seconds()),
+                    request_interval_s: link
+                        .request_interval
+                        .as_ref()
+                        .map(core::time::Duration::as_secs_f64),
+                })
+                .collect(),
+        })
+        .collect();
+
+    if let Err(e) = serde_json::to_writer_pretty(std::io::stdout(), &spawners) {
+        eprintln!("Internal error: Could not serialize spawner list to json: {e}");
+        return Err(ExitCode::FAILURE);
+    }
+    println!();
+
+    Ok(())
+}
+
+fn print_list_plain(mut output: ObservableState) {
     println!("{:<60} {:>9}", "Sources:", "age of");
     println!(
         "{:<4} {:<5} {:<27} {:>10} {:>10} {:>9} {:>8}",
@@ -145,5 +226,4 @@ async fn run_list(config: Option<&Path>, _args: ListArgs) -> Result<(), ExitCode
             "", "", "", "", "", "", ""
         );
     }
-    Ok(())
 }
