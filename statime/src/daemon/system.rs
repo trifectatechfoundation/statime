@@ -519,6 +519,12 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
         let mut state = self.state.lock().unwrap();
         if let Some(link) = state.driven_links.remove(&id) {
             link.task.abort();
+            if let Some(spawner) = state.spawners.get_mut(&link.spawner) {
+                spawner.report_cancel(id, LinkTerminationReason::Deleted);
+                if let Some(waker) = state.waker.take() {
+                    waker.wake();
+                }
+            }
         }
     }
 
