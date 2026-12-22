@@ -27,11 +27,26 @@ struct RemoveArgs {
 struct TargetFlag {
     /// Remove the link with the given identifier
     #[arg(short = 'i', long)]
-    id: Option<String>,
+    id: Option<UserLinkId>,
 
-    /// Remove the link with the given address
-    #[arg(short = 'a', long)]
-    address: Option<String>,
+    /// Remove the link with the given name
+    #[arg(short = 'n', long)]
+    name: Option<String>,
+}
+
+impl TargetFlag {
+    fn matches_link(&self, spawner: SpawnerId, link: &ObservableDrivenLink) -> bool {
+        if let Some(uid) = self.id {
+            spawner == uid.spawner_id && link.link_id.inner_unique_identifier() == uid.link_num
+        } else if let Some(name) = &self.name {
+            link.network_address
+                .as_ref()
+                .is_some_and(|addr| addr.as_ref() == name)
+                || link.name.as_ref() == name
+        } else {
+            false
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -57,46 +72,36 @@ impl fmt::Display for InvalidLinkId {
 
 impl std::error::Error for InvalidLinkId {}
 
-impl TargetFlag {
-    fn create_filter(&self) -> Result<TargetFilter, InvalidLinkId> {
-        if let Some(link_id) = &self.id {
-            // Find the spawner and link id numbers (separated by slash)
-            let Some((spawner_id, link_num)) = link_id.split_once('/') else {
-                return Err(InvalidLinkId::MissingSlash);
-            };
+#[derive(Debug, Clone, Copy)]
+struct UserLinkId {
+    spawner_id: SpawnerId,
+    link_num: usize,
+}
 
-            let spawner_id = spawner_id
-                .parse()
-                .map_err(InvalidLinkId::InvalidSpawnerId)?;
-            let link_num = link_num.parse().map_err(InvalidLinkId::InvalidLinkNum)?;
+impl std::str::FromStr for UserLinkId {
+    type Err = InvalidLinkId;
 
-            Ok(TargetFilter {
-                id: Some((spawner_id, link_num)),
-                address: None,
-            })
-        } else {
-            Ok(TargetFilter {
-                id: None,
-                address: self.address.clone(),
-            })
-        }
+    fn from_str(link_id: &str) -> Result<Self, Self::Err> {
+        // Find the spawner and link id numbers (separated by slash)
+        let Some((spawner_id, link_num)) = link_id.split_once('/') else {
+            return Err(InvalidLinkId::MissingSlash);
+        };
+
+        let spawner_id = spawner_id
+            .parse()
+            .map_err(InvalidLinkId::InvalidSpawnerId)?;
+        let link_num = link_num.parse().map_err(InvalidLinkId::InvalidLinkNum)?;
+
+        Ok(UserLinkId {
+            spawner_id,
+            link_num,
+        })
     }
 }
 
-struct TargetFilter {
-    id: Option<(SpawnerId, usize)>,
-    address: Option<String>,
-}
-
-impl TargetFilter {
-    fn matches_link(&self, spawner: SpawnerId, link: &ObservableDrivenLink) -> bool {
-        if let Some((spawner_id, link_num)) = self.id {
-            spawner == spawner_id && link.link_id.inner_unique_identifier() == link_num
-        } else if let (Some(addr), Some(link_addr)) = (&self.address, &link.network_address) {
-            addr == link_addr.as_ref()
-        } else {
-            false
-        }
+impl fmt::Display for UserLinkId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}/{}", self.spawner_id, self.link_num)
     }
 }
 
@@ -119,16 +124,8 @@ async fn run_remove(config: Option<&Path>, args: RemoveArgs) -> Result<(), ExitC
 
     let observable_state = observe_from_control(&config).await?;
 
-    let link_filter = match args.target.create_filter() {
-        Ok(filter) => filter,
-        Err(e) => {
-            eprintln!("You provided an invalid id: {e}");
-            return Err(ExitCode::FAILURE);
-        }
-    };
-
     // create a reference to allow moving into multiple closures below
-    let link_filter = &link_filter;
+    let target = &args.target;
 
     let res = observable_state
         .spawners
@@ -137,7 +134,7 @@ async fn run_remove(config: Option<&Path>, args: RemoveArgs) -> Result<(), ExitC
             let sid = s.id;
             s.driven_links
                 .into_iter()
-                .filter(move |l| link_filter.matches_link(sid, l))
+                .filter(move |l| target.matches_link(sid, l))
         })
         .collect::<Vec<_>>();
     if let Some(link) = res.first()
