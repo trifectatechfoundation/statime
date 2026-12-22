@@ -6,7 +6,11 @@ use statime_ntp::ClockId;
 use tokio::sync::mpsc;
 use tracing::{Instrument, Span, debug, error, instrument, warn};
 
-use crate::daemon::{clock::utc_to_tai, spawn::LinkTerminationReason, system::LinkDriverHandle};
+use crate::daemon::{
+    clock::{ConvertingClock, NtpClockWrapper, utc_to_tai},
+    spawn::LinkTerminationReason,
+    system::LinkDriverHandle,
+};
 
 use super::system::LinkDriverDescription;
 
@@ -35,6 +39,7 @@ impl PpsDeviceFetchTask {
 
 pub(crate) struct PpsSourceTask<Controller: Link> {
     source: Controller,
+    clock: NtpClockWrapper,
     fetch_receiver: mpsc::Receiver<pps_time::pps::pps_fdata>,
     config: PpsSourceConfig,
 }
@@ -57,19 +62,20 @@ impl<Controller: Link + Send + 'static> PpsSourceTask<Controller> {
                     Some(data) => {
                         debug!("received {:?}", data);
 
-                        let recv_timestamp =
-                            utc_to_tai(Timestamp::from_seconds_nanos_since_unix_epoch(
+                        let recv_timestamp = self.clock.convert_external(utc_to_tai(
+                            Timestamp::from_seconds_nanos_since_unix_epoch(
                                 data.info.assert_tu.sec as _,
                                 data.info.assert_tu.nsec as _,
-                            ));
+                            ),
+                        ));
 
                         let measurement = Measurement {
-                            send_timestamp: utc_to_tai(
+                            send_timestamp: self.clock.convert_external(utc_to_tai(
                                 Timestamp::from_seconds_nanos_since_unix_epoch(
                                     data.info.assert_tu.sec as _,
                                     0,
                                 ),
-                            ),
+                            )),
                             recv_timestamp,
                             uncertainty: self.config.accuracy,
                         };
@@ -103,6 +109,7 @@ impl<Controller: Link + Send + 'static> PpsSourceTask<Controller> {
     #[instrument(level = tracing::Level::ERROR, name = "Pps Source", skip(source))]
     pub fn spawn(
         source: Controller,
+        clock: NtpClockWrapper,
         config: PpsSourceConfig,
     ) -> (
         Box<dyn LinkDriverHandle>,
@@ -156,6 +163,7 @@ impl<Controller: Link + Send + 'static> PpsSourceTask<Controller> {
                 (async move {
                     let mut process = PpsSourceTask {
                         source,
+                        clock,
                         fetch_receiver,
                         config,
                     };

@@ -251,3 +251,28 @@ impl Clock<TAI> for NtpClockWrapperInner {
         }
     }
 }
+
+/// This trait allows converting of timestamps made by external software (such
+/// as the kernel, or other programs), into timestamps matching our
+/// (internally) steered version of the clock. Because sock sources report
+/// offsets instead of absolute timestamps, we also need to be able to get raw
+/// timestamps of the underlying clock to be able to calculate send timestamps.
+pub(crate) trait ConvertingClock {
+    fn convert_external(&self, ts: statime_base::Timestamp<TAI>) -> statime_base::Timestamp<TAI>;
+    fn raw_now(&self) -> Result<statime_base::Timestamp<TAI>, ClockError>;
+}
+
+impl ConvertingClock for NtpClockWrapper {
+    fn convert_external(&self, ts: statime_base::Timestamp<TAI>) -> statime_base::Timestamp<TAI> {
+        if let Some(soft_state) = &self.soft_state {
+            let soft_state = soft_state.read().unwrap();
+            soft_state.convert_ts(ts)
+        } else {
+            ts
+        }
+    }
+
+    fn raw_now(&self) -> Result<statime_base::Timestamp<TAI>, ClockError> {
+        self.inner.now()
+    }
+}

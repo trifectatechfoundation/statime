@@ -8,7 +8,11 @@ use statime_base::{Link, TAI, Timestamp};
 use statime_csptp::{ClientRecvResult, ClientSocket, CsptpManager, CsptpSource, InternalState};
 use statime_netptp::{NetworkManager, PtpAddressFamily};
 
-use crate::daemon::{spawn::LinkTerminationReason, system::LinkDriverHandle};
+use crate::daemon::{
+    clock::{ConvertingClock, NtpClockWrapper},
+    spawn::LinkTerminationReason,
+    system::LinkDriverHandle,
+};
 
 use super::system::LinkDriverDescription;
 
@@ -23,6 +27,7 @@ pub struct CsptpSourceConfig {
 struct SocketWrapper<A: PtpAddressFamily>(
     statime_netptp::ConnectedSocket<A>,
     Arc<Mutex<CsptpDriverState>>,
+    NtpClockWrapper,
 );
 
 impl<A: PtpAddressFamily> ClientSocket for SocketWrapper<A> {
@@ -37,7 +42,9 @@ impl<A: PtpAddressFamily> ClientSocket for SocketWrapper<A> {
         // This unwrap will never fail as the conditions are guaranteed.
         Ok(ClientRecvResult {
             bytes_read,
-            timestamp: result.timestamp.map(|ts| ts.as_tai(37)),
+            timestamp: result
+                .timestamp
+                .map(|ts| self.2.convert_external(ts.as_tai(37))),
         })
     }
 
@@ -45,7 +52,7 @@ impl<A: PtpAddressFamily> ClientSocket for SocketWrapper<A> {
         if let Some(ts) = self.0.send_event(buf).await? {
             let ts = ts.as_tai(37);
             self.1.lock().unwrap().last_request = Some(ts);
-            Ok(ts)
+            Ok(self.2.convert_external(ts))
         } else {
             Err(std::io::Error::other("missing send timestamp"))
         }
@@ -69,6 +76,7 @@ impl CsptpSourceTask {
         controller: Controller,
         manager: &'static CsptpManager<RwLock<InternalState>>,
         network: NetworkManager<A>,
+        clock: NtpClockWrapper,
     ) -> (
         Box<dyn LinkDriverHandle>,
         tokio::task::JoinHandle<LinkTerminationReason>,
@@ -102,6 +110,7 @@ impl CsptpSourceTask {
                             Ok::<_, Controller::Error>(SocketWrapper(
                                 interface.connected_socket(None, addr),
                                 state.clone(),
+                                clock.clone(),
                             ))
                         },
                         |duration| tokio::time::sleep(duration),

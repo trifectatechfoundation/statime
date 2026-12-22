@@ -248,10 +248,10 @@ pub fn run(config: Option<&Path>, args: &RunArgs) -> Result<(), Box<dyn Error>> 
                                     require_nts: server_config.require_nts,
                                     accepted_versions: server_config.accept_ntp_versions.clone(),
                                 },
-                                clock,
+                                clock.clone(),
                                 keyset_provider.borrow_and_update().clone(),
                             );
-                            server::ServerTask::spawn(server, server_config, keyset_provider)
+                            server::ServerTask::spawn(server, clock, server_config, keyset_provider)
                         })
                         .await;
                 }
@@ -267,7 +267,7 @@ pub fn run(config: Option<&Path>, args: &RunArgs) -> Result<(), Box<dyn Error>> 
                         match server_config.protocol {
                             config::CsptpCarierProtocol::UdpV4 => {
                                 match managers.netptp_ipv4() {
-                                    Ok(network) => CsptpServerTask::spawn(managers.csptp_manager(), network, csptp_server::CsptpServerConfig {  }),
+                                    Ok(network) => CsptpServerTask::spawn(managers.csptp_manager(), network, clock, csptp_server::CsptpServerConfig {  }),
                                     Err(e) => {
                                         use crate::daemon::system::DummyServerHandle;
 
@@ -278,7 +278,7 @@ pub fn run(config: Option<&Path>, args: &RunArgs) -> Result<(), Box<dyn Error>> 
                             }
                             config::CsptpCarierProtocol::UdpV6 => {
                                 match managers.netptp_ipv6() {
-                                    Ok(network) => CsptpServerTask::spawn(managers.csptp_manager(), network, csptp_server::CsptpServerConfig {  }),
+                                    Ok(network) => CsptpServerTask::spawn(managers.csptp_manager(), network, clock, csptp_server::CsptpServerConfig {  }),
                                     Err(e) => {
                                         use crate::daemon::system::DummyServerHandle;
 

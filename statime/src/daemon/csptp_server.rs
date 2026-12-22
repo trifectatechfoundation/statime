@@ -10,7 +10,11 @@ use statime_csptp::{
 use statime_netptp::{NetworkManager, OpenSocket, PtpAddressFamily};
 use tokio::task::JoinHandle;
 
-use crate::daemon::{system::ServerHandle, util::Counter};
+use crate::daemon::{
+    clock::{ConvertingClock, NtpClockWrapper},
+    system::ServerHandle,
+    util::Counter,
+};
 
 use super::observer::ObservableServerState;
 
@@ -18,7 +22,7 @@ use super::observer::ObservableServerState;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CsptpServerConfig {}
 
-struct ServerSocketWrapper<A: PtpAddressFamily>(OpenSocket<A>);
+struct ServerSocketWrapper<A: PtpAddressFamily>(OpenSocket<A>, NtpClockWrapper);
 
 struct CsptpServerHandle {
     stats: ServerStats,
@@ -85,7 +89,11 @@ impl<A: PtpAddressFamily> ServerSocket for ServerSocketWrapper<A> {
                     bytes_read,
                     remote_addr: result.remote_addr,
                     local_addr: result.local_addr,
-                    timestamp: ts.as_tai(37).try_into().map_err(std::io::Error::other)?,
+                    timestamp: self
+                        .1
+                        .convert_external(ts.as_tai(37))
+                        .try_into()
+                        .map_err(std::io::Error::other)?,
                 });
             }
         }
@@ -98,7 +106,10 @@ impl<A: PtpAddressFamily> ServerSocket for ServerSocketWrapper<A> {
         to: Self::Addr,
     ) -> Result<statime_wire_ptp::Timestamp, Self::Error> {
         if let Some(ts) = self.0.send_event(buf, Some(from), to).await? {
-            ts.as_tai(37).try_into().map_err(std::io::Error::other)
+            self.1
+                .convert_external(ts.as_tai(37))
+                .try_into()
+                .map_err(std::io::Error::other)
         } else {
             Err(std::io::Error::other("missing send timestamp"))
         }
@@ -121,6 +132,7 @@ impl CsptpServerTask {
     pub(crate) fn spawn<A: PtpAddressFamily>(
         csptp_manager: &'static CsptpManager<RwLock<InternalState>>,
         network: NetworkManager<A>,
+        clock: NtpClockWrapper,
         _config: CsptpServerConfig,
     ) -> (Box<dyn ServerHandle>, JoinHandle<()>) {
         let stats = ServerStats::default();
@@ -133,7 +145,13 @@ impl CsptpServerTask {
                 let interface = network.open_general();
                 let socket = interface.listen_socket();
                 tracing::warn!("Spawned server");
-                serve(ServerSocketWrapper(socket), pending(), csptp_manager, stats).await;
+                serve(
+                    ServerSocketWrapper(socket, clock),
+                    pending(),
+                    csptp_manager,
+                    stats,
+                )
+                .await;
             }),
         )
     }

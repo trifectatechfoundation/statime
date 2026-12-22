@@ -68,6 +68,7 @@ where
                         state.lock().unwrap().has_spawned = true;
                         PpsSourceTask::spawn(
                             controller,
+                            clock,
                             pps_source::PpsSourceConfig {
                                 path: config.path,
                                 precision: config.precision,

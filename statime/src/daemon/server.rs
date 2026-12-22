@@ -10,7 +10,7 @@ use timestamped_socket::socket::{RecvResult, open_ip};
 use tokio::task::JoinHandle;
 use tracing::{Instrument, Span, debug, instrument, warn};
 
-use crate::daemon::{system::ServerHandle, util::Counter};
+use crate::daemon::{clock::ConvertingClock, system::ServerHandle, util::Counter};
 
 use super::observer::ObservableServerState;
 
@@ -143,13 +143,15 @@ pub struct ServerTask<C: 'static + Clock<TAI> + Send> {
     config: ServerConfig,
     keyset: tokio::sync::watch::Receiver<Arc<KeySet>>,
     server: Server<C>,
+    clock: C,
     stats: ServerStats,
 }
 
-impl<C: 'static + Clock<TAI> + Send> ServerTask<C> {
+impl<C: 'static + Clock<TAI> + ConvertingClock + Send> ServerTask<C> {
     #[instrument(level = tracing::Level::ERROR, name = "Ntp Server", skip_all, fields(address = debug(config.listen)))]
     pub fn spawn(
         server: Server<C>,
+        clock: C,
         config: ServerConfig,
         keyset: tokio::sync::watch::Receiver<Arc<KeySet>>,
     ) -> (Box<dyn ServerHandle + 'static>, JoinHandle<()>) {
@@ -166,6 +168,7 @@ impl<C: 'static + Clock<TAI> + Send> ServerTask<C> {
                         config,
                         keyset,
                         server,
+                        clock,
                         stats,
                     };
 
@@ -220,7 +223,7 @@ impl<C: 'static + Clock<TAI> + Send> ServerTask<C> {
                             let mut send_buf = [0u8; MAX_PACKET_SIZE];
                             match self.server.handle(
                                 source_addr.ip(),
-                                timestamp.as_tai(37),
+                                self.clock.convert_external(timestamp.as_tai(37)),
                                 &buf[..length],
                                 &mut send_buf[..length],
                                 &mut self.stats,
@@ -278,7 +281,7 @@ mod tests {
     use statime_ntp::{KeySetProvider, NoCipher, NtpPacket, NtpServerInfo, NtpSnapshot};
     use timestamped_socket::socket::GeneralTimestampMode;
 
-    use crate::test::alloc_port;
+    use crate::{daemon::clock::ConvertingClock, test::alloc_port};
 
     use super::*;
 
@@ -334,6 +337,19 @@ mod tests {
         }
     }
 
+    impl ConvertingClock for TestClock {
+        fn convert_external(
+            &self,
+            ts: statime_base::Timestamp<TAI>,
+        ) -> statime_base::Timestamp<TAI> {
+            ts
+        }
+
+        fn raw_now(&self) -> Result<statime_base::Timestamp<TAI>, statime_base::ClockError> {
+            self.now()
+        }
+    }
+
     fn serialize_packet_unencrypted(send_packet: &NtpPacket) -> Vec<u8> {
         let mut buf = vec![0; MAX_PACKET_SIZE];
         let mut cursor = Cursor::new(buf.as_mut_slice());
@@ -364,12 +380,12 @@ mod tests {
 
         let server = Server::new_internal(
             config.clone().into(),
-            clock,
+            clock.clone(),
             server_info,
             keyset.borrow().clone(),
         );
 
-        let (_, join) = ServerTask::spawn(server, config, keyset);
+        let (_, join) = ServerTask::spawn(server, clock, config, keyset);
 
         let socket = open_ip(
             SocketAddr::new("127.0.0.1".parse().unwrap(), alloc_port()),

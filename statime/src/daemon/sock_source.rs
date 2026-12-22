@@ -8,6 +8,7 @@ use tracing::{Instrument, Span, error, instrument};
 
 use tokio::net::UnixDatagram;
 
+use crate::daemon::clock::ConvertingClock;
 use crate::daemon::exitcode;
 use crate::daemon::spawn::LinkTerminationReason;
 use crate::daemon::system::LinkDriverHandle;
@@ -106,7 +107,7 @@ fn create_socket<T: AsRef<Path>>(path: T) -> std::io::Result<UnixDatagram> {
 
 impl<C, Controller: Link + Send + 'static> SockSourceTask<C, Controller>
 where
-    C: 'static + Clock<TAI> + Send + Sync,
+    C: 'static + Clock<TAI> + ConvertingClock + Send + Sync,
 {
     async fn run(&mut self) {
         loop {
@@ -133,7 +134,8 @@ where
                             _ => None,
                         };
 
-                        let time = match self.clock.now() {
+                        // Note: we need the raw time to accurately compute the send time by the source.
+                        let time = match self.clock.raw_now() {
                             Ok(time) => time,
                             Err(e) => {
                                 error!(error = ?e, "There was an error retrieving the current time");
@@ -143,7 +145,8 @@ where
 
                         let measurement = Measurement {
                             send_timestamp: time - Duration::from_f64_seconds(sample.offset),
-                            recv_timestamp: time,
+                            // and thus need to convert here since time was raw.
+                            recv_timestamp: self.clock.convert_external(time),
                             uncertainty: self.config.precision,
                         };
 
@@ -248,8 +251,11 @@ mod tests {
     use tokio::sync::mpsc;
 
     use crate::{
-        daemon::sock_source::{
-            SOCK_MAGIC, SampleError, SockSourceConfig, SockSourceTask, create_socket,
+        daemon::{
+            clock::ConvertingClock,
+            sock_source::{
+                SOCK_MAGIC, SampleError, SockSourceConfig, SockSourceTask, create_socket,
+            },
         },
         test::alloc_port,
     };
@@ -310,6 +316,19 @@ mod tests {
             _synchronized: bool,
         ) -> Result<(), statime_base::ClockError> {
             unimplemented!("should not be called")
+        }
+    }
+
+    impl ConvertingClock for TestClock {
+        fn convert_external(
+            &self,
+            ts: statime_base::Timestamp<TAI>,
+        ) -> statime_base::Timestamp<TAI> {
+            ts
+        }
+
+        fn raw_now(&self) -> Result<statime_base::Timestamp<TAI>, statime_base::ClockError> {
+            self.now()
         }
     }
 

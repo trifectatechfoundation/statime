@@ -141,6 +141,7 @@ where
                                     controller,
                                     managers.csptp_manager(),
                                     network,
+                                    clock,
                                 )
                             }
                             IpAddr::V6(addr) => {
@@ -167,6 +168,7 @@ where
                                     controller,
                                     managers.csptp_manager(),
                                     network,
+                                    clock,
                                 )
                             }
                         }

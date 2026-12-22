@@ -20,6 +20,7 @@ use tracing::{Instrument, Span, debug, error, instrument, warn};
 use tokio::time::{Instant, Sleep};
 
 use crate::daemon::{
+    clock::{ConvertingClock, NtpClockWrapper},
     spawn::LinkTerminationReason,
     system::{LinkDriverDescription, LinkDriverHandle},
 };
@@ -84,7 +85,7 @@ const TIMESTAMP_MODE: GeneralTimestampMode = GeneralTimestampMode::SoftwareAll;
 
 impl<C, Controller: Link, T> SourceTask<C, Controller, T>
 where
-    C: 'static + Clock<TAI> + Send + Sync,
+    C: 'static + Clock<TAI> + ConvertingClock + Send + Sync,
     T: Wait,
 {
     fn setup_socket(&mut self) -> SocketResult {
@@ -181,7 +182,7 @@ where
                                 // update the last_send_timestamp with the one given by the kernel, if available
                                 self.last_send_timestamp = opt_send_timestamp
                                     .selected_timestamp()
-                                    .map(|ts| ts.as_tai(37))
+                                    .map(|ts| self.clock.convert_external(ts.as_tai(37)))
                                     .or(self.last_send_timestamp);
                             }
                         }
@@ -207,7 +208,7 @@ where
 
 impl<C, Controller: Link + Send + 'static> SourceTask<C, Controller, Sleep>
 where
-    C: 'static + Clock<TAI> + Send + Sync,
+    C: 'static + Clock<TAI> + ConvertingClock + Send + Sync,
 {
     #[instrument(level = tracing::Level::ERROR, name = "Ntp Source", skip(clock, source, initial_actions))]
     pub fn spawn(
@@ -279,7 +280,7 @@ enum AcceptResult<'a> {
     NetworkGone,
 }
 
-fn accept_packet<'a, C: Clock<TAI>>(
+fn accept_packet<'a, C: Clock<TAI> + ConvertingClock>(
     result: Result<RecvResult<SocketAddr>, std::io::Error>,
     buf: &'a [u8],
     clock: &C,
@@ -300,7 +301,7 @@ fn accept_packet<'a, C: Clock<TAI>>(
                         panic!("Received packet without timestamp and couldn't substitute");
                     }
                 },
-                |ts| ts.as_tai(37),
+                |ts| clock.convert_external(ts.as_tai(37)),
             );
 
             // Note: packets are allowed to be bigger when including extensions.
@@ -490,6 +491,16 @@ mod tests {
             _synchronized: bool,
         ) -> Result<(), statime_base::ClockError> {
             unimplemented!()
+        }
+    }
+
+    impl ConvertingClock for TestClock {
+        fn convert_external(&self, ts: Timestamp<TAI>) -> Timestamp<TAI> {
+            ts
+        }
+
+        fn raw_now(&self) -> Result<statime_base::Timestamp<TAI>, ClockError> {
+            self.now()
         }
     }
 
