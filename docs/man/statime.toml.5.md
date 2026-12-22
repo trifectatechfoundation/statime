@@ -174,10 +174,10 @@ A source has the following configuration options:
 :   Specify one of the source types that Statime supports: `ntp`, `ntp-pool`,
     `sock`, `pps`, or `csptp`. Note that `csptp` sources are experimental.
 
-`nts` = *bool* (**false**)
+`nts` = *bool*
 :   Whether to secure communication with the source using NTS. Only supported
-    for `ntp` and `ntp-pool` sources. Note that using NTS with `ntp-pool`
-    sources is experimental.
+    for `ntp` and `ntp-pool` sources, for which it is required. Note that using
+    NTS with `ntp-pool` sources is experimental.
 
 `address` = *address*
 :   The address of the time source. Only applicable to `ntp`, `ntp-pool`, and

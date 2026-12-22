@@ -14,6 +14,7 @@ observation-path = "/var/run/statime/observe"
 ## to discover 4 distinct sources).
 [[source]]
 type = "ntp-pool"
+nts = false
 address = "ntpd-rs.pool.ntp.org"
 count = 4
 
@@ -30,6 +31,7 @@ count = 4
 ## have an IP address for your source.
 #[[source]]
 #type = "ntp"
+#nts = false
 #address = "ntpd-rs.pool.ntp.org"
 
 ## If you want to provide time to other machines, the configuration below

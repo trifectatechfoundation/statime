@@ -6,11 +6,13 @@ log-level = "info"
 # for more information
 [[source]]
 type = "ntp-pool"
+nts = false
 address = "ntpd-rs.pool.ntp.org"
 count = 4
 
 # Alternative configuration for IPv6 only machines
 #[[source]]
 #type = "ntp-pool"
+#nts = false
 #address = "2.pool.ntp.org"
 #count = 4

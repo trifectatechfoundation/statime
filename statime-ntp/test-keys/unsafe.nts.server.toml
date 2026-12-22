@@ -6,6 +6,7 @@ observation-path = "/var/run/statime/observe"
 # the server will get its time from the NTP pool
 [[source]]
 type = "ntp-pool"
+nts = false
 address = "pool.ntp.org"
 count = 4
 

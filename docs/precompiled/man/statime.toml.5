@@ -211,9 +211,10 @@ Specify one of the source types that Statime supports: \f[V]ntp\f[R],
 \f[V]ntp-pool\f[R], \f[V]sock\f[R], \f[V]pps\f[R], or \f[V]csptp\f[R].
 Note that \f[V]csptp\f[R] sources are experimental.
 .TP
-\f[V]nts\f[R] = \f[I]bool\f[R] (\f[B]false\f[R])
+\f[V]nts\f[R] = \f[I]bool\f[R]
 Whether to secure communication with the source using NTS.
-Only supported for \f[V]ntp\f[R] and \f[V]ntp-pool\f[R] sources.
+Only supported for \f[V]ntp\f[R] and \f[V]ntp-pool\f[R] sources, for
+which it is required.
 Note that using NTS with \f[V]ntp-pool\f[R] sources is experimental.
 .TP
 \f[V]address\f[R] = \f[I]address\f[R]

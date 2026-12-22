@@ -17,6 +17,7 @@ its configuration:
 ```toml
 [[source]]
 type = "ntp"
+nts = false
 address = "<your server ip>:123"
 ```
 

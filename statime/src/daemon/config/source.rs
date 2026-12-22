@@ -483,6 +483,7 @@ mod tests {
         let mut config = toml::from_str::<<SourceConfig as Configurable>::Node>(
             r#"
             type = "ntp"
+            nts = false
             address = "example.com"
             "#,
         )
@@ -506,6 +507,7 @@ mod tests {
         let mut config = toml::from_str::<<SourceConfig as Configurable>::Node>(
             r#"
             type = "ntp-pool"
+            nts = false
             address = "example.com"
             "#,
         )

@@ -49,6 +49,7 @@ shown below enabling the auto upgrade mechanism:
 ```toml
 [[source]]
 type = "ntp"
+nts = false
 address = "ntp.example.com"
 ntp-version = "auto"
 ```

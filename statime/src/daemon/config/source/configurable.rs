@@ -139,7 +139,7 @@ impl<'de> Deserialize<'de> for PartialSourceConfig {
                     )?,
                 ),
             }),
-            (SourceConfigLabel::Ntp, _) => Ok(PartialSourceConfig {
+            (SourceConfigLabel::Ntp, Some(false)) => Ok(PartialSourceConfig {
                 explicit_nts: nts.is_some(),
                 kind: PartialSourceConfigEnum::NtpServer(
                     <NtpSourceConfig as Configurable>::Node::deserialize(
@@ -155,7 +155,7 @@ impl<'de> Deserialize<'de> for PartialSourceConfig {
                     )?,
                 ),
             }),
-            (SourceConfigLabel::NtpPool, _) => Ok(PartialSourceConfig {
+            (SourceConfigLabel::NtpPool, Some(false)) => Ok(PartialSourceConfig {
                 explicit_nts: nts.is_some(),
                 kind: PartialSourceConfigEnum::NtpPool(
                     <NtpPoolSourceConfig as Configurable>::Node::deserialize(
@@ -189,6 +189,9 @@ impl<'de> Deserialize<'de> for PartialSourceConfig {
                     )?,
                 ),
             }),
+            (SourceConfigLabel::Ntp | SourceConfigLabel::NtpPool, None) => {
+                Err(de::Error::missing_field("nts"))
+            }
             _ => Err(de::Error::custom("Unknown field `nts`")),
         }
     }
