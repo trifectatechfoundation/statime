@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.0.0-beta.20261222]
+
+### Breaking
+- Changed around some further things in the organisation of the configuration.
+- Marking whether an ntp source uses nts is now mandatory in the configuration.
+
+### Added
+- Reenabled force-sync cli command.
+- Made the daemon properly observable again.
+- Implemented support for dynamically adding and removing sources.
+- Implemented support for burst when first starting a source.
+
+### Changed
+- Updated our use of root dispersion to better match the definition given in the NTPv5 spec.
+- Retuned the new algorithm to be a bit more conservative in changing the clock.
+
+### Fixed
+- Fixed bug where the clock would not jump even when the offset was large.
+
+
 ## [2.0.0-alpha.20261204]
 
 ### Breaking
@@ -411,35 +431,36 @@ process.
 - Fixed a bug in peer dispersion calculation which resulted in overly
   pessimistic dispersion estimates.
 
-[2.0.0-alpha.20261204]: https://github.com/pendulum-project/ntpd-rs/compare/v2.0.0-alpha.20261113...v2.0.0-alpha.20261204
-[2.0.0-alpha.20261113]: https://github.com/pendulum-project/ntpd-rs/compare/v2.0.0-alpha.20260715...v2.0.0-alpha.20261113
-[2.0.0-alpha.20260715]: https://github.com/pendulum-project/ntpd-rs/compare/v1.9.0...v2.0.0-alpha.20260715
-[1.9.0]: https://github.com/pendulum-project/ntpd-rs/compare/v1.8.0...v1.9.0
-[1.8.0]: https://github.com/pendulum-project/ntpd-rs/compare/v1.7.2...v1.8.0
-[1.7.2]: https://github.com/pendulum-project/ntpd-rs/compare/v1.7.1...v1.7.2
-[1.7.1]: https://github.com/pendulum-project/ntpd-rs/compare/v1.7.0...v1.7.1
-[1.7.0]: https://github.com/pendulum-project/ntpd-rs/compare/v1.6.2...v1.7.0
-[1.6.2]: https://github.com/pendulum-project/ntpd-rs/compare/v1.6.1...v1.6.2
-[1.6.1]: https://github.com/pendulum-project/ntpd-rs/compare/v1.6.0...v1.6.1
-[1.6.0]: https://github.com/pendulum-project/ntpd-rs/compare/v1.5.0...v1.6.0
-[1.5.0]: https://github.com/pendulum-project/ntpd-rs/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/pendulum-project/ntpd-rs/compare/v1.3.1...v1.4.0
-[1.3.1]: https://github.com/pendulum-project/ntpd-rs/compare/v1.3.0...v1.3.1
-[1.3.0]: https://github.com/pendulum-project/ntpd-rs/compare/v1.2.3...v1.3.0
-[1.2.3]: https://github.com/pendulum-project/ntpd-rs/compare/v1.2.2...v1.2.3
-[1.2.2]: https://github.com/pendulum-project/ntpd-rs/compare/v1.2.0...v1.2.2
-[1.2.0]: https://github.com/pendulum-project/ntpd-rs/compare/v1.1.3...v1.2.0
-[1.1.3]: https://github.com/pendulum-project/ntpd-rs/compare/v1.1.2...v1.1.3
-[1.1.2]: https://github.com/pendulum-project/ntpd-rs/compare/v1.1.1...v1.1.2
-[1.1.1]: https://github.com/pendulum-project/ntpd-rs/compare/v1.1.0...v1.1.1
-[1.1.0]: https://github.com/pendulum-project/ntpd-rs/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/pendulum-project/ntpd-rs/compare/v0.3.7...v1.0.0
-[0.3.7]: https://github.com/pendulum-project/ntpd-rs/compare/v0.3.6...v0.3.7
-[0.3.6]: https://github.com/pendulum-project/ntpd-rs/compare/v0.3.5...v0.3.6
-[0.3.5]: https://github.com/pendulum-project/ntpd-rs/compare/v0.3.3...v0.3.5
-[0.3.4]: https://github.com/pendulum-project/ntpd-rs/compare/v0.3.3...v0.3.4
-[0.3.3]: https://github.com/pendulum-project/ntpd-rs/compare/v0.3.2...v0.3.3
-[0.3.2]: https://github.com/pendulum-project/ntpd-rs/compare/v0.3.1...v0.3.2
-[0.3.1]: https://github.com/pendulum-project/ntpd-rs/compare/v0.2.1...v0.3.1
-[0.2.1]: https://github.com/pendulum-project/ntpd-rs/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/pendulum-project/ntpd-rs/releases/tag/v0.2.0
+[2.0.0-beta.20261222]: https://github.com/pendulum-project/ntpd-rs/compare/v2.0.0-alpha.20261204...main
+[2.0.0-alpha.20261204]: https://github.com/trifectatechfoundation/statime/compare/v2.0.0-alpha.20261113...v2.0.0-alpha.20261204
+[2.0.0-alpha.20261113]: https://github.com/trifectatechfoundation/statime/compare/v2.0.0-alpha.20260715...v2.0.0-alpha.20261113
+[2.0.0-alpha.20260715]: https://github.com/trifectatechfoundation/statime/compare/v1.9.0...v2.0.0-alpha.20260715
+[1.9.0]: https://github.com/trifectatechfoundation/statime/compare/v1.8.0...v1.9.0
+[1.8.0]: https://github.com/trifectatechfoundation/statime/compare/v1.7.2...v1.8.0
+[1.7.2]: https://github.com/trifectatechfoundation/statime/compare/v1.7.1...v1.7.2
+[1.7.1]: https://github.com/trifectatechfoundation/statime/compare/v1.7.0...v1.7.1
+[1.7.0]: https://github.com/trifectatechfoundation/statime/compare/v1.6.2...v1.7.0
+[1.6.2]: https://github.com/trifectatechfoundation/statime/compare/v1.6.1...v1.6.2
+[1.6.1]: https://github.com/trifectatechfoundation/statime/compare/v1.6.0...v1.6.1
+[1.6.0]: https://github.com/trifectatechfoundation/statime/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/trifectatechfoundation/statime/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/trifectatechfoundation/statime/compare/v1.3.1...v1.4.0
+[1.3.1]: https://github.com/trifectatechfoundation/statime/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/trifectatechfoundation/statime/compare/v1.2.3...v1.3.0
+[1.2.3]: https://github.com/trifectatechfoundation/statime/compare/v1.2.2...v1.2.3
+[1.2.2]: https://github.com/trifectatechfoundation/statime/compare/v1.2.0...v1.2.2
+[1.2.0]: https://github.com/trifectatechfoundation/statime/compare/v1.1.3...v1.2.0
+[1.1.3]: https://github.com/trifectatechfoundation/statime/compare/v1.1.2...v1.1.3
+[1.1.2]: https://github.com/trifectatechfoundation/statime/compare/v1.1.1...v1.1.2
+[1.1.1]: https://github.com/trifectatechfoundation/statime/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/trifectatechfoundation/statime/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/trifectatechfoundation/statime/compare/v0.3.7...v1.0.0
+[0.3.7]: https://github.com/trifectatechfoundation/statime/compare/v0.3.6...v0.3.7
+[0.3.6]: https://github.com/trifectatechfoundation/statime/compare/v0.3.5...v0.3.6
+[0.3.5]: https://github.com/trifectatechfoundation/statime/compare/v0.3.3...v0.3.5
+[0.3.4]: https://github.com/trifectatechfoundation/statime/compare/v0.3.3...v0.3.4
+[0.3.3]: https://github.com/trifectatechfoundation/statime/compare/v0.3.2...v0.3.3
+[0.3.2]: https://github.com/trifectatechfoundation/statime/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/trifectatechfoundation/statime/compare/v0.2.1...v0.3.1
+[0.2.1]: https://github.com/trifectatechfoundation/statime/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/trifectatechfoundation/statime/releases/tag/v0.2.0

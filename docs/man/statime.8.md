@@ -1,5 +1,5 @@
 <!-- ---
-title: STATIME(8) Statime 2.0.0-alpha.20261204 | Statime
+title: STATIME(8) Statime 2.0.0-beta.20261222 | Statime
 --- -->
 
 # NAME
