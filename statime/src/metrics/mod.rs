@@ -318,7 +318,7 @@ pub fn format_state(w: &mut impl std::fmt::Write, state: &ObservableState) -> st
         "Offset measured on this link",
         &MetricType::Gauge,
         Some(Unit::Seconds),
-        collect_links!(state, |link| link.offset),
+        collect_links!(state, |link| link.offset.as_seconds()),
     )?;
 
     format_metric(
@@ -327,7 +327,7 @@ pub fn format_state(w: &mut impl std::fmt::Write, state: &ObservableState) -> st
         "Delay measured on this link",
         &MetricType::Gauge,
         Some(Unit::Seconds),
-        collect_some_links!(state, |link| link.delay),
+        collect_some_links!(state, |link| link.delay.map(Duration::as_seconds)),
     )?;
 
     format_metric(
