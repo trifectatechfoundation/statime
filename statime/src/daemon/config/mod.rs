@@ -223,7 +223,7 @@ impl Default for NtsCookieKeys {
 
 #[derive(Debug, Clone, PartialEq, Configurable)]
 pub struct NtpDefaultsConfig {
-    #[config(default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 16.0}))]
+    #[config(default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 64.0}))]
     pub(crate) minimum_poll_interval: Positive<ConfigurableDuration>,
     #[config(default = Positive::unchecked_new(ConfigurableDuration {unit: Unit::Second, duration: 1024.0}))]
     pub(crate) maximum_poll_interval: Positive<ConfigurableDuration>,

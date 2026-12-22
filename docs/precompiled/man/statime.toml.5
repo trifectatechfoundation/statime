@@ -269,7 +269,7 @@ Can only be set on \f[V]ntp\f[R] and \f[V]ntp-pool\f[R] sources.
 The minimum amount of time between two requests to the server.
 The value is given as a duration.
 The default value is taken from the \f[V]minimum-poll-interval\f[R]
-setting in \f[V][defaults.ntp]]\f[R], which defaults to 16 seconds.
+setting in \f[V][defaults.ntp]]\f[R], which defaults to 64 seconds.
 This is rounded up to the nearest power of 2 number of seconds.
 .TP
 \f[V]maximum-poll-interval\f[R] = \f[I]duration\f[R] (see text)
@@ -720,7 +720,7 @@ in backwards incompatible ways.
 Some of the behavior of NTP sources is configurable.
 The defaults for these settings can be set here:
 .TP
-\f[V]minimum-poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]16s\[rq]\f[R])
+\f[V]minimum-poll-interval\f[R] = \f[I]duration\f[R] (\f[B]\[lq]64s\[rq]\f[R])
 The minimum amount of time between two requests to the NTP server.
 The value is given as a duration.
 This is rounded up to the nearest power of 2 number of seconds.
