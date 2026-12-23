@@ -7,9 +7,8 @@ name=statime
 description="Time Synchronization Daemon (Statime)"
 command=/usr/bin/statime
 command_args="run -c $CONFIG"
-# log the stderror and stdout to /var/log/statime.log
-output_log=/var/log/${RC_SVCNAME}.log
-error_log=/var/log/${RC_SVCNAME}.log
+output_logger="logger -t $name -p daemon.info"
+error_logger="logger -t $name -p daemon.err"
 
 if [ $RC_UNAME = "Linux" ]; then
     # on linux Statime can run unprivileged due to the capabilities below
@@ -37,11 +36,9 @@ start_pre() {
     if [ $RC_UNAME = "Linux" ]; then
         checkpath -d --owner ${USER}:${GROUP} -m 770 /var/lib/$RC_SVCNAME
         checkpath -D --owner ${USER}:${GROUP} -m 755 /run/$RC_SVCNAME
-        checkpath -f --owner ${USER}:${GROUP} -m 660 /var/log/${RC_SVCNAME}.log
     else
         checkpath -d -m 770 /var/lib/$RC_SVCNAME
         checkpath -D -m 755 /run/$RC_SVCNAME
-        checkpath -f -m 660 /var/log/${RC_SVCNAME}.log
     fi
 }
 
