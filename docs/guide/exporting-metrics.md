@@ -22,96 +22,112 @@ Be sure to firewall this port so that only Prometheus instances have access.
 
 The dataset will look something like:
 ```
-# HELP ntp_uptime_seconds Time that the ntp daemon is running.
-# TYPE ntp_uptime_seconds gauge
-# UNIT ntp_uptime_seconds seconds
-ntp_uptime_seconds{version="1.3.0",build_commit="e8869f4378971ca470131e54fea6e72655a774c3",build_commit_date="2024-09-19"} 1320106.480437661
-# HELP ntp_system_poll_interval_seconds [DEPRECATED] Time between polls of the system.
-# TYPE ntp_system_poll_interval_seconds gauge
-# UNIT ntp_system_poll_interval_seconds seconds
-ntp_system_poll_interval_seconds 256.00000005960464
-# HELP ntp_system_accumulated_steps_seconds Accumulated amount of seconds that the system needed to jump the time.
-# TYPE ntp_system_accumulated_steps_seconds gauge
-# UNIT ntp_system_accumulated_steps_seconds seconds
-ntp_system_accumulated_steps_seconds 0
-# HELP ntp_system_accumulated_steps_threshold_seconds Threshold for the accumulated step amount at which the NTP daemon will exit (or -1 if no threshold was set).
-# TYPE ntp_system_accumulated_steps_threshold_seconds gauge
-# UNIT ntp_system_accumulated_steps_threshold_seconds seconds
-ntp_system_accumulated_steps_threshold_seconds -1
-# HELP ntp_system_leap_indicator Indicates that a leap second will take place.
-# TYPE ntp_system_leap_indicator gauge
-ntp_system_leap_indicator 0
-# HELP ntp_system_root_delay_seconds Distance to the closest root time source.
-# TYPE ntp_system_root_delay_seconds gauge
-# UNIT ntp_system_root_delay_seconds seconds
-ntp_system_root_delay_seconds 0.006932416233916864
-# HELP ntp_system_root_dispersion_seconds Estimate of how precise our time is.
-# TYPE ntp_system_root_dispersion_seconds gauge
-# UNIT ntp_system_root_dispersion_seconds seconds
-ntp_system_root_dispersion_seconds 0.000041443621749394485
-# HELP ntp_system_stratum Stratum of our clock.
-# TYPE ntp_system_stratum gauge
-ntp_system_stratum 2
-# HELP ntp_source_poll_interval_seconds Time between polls of the source.
-# TYPE ntp_source_poll_interval_seconds gauge
-# UNIT ntp_source_poll_interval_seconds seconds
-ntp_source_poll_interval_seconds{name="ntp.vsl.nl:123",address="31.223.173.226:123",id="1"} 256.00000005960464
-# HELP ntp_source_unanswered_polls Number of polls since the last successful poll with a maximum of eight.
-# TYPE ntp_source_unanswered_polls gauge
-ntp_source_unanswered_polls{name="ntp.vsl.nl:123",address="31.223.173.226:123",id="1"} 0
-# HELP ntp_source_offset_seconds Offset between the upstream source and system time.
-# TYPE ntp_source_offset_seconds gauge
-# UNIT ntp_source_offset_seconds seconds
-ntp_source_offset_seconds{name="ntp.vsl.nl:123",address="31.223.173.226:123",id="1"} 0.000004342757166443103
-# HELP ntp_source_delay_seconds Current round-trip delay to the upstream source.
-# TYPE ntp_source_delay_seconds gauge
-# UNIT ntp_source_delay_seconds seconds
-ntp_source_delay_seconds{name="ntp.vsl.nl:123",address="31.223.173.226:123",id="1"} 0.006932416233916864
-# HELP ntp_source_uncertainty_seconds Estimated error of the source clock.
-# TYPE ntp_source_uncertainty_seconds gauge
-# UNIT ntp_source_uncertainty_seconds seconds
-ntp_source_uncertainty_seconds{name="ntp.vsl.nl:123",address="31.223.173.226:123",id="1"} 0.0000629844144133349
-# HELP ntp_source_root_delay_seconds Root delay reported by the time source.
-# TYPE ntp_source_root_delay_seconds gauge
-# UNIT ntp_source_root_delay_seconds seconds
-ntp_source_root_delay_seconds{name="ntp.vsl.nl:123",address="31.223.173.226:123",id="1"} 0
-# HELP ntp_source_root_dispersion_seconds Uncertainty reported by the time source.
-# TYPE ntp_source_root_dispersion_seconds gauge
-# UNIT ntp_source_root_dispersion_seconds seconds
-ntp_source_root_dispersion_seconds{name="ntp.vsl.nl:123",address="31.223.173.226:123",id="1"} 0.000015258789066052714
-# HELP ntp_server_received_packets_total Number of incoming packets.
-# TYPE ntp_server_received_packets_total counter
-ntp_server_received_packets_total{listen_address="0.0.0.0:123"} 94633291
-# HELP ntp_server_accepted_packets_total Number of packets accepted.
-# TYPE ntp_server_accepted_packets_total counter
-ntp_server_accepted_packets_total{listen_address="0.0.0.0:123"} 93203603
-# HELP ntp_server_denied_packets_total Number of denied packets.
-# TYPE ntp_server_denied_packets_total counter
-ntp_server_denied_packets_total{listen_address="0.0.0.0:123"} 0
-# HELP ntp_server_ignored_packets_total Number of packets ignored.
-# TYPE ntp_server_ignored_packets_total counter
-ntp_server_ignored_packets_total{listen_address="0.0.0.0:123"} 1429688
-# HELP ntp_server_rate_limited_packets_total Number of rate limited packets.
-# TYPE ntp_server_rate_limited_packets_total counter
-ntp_server_rate_limited_packets_total{listen_address="0.0.0.0:123"} 0
-# HELP ntp_server_response_send_errors_total Number of packets where there was an error responding.
-# TYPE ntp_server_response_send_errors_total counter
-ntp_server_response_send_errors_total{listen_address="0.0.0.0:123"} 2
-# HELP ntp_server_nts_received_packets_total Number of incoming NTS packets.
-# TYPE ntp_server_nts_received_packets_total counter
-ntp_server_nts_received_packets_total{listen_address="0.0.0.0:123"} 0
-# HELP ntp_server_nts_accepted_packets_total Number of NTS packets accepted.
-# TYPE ntp_server_nts_accepted_packets_total counter
-ntp_server_nts_accepted_packets_total{listen_address="0.0.0.0:123"} 0
-# HELP ntp_server_nts_denied_packets_total Number of denied NTS packets.
-# TYPE ntp_server_nts_denied_packets_total counter
-ntp_server_nts_denied_packets_total{listen_address="0.0.0.0:123"} 0
-# HELP ntp_server_nts_rate_limited_packets_total Number of rate limited NTS packets.
-# TYPE ntp_server_nts_rate_limited_packets_total counter
-ntp_server_nts_rate_limited_packets_total{listen_address="0.0.0.0:123"} 0
-# HELP ntp_server_nts_nak_packets_total Number of NTS nak responses to packets.
-# TYPE ntp_server_nts_nak_packets_total counter
-ntp_server_nts_nak_packets_total{listen_address="0.0.0.0:123"} 0
+# HELP statime_uptime_seconds Time that the daemon is running.
+# TYPE statime_uptime_seconds gauge
+# UNIT statime_uptime_seconds seconds
+statime_uptime_seconds{version="2.0.0-beta.20261222",build_commit="5e8af860b3705087ce49df12707820649f14e653",build_commit_date="2026-12-22"} 13619.789600306
+# HELP statime_accumulated_steps_seconds Accumulated amount of seconds that this clock has jumped.
+# TYPE statime_accumulated_steps_seconds gauge
+# UNIT statime_accumulated_steps_seconds seconds
+statime_accumulated_steps_seconds{clock="system"} 0
+# HELP statime_accumulated_steps_threshold_seconds Threshold for the accumulated amount of seconds this clock has to jump before the daemon aborts.
+# TYPE statime_accumulated_steps_threshold_seconds gauge
+# UNIT statime_accumulated_steps_threshold_seconds seconds
+statime_accumulated_steps_threshold_seconds{clock="system"} -1
+# HELP statime_offset_seconds Estimated offset of the current clock.
+# TYPE statime_offset_seconds gauge
+# UNIT statime_offset_seconds seconds
+statime_offset_seconds{clock="system"} 0.000014604008860500588
+# HELP statime_precision_seconds Estimated precision of the current clock.
+# TYPE statime_precision_seconds gauge
+# UNIT statime_precision_seconds seconds
+statime_precision_seconds{clock="system"} 0.0000000009999999999615351
+# HELP statime_accuracy_seconds Estimated accuracy of the current clock.
+# TYPE statime_accuracy_seconds gauge
+# UNIT statime_accuracy_seconds seconds
+statime_accuracy_seconds{clock="system"} 0.00018226136384866682
+# HELP statime_root_delay_seconds Estimated root delay (maximum error due to path asymmetry) for the clock.
+# TYPE statime_root_delay_seconds gauge
+# UNIT statime_root_delay_seconds seconds
+statime_root_delay_seconds{clock="system"} 0.004308293496988311
+# HELP statime_ntp_stratum NTP Stratum of the daemon at this time.
+# TYPE statime_ntp_stratum gauge
+statime_ntp_stratum 3
+# HELP statime_source_links How many links the source currently has.
+# TYPE statime_source_links gauge
+statime_source_links{type="NTP pool",name="ntp.time.nl:123",id="2"} 2
+statime_source_links{type="NTP pool",name="ntpd-rs.pool.ntp.org:123",id="1"} 4
+# HELP statime_source_desired_links How many links the source wants to have.
+# TYPE statime_source_desired_links gauge
+statime_source_desired_links{type="NTP pool",name="ntp.time.nl:123",id="2"} 2
+statime_source_desired_links{type="NTP pool",name="ntpd-rs.pool.ntp.org:123",id="1"} 4
+# HELP statime_link_offset_seconds Offset measured on this link.
+# TYPE statime_link_offset_seconds gauge
+# UNIT statime_link_offset_seconds seconds
+statime_link_offset_seconds{name="ntp.time.nl:123",id="0",source_id="2",network_address="94.198.159.10:123"} -0.0014019167746834845
+statime_link_offset_seconds{name="ntp.time.nl:123",id="1",source_id="2",network_address="94.198.159.14:123"} -0.0005629167621395166
+statime_link_offset_seconds{name="ntpd-rs.pool.ntp.org:123",id="5",source_id="1",network_address="82.67.41.119:123"} -0.00017756832197825208
+statime_link_offset_seconds{name="ntpd-rs.pool.ntp.org:123",id="2",source_id="1",network_address="37.60.226.187:123"} -0.0000027312621317010684
+statime_link_offset_seconds{name="ntpd-rs.pool.ntp.org:123",id="3",source_id="1",network_address="82.64.141.144:123"} 0.0002601608630175816
+statime_link_offset_seconds{name="ntpd-rs.pool.ntp.org:123",id="4",source_id="1",network_address="51.91.67.70:123"} -0.003486485838838635
+# HELP statime_link_delay_seconds Delay measured on this link.
+# TYPE statime_link_delay_seconds gauge
+# UNIT statime_link_delay_seconds seconds
+statime_link_delay_seconds 0.008814023120453525
+statime_link_delay_seconds 0.007082014073176451
+statime_link_delay_seconds 0.0016593789557089453
+statime_link_delay_seconds 0.004649293765604217
+statime_link_delay_seconds 0.007321433471466159
+statime_link_delay_seconds 0.0026944937298337
+# HELP statime_link_active Is the link actively contributing to synchronizing our clocks..
+# TYPE statime_link_active gauge
+statime_link_active{name="ntp.time.nl:123",id="0",source_id="2",network_address="94.198.159.10:123"} 1
+statime_link_active{name="ntp.time.nl:123",id="1",source_id="2",network_address="94.198.159.14:123"} 1
+statime_link_active{name="ntpd-rs.pool.ntp.org:123",id="5",source_id="1",network_address="82.67.41.119:123"} 1
+statime_link_active{name="ntpd-rs.pool.ntp.org:123",id="2",source_id="1",network_address="37.60.226.187:123"} 1
+statime_link_active{name="ntpd-rs.pool.ntp.org:123",id="3",source_id="1",network_address="82.64.141.144:123"} 1
+statime_link_active{name="ntpd-rs.pool.ntp.org:123",id="4",source_id="1",network_address="51.91.67.70:123"} 0
+# HELP statime_link_request_interval_seconds Interval between making requests on this link..
+# TYPE statime_link_request_interval_seconds gauge
+# UNIT statime_link_request_interval_seconds seconds
+statime_link_request_interval_seconds 4164.358320921
+statime_link_request_interval_seconds 4143.449119927
+statime_link_request_interval_seconds 4286.115624779
+statime_link_request_interval_seconds 4249.804682627
+statime_link_request_interval_seconds 4235.039239441
+statime_link_request_interval_seconds 65.505661509
+# HELP statime_ntp_server_received_packets_total Number of incoming packets.
+# TYPE statime_ntp_server_received_packets_total counter
+# HELP statime_ntp_server_accepted_packets_total Number of packets accepted.
+# TYPE statime_ntp_server_accepted_packets_total counter
+# HELP statime_ntp_server_denied_packets_total Number of denied packets.
+# TYPE statime_ntp_server_denied_packets_total counter
+# HELP statime_ntp_server_ignored_packets_total Number of packets ignored.
+# TYPE statime_ntp_server_ignored_packets_total counter
+# HELP statime_ntp_server_rate_limited_packets_total Number of rate limited packets.
+# TYPE statime_ntp_server_rate_limited_packets_total counter
+# HELP statime_ntp_server_response_send_errors_total Number of packets where there was an error responding.
+# TYPE statime_ntp_server_response_send_errors_total counter
+# HELP statime_ntp_server_nts_received_packets_total Number of incoming NTS packets.
+# TYPE statime_ntp_server_nts_received_packets_total counter
+# HELP statime_ntp_server_nts_accepted_packets_total Number of NTS packets accepted.
+# TYPE statime_ntp_server_nts_accepted_packets_total counter
+# HELP statime_ntp_server_nts_denied_packets_total Number of denied NTS packets.
+# TYPE statime_ntp_server_nts_denied_packets_total counter
+# HELP statime_ntp_server_nts_rate_limited_packets_total Number of rate limited NTS packets.
+# TYPE statime_ntp_server_nts_rate_limited_packets_total counter
+# HELP statime_ntp_server_nts_nak_packets_total Number of NTS nak responses to packets.
+# TYPE statime_ntp_server_nts_nak_packets_total counter
+# HELP statime_ntske_server_requests Number of NTS ke requests received by the NTSKE server..
+# TYPE statime_ntske_server_requests counter
+# HELP statime_ntske_server_success Number of NTS ke requests successfully handled by the NTSKE server..
+# TYPE statime_ntske_server_success counter
+# HELP statime_ntske_server_incompatible Number of NTS ke requests that turned out to be incompatible with the NTSKE server..
+# TYPE statime_ntske_server_incompatible counter
+# HELP statime_ntske_server_errors Number of NTS ke requests that ended with some sort of error trying to handle it..
+# TYPE statime_ntske_server_errors counter
+# HELP statime_ntske_server_timeouts Number of NTS ke requests that timed out trying to handle them..
+# TYPE statime_ntske_server_timeouts counter
 # EOF
 ```
 
@@ -136,10 +152,9 @@ Documentation=https://github.com/trifectatechfoundation/statime
 
 [Service]
 Type=notify
-Restart=yes
+Restart=always
 ExecStart=/usr/bin/statime-metrics
 Environment="RUST_LOG=info"
-RuntimeDirectory=statime-observe
 User=statime-observe
 Group=statime-observe
 
