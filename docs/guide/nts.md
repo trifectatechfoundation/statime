@@ -1,7 +1,7 @@
 # Network Time Security
 
 Network Time Security (NTS) is an extension to the NTP protocol aimed at
-securing the communication between NTP clients and servers. It's most important
+securing the communication between NTP clients and servers. Its most important
 goals are:
 
 * Verification of the server identity to make sure you receive time from the
@@ -18,14 +18,16 @@ but they cannot modify it.
 
 ## Using an NTS source
 You can use existing public NTS servers with Statime by simply adding a source
-with mode `nts`. For example, [netnod] has public NTS servers, to use them you
+with type `ntp` and setting `nts` to `true`.
+For example, [netnod] has public NTS servers, to use them you
 simply configure a source like this:
 
 [netnod]: https://www.netnod.se/nts/network-time-security
 
 ```toml
 [[source]]
-mode = "nts"
+type = "ntp"
+nts = true
 address = "nts.netnod.se"
 ```
 
@@ -33,13 +35,14 @@ The certificate of the NTS server is verified by using the installed system
 certificates on your machine. However, some NTS servers use a custom or private
 certificate authority (CA) that is unknown by your system to sign their
 certificates, in such cases you will also need to specify the additional
-certificate authority by setting a `certificate-authority` option:
+certificate authority by setting an `additional-certificates` option:
 
 ```toml
 [[source]]
-mode = "nts"
+type = "ntp"
+nts = true
 address = "my.private.server.example.com"
-certificate-authority = "/path/to/certificate/authority.pem"
+additional-certificates = "/path/to/certificate/authority.pem"
 ```
 
 !!! Warning
@@ -48,16 +51,6 @@ certificate-authority = "/path/to/certificate/authority.pem"
     only have a self-signed certificate cannot be used. Either setup a private
     certificate authority and use that CA to sign the certificate for the
     server, or choose an alternative NTS server.
-
-### Using only 1 or 2 NTS sources
-
-With hand-selected NTS sources, there is likely more trust in the time received from them, and lower risk of interference with the communication with those sources. Therefore, the protection in depth offered by requiring a minimum number of time sources to agree before modifying the clock is not as necessary, and can inhibit running with only one or two sources.
-
-To disable this protection, include the following snippet in your `statime.toml`
-```toml
-[synchronization]
-minimum-agreeing-sources = 1
-```
 
 ## NTS protocol
 When using NTS, both the client and server sign and partially encrypt the NTP
@@ -88,14 +81,15 @@ sure you already have a [working NTP server](./server-setup.md).
 For the key exchange part of NTS, we need to setup a specific key exchange
 server in the daemon. NTS-KE servers by default run on TCP port 4460. Note the
 difference here, where the NTP server uses UDP versus the key exchange protocol
-running on TCP. To do this, we add a `[[nts-ke-server]]` section to our
+running on TCP. To do this, we add a `[[server]]` section with type `nts-ke` to our
 configuration:
 
 ```toml
-[[nts-ke-server]]
+[[server]]
+type = "nts-ke"
 listen = "[::]:4460"
-certificate-chain-path = "/path/to/certificate/chain.pem"
-private-key-path = "/path/to/private.key"
+certificate-chain = "/path/to/certificate/chain.pem"
+private-key = "/path/to/private.key"
 ```
 
 !!! Note
@@ -130,15 +124,15 @@ an NTS server. However, every time we reboot our server, all of its clients will
 need to go through the key exchange process again. To ensure that clients don't
 experience any negative consequences on server reboots, we can configure the
 server to store key materials it generates to disk. We can do this by adding an
-addition `[keyset]` section, and setting the `key-storage-path` within it:
+additional `[nts-cookie-keys]` section, and setting the `storage-path` within it:
 
 ```toml
-[keyset]
-key-storage-path="/path/to/store/key/material"
+[nts-cookie-keys]
+storage-path="/path/to/store/key/material"
 ```
 
 Note that, like with the TLS private key, an attacker having access to the file
-specified under `key-storage-path` can compromise all connections to clients.
+specified under `storage-path` can compromise all connections to clients.
 Furthermore, the daemon will not create any parent directories if they don't exist.
 It will create the file if it doesn't exist.
 
@@ -178,10 +172,11 @@ files (replacing the domain name with the domain name for which you requested a
 certificate):
 
 ```toml
-[[nts-ke-server]]
+[[server]]
+type = "nts-ke"
 listen = "[::]:4460"
-certificate-chain-path = "/etc/letsencrypt/live/[time.example.com]/fullchain.pem"
-private-key-path = "/etc/letsencrypt/live/[time.example.com]/privkey.pem"
+certificate-chain = "/etc/letsencrypt/live/[time.example.com]/fullchain.pem"
+private-key = "/etc/letsencrypt/live/[time.example.com]/privkey.pem"
 ```
 
 Finally, restart the Statime daemon using `systemctl restart statime`. Your
@@ -211,7 +206,7 @@ with your own as before):
 ```sh
 cat <<'EOF' > /etc/cron.daily/renew-certificate
 #!/usr/bin/env bash
-lego --email "[you@example.com]" --http --domains "[time.example.com]" --accept-tos --path /var/lib/lego renew --renew-hook "systemctl restart statime
+lego --email "[you@example.com]" --http --domains "[time.example.com]" --accept-tos --path /var/lib/lego renew --renew-hook "systemctl restart statime"
 EOF
 chmod +x /etc/cron.daily/renew-certificate
 ```
@@ -232,7 +227,8 @@ files (replacing the domain name with the domain name for which you requested a
 certificate):
 
 ```toml
-[[nts-ke-server]]
+[[server]]
+type = "nts-ke"
 listen = "[::]:4460"
 certificate-chain-path = "/var/lib/lego/certificates/[time.example.com].crt"
 private-key-path = "/var/lib/lego/certificates/[time.example.com].key"
