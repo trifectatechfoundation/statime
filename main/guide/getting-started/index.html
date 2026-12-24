@@ -391,7 +391,7 @@
   <a href="#checking-the-synchronization" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Checking the synchronization.
+        Checking the synchronization
       
     </span>
   </a>
@@ -1099,7 +1099,7 @@
   <a href="#checking-the-synchronization" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Checking the synchronization.
+        Checking the synchronization
       
     </span>
   </a>
@@ -1146,74 +1146,66 @@
 
 
 <h1 id="getting-started">Getting started</h1>
-<p>Statime is an implementation of the <abbr title="Network Time Protocol">NTP</abbr> protocol. It aims to synchronize your system's clock to time received from the internet. It can also, when <a href="../server-setup/">configured as server</a>, provide time to other machines on the network.</p>
+<p>Statime is an implementation of the <abbr title="Network Time Protocol">NTP</abbr>, <abbr title="Network Time Security">NTS</abbr> and CSPTP protocols. It aims to synchronize your system's clock to time received from the internet. It can also, when <a href="../server-setup/">configured as a server</a>, provide time to other machines on the network.</p>
 <h2 id="installation">Installation</h2>
-<p>Installation instructions for your system can be found in the <a href="../installation/">installation guide</a>. For first time users, we strongly recommend using either your <abbr title="Operating System">OS</abbr> package repository packages, or the packages we provide. If you have installed statime from source, and you have installed files in different locations than the default, you may need to modify the instructions below.</p>
-<h2 id="checking-the-synchronization">Checking the synchronization.</h2>
-<p>The default configuration for statime sets it up to synchronize with four servers chosen from <a href="https://www.ntppool.org">the <abbr title="Network Time Protocol">NTP</abbr> pool</a>. We can check its synchronization status using:
+<p>Installation instructions for your system can be found in the <a href="../installation/">installation guide</a>. For first-time users, we strongly recommend using either packages from your <abbr title="Operating System">OS</abbr> package repository, or the packages we provide. If you have installed Statime from source, and you have installed files in locations other than the default, you may need to modify the instructions below.</p>
+<h2 id="checking-the-synchronization">Checking the synchronization</h2>
+<p>The default configuration for Statime sets it up to synchronize with four servers chosen from <a href="https://www.ntppool.org">the <abbr title="Network Time Protocol">NTP</abbr> pool</a>. We can check its synchronization status using:
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>statime<span class="w"> </span>status
 </span></code></pre></div></p>
 <p>If everything is installed and working correctly this will display information looking like:
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Synchronization status:
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Dispersion: 0.000104s, Delay: 0.005740s
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Desired poll interval: 16s
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>Stratum: 3
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Sources:
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>ntpd-rs.pool.ntp.org:123/20.101.57.9:123 (1): -0.022944±0.000218(±0.004720)s
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    poll interval: 16s, missing polls: 0
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    root dispersion: 0.103531s, root delay:0.001434s
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>ntpd-rs.pool.ntp.org:123/35.204.193.221:123 (2): +0.000564±0.000138(±0.007323)s
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    poll interval: 16s, missing polls: 0
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    root dispersion: 0.000000s, root delay:0.007538s
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>ntpd-rs.pool.ntp.org:123/94.198.159.15:123 (3): +0.000140±0.000202(±0.005725)s
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    poll interval: 16s, missing polls: 0
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    root dispersion: 0.000015s, root delay:0.000015s
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>ntpd-rs.pool.ntp.org:123/95.211.123.72:123 (4): +0.000052±0.000189(±0.005118)s
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    poll interval: 16s, missing polls: 0
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    root dispersion: 0.039536s, root delay:0.021667s
-</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>Servers:
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>Offset:         +1.229us±308.412us
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Delay:           5.007ms
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>NTP Stratum:     2
 </span></code></pre></div></p>
-<p>The first section gives some general information on the time synchronization. The dispersion is a measure for how precise it thinks the local time is, and the delay is a measure of how long the communication delay to the best (most precise) server is. Desired poll interval indicates how often it currently wants to know the time from downstream servers, and stratum indicates how many servers are between us and a reference source of time such as an atomic clock or <abbr title="Global Positioning System">GPS</abbr> receiver. Stratum will always be at least 2 when configured as a client using only sources from across the internet.</p>
-<p>Next, we get information on each of the time sources, showing the measured offset and the uncertainty on that, as well as (between brackets) the delay to the server. We also show the poll interval used for that particular source. This can be different from the desired poll interval if a server requests us to do fewer queries. Finally, missing polls gives an indication of how many times we have tried to poll the server since last getting a time measurement for it.</p>
-<p>The final section is empty, but if we were running a server, it would show statistics on how often the server is used.</p>
+<p>The status command gives some general information on the time synchronization. The offset is the estimated difference between the local clock and the time sources, followed by the uncertainty of that estimate. The delay is a measure of the communication delay to the most precise time source. <abbr title="Network Time Protocol">NTP</abbr> Stratum can be explained to be the number of hops between us and a reference source of time such as an atomic clock or <abbr title="Global Positioning System">GPS</abbr> receiver. Statime's stratum will always be at least 2 when configured as a client using only sources from across the internet.</p>
+<p>We can check the status of all the configured time sources using:
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>statime<span class="w"> </span><span class="nb">source</span><span class="w"> </span>list
+</span></code></pre></div></p>
+<p>This should look like:
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Sources:                                                        age of
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>                                                             last mea-     poll
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>used id    name                            offset      delay  surement interval
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>===============================================================================
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>     1     ntpd-rs.pool.ntp.org:123 (NTP pool 4/4)
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a> X   1/0   109.190.177.203:123           +2.314ms    5.022ms    49.5m     1.2h 
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a> X   1/1   45.138.55.60:123              +0.612ms    7.903ms    40.8m     1.2h 
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a> X   1/2   217.154.21.219:123            +2.096ms    5.327ms    40.3m     1.2h 
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a> X   1/3   82.67.232.20:123              +2.974ms    6.011ms    47.3m     1.2h 
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>-------------------------------------------------------------------------------
+</span></code></pre></div></p>
+<p>This command lists each of the time sources, showing whether it is currently in use, the assigned ID (for a source from a pool, prefixed with the pool's ID), the name of the time source, the measured offset, and the delay to the server. The age of the last measurement indicates how long ago the time source was used to measure the time. Finally we show the poll interval used for that particular source. The poll interval is chosen within the configured range, but a server can exceed that range by requesting us to do fewer queries.</p>
 <h2 id="configuring-a-custom-time-source">Configuring a custom time source</h2>
 <p>The sources Statime uses to get the current time can be configured in the <code>/etc/statime/statime.toml</code> configuration file. Suppose that, in addition to the sources from the <abbr title="Network Time Protocol">NTP</abbr> pool, we also always want to use two sources from the <a href="https://time.nl">time.nl</a> pool. To do this, we add the following lines to the configuration file:
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[[source]]</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"pool"</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ntp.time.nl"</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[[source]]</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"pool"</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ntp.time.nl"</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span>
 </span></code></pre></div></p>
-<p>After restarting the daemon (using <code>sudo systemctl restart statime</code> if you are using Linux) and waiting a bit for it to synchronize, the status now looks like
-<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Synchronization status:
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Dispersion: 0.000123s, Delay: 0.005496s
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Desired poll interval: 16s
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Stratum: 2
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>Sources:
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>ntp.time.nl:123/94.198.159.10:123 (1): +0.000380±0.000249(±0.005496)s
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    poll interval: 16s, missing polls: 0
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    root dispersion: 0.000122s, root delay:0.000000s
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>ntp.time.nl:123/94.198.159.14:123 (2): -0.000046±0.000154(±0.005520)s
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    poll interval: 16s, missing polls: 0
-</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    root dispersion: 0.000122s, root delay:0.000000s
-</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>ntpd-rs.pool.ntp.org:123/84.245.9.254:123 (3): -0.000288±0.000698(±0.008572)s
-</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    poll interval: 16s, missing polls: 0
-</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    root dispersion: 0.000305s, root delay:0.006226s
-</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>ntpd-rs.pool.ntp.org:123/83.98.155.30:123 (4): +0.000000±0.000163(±0.005186)s
-</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    poll interval: 16s, missing polls: 0
-</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    root dispersion: 0.005020s, root delay:0.004898s
-</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>ntpd-rs.pool.ntp.org:123/162.159.200.123:123 (5): -0.000380±0.000140(±0.004535)s
-</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    poll interval: 16s, missing polls: 0
-</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    root dispersion: 0.000259s, root delay:0.003662s
-</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>ntpd-rs.pool.ntp.org:123/5.255.99.180:123 (6): +0.000193±0.000203(±0.005414)s
-</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    poll interval: 16s, missing polls: 0
-</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    root dispersion: 0.008499s, root delay:0.005661s
-</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>
-</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>Servers:
-</span></code></pre></div>
-where we see the two servers from <code>time.nl</code> added to the list of sources.</p>
+<p>After restarting the daemon (using <code>sudo systemctl restart statime</code> if you are using Linux) and waiting a bit for it to synchronize, the status now looks like:
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Synchronization status:
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Offset:         +132.166us±2.938ms
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Delay:           6.730ms
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>NTP Stratum:     2
+</span></code></pre></div></p>
+<p>And the source list now looks like:
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Sources:                                                        age of
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>                                                             last mea-     poll
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>used id    name                            offset      delay  surement interval
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>===============================================================================
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>     1     ntpd-rs.pool.ntp.org:123 (NTP pool 4/4)
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>     1/2   51.68.232.126:123           -432.190us    2.610ms    35.3s     1.1m 
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a> X   1/3   51.91.67.70:123               -1.071ms    2.597ms    34.9s     1.1m 
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a> X   1/4   91.206.229.239:123          +220.946us    0.667ms    34.9s     1.1m 
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>     1/5   37.60.226.187:123             -6.165ms   10.733ms    36.5s     1.1m 
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>-------------------------------------------------------------------------------
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>     2     ntp.time.nl:123 (NTP pool 2/2)
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a> X   2/0   94.198.159.10:123             -3.374ms    7.709ms    35.3s     1.1m 
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a> X   2/1   94.198.159.14:123             -2.225ms    7.495ms    34.0s     1.1m 
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>-------------------------------------------------------------------------------
+</span></code></pre></div></p>
+<p>We now see the two servers from <code>time.nl</code> added to the list of sources.</p>
 <h2 id="where-to-go-from-here">Where to go from here</h2>
 <p>You now have a working <abbr title="Network Time Protocol">NTP</abbr> client, can check its status, and if desired modify
 the sources it uses for time. There are multiple directions to go from here.</p>
