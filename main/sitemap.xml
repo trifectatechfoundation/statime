@@ -2,94 +2,94 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/development-process/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/development/audits/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/development/ca/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/development/code-structure/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/development/further-reading/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/development/threat-model/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/exporting-metrics/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/getting-started/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/gps-pps/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/installation/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/migrating-chrony/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/migrating-ntpd/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/migrating-ntpsec/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/ntpv5/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/nts-pool/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/nts/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/security-guidance/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/guide/server-setup/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/includes/glossary/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/man/statime-metrics.8/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/man/statime.8/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
     <url>
          <loc>https://docs.statime.trifectatech.org/latest/man/statime.toml.5/</loc>
-         <lastmod>2026-12-23</lastmod>
+         <lastmod>2026-12-24</lastmod>
     </url>
 </urlset>
