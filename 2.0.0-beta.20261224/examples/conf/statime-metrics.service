@@ -1,0 +1,14 @@
+[Unit]
+Description=Time Synchronization Daemon (Statime) metrics exporter
+Documentation=https://github.com/trifectatechfoundation/statime
+
+[Service]
+Type=notify
+Restart=always
+ExecStart=/usr/bin/statime-metrics
+Environment="RUST_LOG=info"
+User=statime-observe
+Group=statime-observe
+
+[Install]
+WantedBy=multi-user.target
