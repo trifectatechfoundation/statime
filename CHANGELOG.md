@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.0.0-beta.20261224]
+
+### Fixed
+- Fixed missing crypto provider in statime builds with default features.
+
 ## [2.0.0-beta.20261222]
 
 ### Breaking
@@ -431,7 +436,8 @@ process.
 - Fixed a bug in peer dispersion calculation which resulted in overly
   pessimistic dispersion estimates.
 
-[2.0.0-beta.20261222]: https://github.com/pendulum-project/ntpd-rs/compare/v2.0.0-alpha.20261204...main
+[2.0.0-beta.20261224]: https://github.com/pendulum-project/ntpd-rs/compare/v2.0.0-beta.20261222...v2.0.0-beta.20261224
+[2.0.0-beta.20261222]: https://github.com/pendulum-project/ntpd-rs/compare/v2.0.0-alpha.20261204...v2.0.0-beta.20261222
 [2.0.0-alpha.20261204]: https://github.com/trifectatechfoundation/statime/compare/v2.0.0-alpha.20261113...v2.0.0-alpha.20261204
 [2.0.0-alpha.20261113]: https://github.com/trifectatechfoundation/statime/compare/v2.0.0-alpha.20260715...v2.0.0-alpha.20261113
 [2.0.0-alpha.20260715]: https://github.com/trifectatechfoundation/statime/compare/v1.9.0...v2.0.0-alpha.20260715

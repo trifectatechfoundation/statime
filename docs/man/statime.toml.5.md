@@ -1,5 +1,5 @@
 <!-- ---
-title: STATIME.TOML(5) Statime 2.0.0-beta.20261222 | Statime
+title: STATIME.TOML(5) Statime 2.0.0-beta.20261224 | Statime
 --- -->
 
 # NAME
