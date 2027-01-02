@@ -51,7 +51,7 @@ where
 
         Box::new(async move {
             Ok(CreationParameters {
-                stype: SourceType::Ntp,
+                stype: SourceType::Pps,
                 link_config: LinkConfig {
                     // Not relevant as pps sources have fixed measurement periods.
                     target_uncertainty: Duration::from_seconds_nanos(0, 1_000),
